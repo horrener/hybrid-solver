@@ -5,6 +5,8 @@
 #ifndef HYBRID_SOLVER_NODE_H
 #define HYBRID_SOLVER_NODE_H
 
+#include <iostream>
+#include <vector>
 
 class Node {
 public:
@@ -31,9 +33,14 @@ public:
     ~Gate() override = default;
 
     Operator operator_() { return _operator; }
+    bool addChild(Node* child) {
+        _children.push_back(child);
+        return true;
+    }
 
 private:
     Operator _operator;
+    std::vector<Node*> _children;
 };
 
 class BasicEvent : public Node {
