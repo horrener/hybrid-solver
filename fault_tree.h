@@ -8,18 +8,16 @@
 #include <iostream>
 #include <utility>
 
-#include "event.h"
+class Node;
+class Gate;
 
 class FaultTree {
 public:
     explicit FaultTree(std::string name, Node* root = nullptr) : _name(std::move(name)), _root(root) {}
 
-    static bool connectNodes(Gate* src, Node* end) {
-        src->addChild(end);
-        return true;
-    }
+    static bool connectNodes(Gate* src, Node* end);
 
-    void setRoot(Gate* gate) { _root = gate; }
+    void setRoot(Gate* gate);
 
 private:
     std::string _name;

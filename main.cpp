@@ -4,9 +4,10 @@
 
 #include <iostream>
 
+#include "parser.h"
+#include "fault_tree.h"
+
 int main() {
-    std::cout << "Hello, world!\n";
-    int n;
-    std::cin >> n;
+    Parser::to_ft("../ThreeOrOneAndAndBasicEvent.xml");
     return 0;
 }
