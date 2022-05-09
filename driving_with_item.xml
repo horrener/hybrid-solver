@@ -1,0 +1,173 @@
+<?xml version="1.0"?>
+<opsa-mef>
+  <define-fault-tree name="Driving_with_item">
+    <define-gate name="Loss_of_driving_capabilities_with_item">
+      <or>
+        <basic-event name="Camera_failure"/>
+        <gate name="Loss_of_Sensor"/>
+        <gate name="Loss_of_Battery"/>
+        <gate name="Loss_of_CPU"/>
+        <gate name="Loss_of_Motor"/>
+      </or>
+    </define-gate>
+    <define-gate name="Loss_of_Sensor">
+        <or>
+            <gate name="Sensor_right_crash"/>
+            <gate name="Sensor_left_crash"/>
+            <gate name="Sensor_front_crash"/>
+            <gate name="Sensor_back_crash"/>
+        </or>
+    </define-gate>
+    <define-gate name="Sensor_right_crash">
+        <and>
+            <basic-event name="Sensor1_right_failure"/>
+            <basic-event name="Sensor2_right_failure"/>
+        </and>
+    </define-gate>
+    <define-gate name="Sensor_left_crash">
+        <and>
+            <basic-event name="Sensor1_left_failure"/>
+            <basic-event name="Sensor2_left_failure"/>
+        </and>
+    </define-gate>
+    <define-gate name="Sensor_front_crash">
+        <and>
+            <basic-event name="Sensor1_front_failure"/>
+            <basic-event name="Sensor2_front_failure"/>
+        </and>
+    </define-gate>
+    <define-gate name="Sensor_back_crash">
+        <and>
+            <basic-event name="Sensor1_back_failure"/>
+            <basic-event name="Sensor2_back_failure"/>
+        </and>
+    </define-gate>
+    <define-gate name="Loss_of_Battery">
+        <or>
+            <basic-event name="Battery_Controller_failure"/>
+            <basic-event name="Battery_failure"/>
+        </or>
+    </define-gate>
+    <define-gate name="Loss_of_CPU">
+        <or>
+            <gate name="CPU_crash"/>
+            <gate name="Memory_crash"/>
+        </or>
+    </define-gate>
+    <define-gate name="CPU_crash">
+        <and>
+            <basic-event name="CPU1_failure"/>
+            <basic-event name="CPU2_failure"/>
+        </and>
+    </define-gate>
+    <define-gate name="Memory_crash">
+        <and>
+            <basic-event name="Memory1_failure"/>
+            <basic-event name="Memory2_failure"/>
+        </and>
+    </define-gate>
+    <define-gate name="Loss_of_Motor">
+        <or>
+            <gate name="M1M2_crash"/>
+            <gate name="M1M3_crash"/>
+            <gate name="M1M4_crash"/>
+            <gate name="M2M3_crash"/>
+            <gate name="M2M4_crash"/>
+            <gate name="M3M4_crash"/>
+        </or>
+    </define-gate>
+    <define-gate name="M1M2_crash">
+        <and>
+            <basic-event name="Motor1_failure"/>
+            <basic-event name="Motor2_failure"/>
+        </and>
+    </define-gate>
+    <define-gate name="M1M3_crash">
+        <and>
+            <basic-event name="Motor1_failure"/>
+            <basic-event name="Motor3_failure"/>
+        </and>
+    </define-gate>
+    <define-gate name="M1M4_crash">
+        <and>
+            <basic-event name="Motor1_failure"/>
+            <basic-event name="Motor4_failure"/>
+        </and>
+    </define-gate>
+    <define-gate name="M2M3_crash">
+        <and>
+            <basic-event name="Motor2_failure"/>
+            <basic-event name="Motor3_failure"/>
+        </and>
+    </define-gate>
+    <define-gate name="M2M4_crash">
+        <and>
+            <basic-event name="Motor2_failure"/>
+            <basic-event name="Motor4_failure"/>
+        </and>
+    </define-gate>
+    <define-gate name="M3M4_crash">
+        <and>
+            <basic-event name="Motor3_failure"/>
+            <basic-event name="Motor4_failure"/>
+        </and>
+    </define-gate>
+    <define-basic-event name="Camera_failure">
+      <float value="5.413e-04"/>
+    </define-basic-event>
+    <define-basic-event name="Sensor1_right_failure">
+      <float value="0.0311"/>
+    </define-basic-event>
+    <define-basic-event name="Sensor2_right_failure">
+      <float value="0.0311"/>
+    </define-basic-event>
+    <define-basic-event name="Sensor1_left_failure">
+      <float value="0.0311"/>
+    </define-basic-event>
+    <define-basic-event name="Sensor2_left_failure">
+      <float value="0.0311"/>
+    </define-basic-event>
+    <define-basic-event name="Sensor1_front_failure">
+      <float value="0.0311"/>
+    </define-basic-event>
+    <define-basic-event name="Sensor2_front_failure">
+      <float value="0.0311"/>
+    </define-basic-event>
+    <define-basic-event name="Sensor1_back_failure">
+      <float value="0.0311"/>
+    </define-basic-event>
+    <define-basic-event name="Sensor2_back_failure">
+      <float value="0.0311"/>
+    </define-basic-event>
+    <define-basic-event name="CPU1_failure">
+      <float value="1.139e-04"/>
+    </define-basic-event>
+    <define-basic-event name="CPU2_failure">
+      <float value="1.139e-04"/>
+    </define-basic-event>
+    <define-basic-event name="Memory1_failure">
+      <float value="8.788e-05"/>
+    </define-basic-event>
+    <define-basic-event name="Memory2_failure">
+      <float value="8.788e-05"/>
+    </define-basic-event>
+    <define-basic-event name="Battery_failure">
+      <float value="0.03508"/>
+    </define-basic-event>
+    <define-basic-event name="Battery_Controller_failure">
+      <float value="1.139e-04"/>
+    </define-basic-event>
+    <define-basic-event name="Motor1_failure">
+      <float value="0.0376"/>
+    </define-basic-event>
+    <define-basic-event name="Motor2_failure">
+      <float value="0.0376"/>
+    </define-basic-event>
+    <define-basic-event name="Motor3_failure">
+      <float value="0.0376"/>
+    </define-basic-event>
+    <define-basic-event name="Motor4_failure">
+      <float value="0.0376"/>
+    </define-basic-event>
+  </define-fault-tree>
+</opsa-mef>
