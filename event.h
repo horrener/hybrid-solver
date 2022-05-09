@@ -37,6 +37,7 @@ public:
         _children.push_back(child);
         return true;
     }
+    std::vector<Node*> children() { return _children; }
 
 private:
     Operator _operator;

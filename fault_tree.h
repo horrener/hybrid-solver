@@ -13,15 +13,16 @@ class Gate;
 
 class FaultTree {
 public:
-    explicit FaultTree(std::string name, Node* root = nullptr) : _name(std::move(name)), _root(root) {}
+    explicit FaultTree(std::string name, Gate* root = nullptr) : _name(std::move(name)), _root(root) {}
 
     static bool connectNodes(Gate* src, Node* end);
 
-    void setRoot(Gate* gate);
+    void setRoot(Gate* gate) { _root = gate; }
+    Gate* root() { return _root; }
 
 private:
     std::string _name;
-    Node* _root;
+    Gate* _root;
 };
 
 
