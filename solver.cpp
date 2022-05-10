@@ -6,7 +6,7 @@
 #include "event.h"
 #include "fault_tree.h"
 
-#include <iostream>
+#include <algorithm>
 
 
 double Solver::analyze(FaultTree *ft, Solver::FTSolverType solver_type) {
@@ -14,7 +14,12 @@ double Solver::analyze(FaultTree *ft, Solver::FTSolverType solver_type) {
         return analyzeBottomUp(ft);
     }
     else if (solver_type == FTSolverType::BDD) {
-
+        // TODO: POSSIBLE WAY TO SPEED UP COMPUTATION IS TO ADD ITE CACHE TABLE
+        // TODO: AND MAKE SURE GENERATED HASH GOOD ENOUGH
+        auto bdd_root = analyzeBDD(ft);
+        double prob = 0;
+        calc_prob(bdd_root, prob, 1);
+        return prob;
     }
 
     std::cout << "Не установлен метод расчета!\n";
@@ -66,4 +71,154 @@ double Solver::analyzeBottomUpRecursive(Gate *gate) {
         }
     }
     return prob;
+}
+
+void Solver::calc_prob(BDDNode* node, double& overall_prob, double prev_prob) {
+    if (node == &bdd_true)
+        return;
+
+    if (node == &bdd_false) {
+        overall_prob += prev_prob;
+        return;
+    }
+    auto basic_event = var_order[node->var - 1];
+    double current_prob = basic_event->prob();
+    calc_prob(node->high, overall_prob, prev_prob * current_prob);
+    calc_prob(node->low, overall_prob, prev_prob * (1 - current_prob));
+}
+
+BDDNode* Solver::analyzeBDD(FaultTree* ft) {
+    Gate* root = ft->root();
+
+    return analyzeBDDRecursive(root);
+}
+
+BDDNode* Solver::analyzeBDDRecursive(Node* node) {
+    if (auto basic_event = dynamic_cast<BasicEvent*>(node)) {
+        auto found = std::find(var_order.begin(), var_order.end(), basic_event);
+        if (found != var_order.end()) // if basic event already presents in a tree
+            return bdd_makenode(found - var_order.begin() + 1, &bdd_true, &bdd_false);
+
+        var_order.push_back(basic_event);
+        return bdd_makenode(var_order.size(), &bdd_true, &bdd_false);
+    }
+
+    auto gate = dynamic_cast<Gate*>(node);
+    if (!gate) {
+        std::cout << "неправильный тип\n";
+        return nullptr;
+    }
+
+    auto children = gate->children();
+    auto resulting_bdd = analyzeBDDRecursive(children[0]);
+
+    for (auto child : children) {
+        if (child == children[0])
+            continue;
+
+        auto bdd = analyzeBDDRecursive(child);
+        if (gate->operator_() == Gate::Operator::AND)
+            resulting_bdd = bdd_ite(resulting_bdd, bdd, &bdd_false);
+        else if (gate->operator_() == Gate::Operator::OR)
+            resulting_bdd = bdd_ite(resulting_bdd, &bdd_true, bdd);
+        else {
+            std::cout << "Неправильный оператор!\n";
+            return nullptr;
+        }
+    }
+    return resulting_bdd;
+}
+
+template<class T>
+void Solver::hash_combine(size_t& seed, const T & v) {
+    std::hash<T> hasher;
+    seed ^= hasher(v) + 0x9e3779b9 + (seed << 6) + (seed >> 2);
+}
+
+template<class T, class S, class A>
+size_t Solver::hash(const T & val1, const S & val2, const A & val3) {
+    size_t seed = 0;
+    hash_combine(seed, val1);
+    hash_combine(seed, val2);
+    hash_combine(seed, val3);
+    return seed;
+}
+
+BDDNode* Solver::bdd_makenode(std::size_t var, BDDNode* high , BDDNode* low) {
+    size_t hash_ = hash(var, high, low);
+    // no matching bucket found
+    if (bdd_table.find(hash_) == bdd_table.end()) {
+        bdd_table[hash_] = new BDDNode(var, high, low) ;
+        return bdd_table[hash_];
+    } else {
+        BDDNode* node = bdd_table[hash_]; // first node in bucket
+
+        // search bucket for the matching node
+        while (node->next && (node->var != var || node->high != high || node->low != low))
+            node = node->next;
+
+        // no matching node in bucket
+        if (node->var != var || node->high != high || node->low != low) {
+            // make new node and add to bucket
+            auto newNode = new BDDNode(var, high, low);
+            node->next = newNode;
+            return newNode;
+        } else {
+             // found matching node in bucket
+             return node;
+        }
+    }
+}
+
+BDDNode* Solver::bdd_restrict(BDDNode *subtree, std::size_t var, bool val) {
+    if (subtree == &bdd_false or subtree == &bdd_true)
+        return subtree;
+
+    if (subtree->var > var)
+        return subtree;
+
+    if (subtree->var < var) {
+        return bdd_makenode(subtree->var,
+                            bdd_restrict(subtree->high, var, val),
+                            bdd_restrict(subtree->low, var ,val));
+    }
+
+    if (val)
+        return bdd_restrict(subtree->high, var, val);
+    return bdd_restrict(subtree->low, var, val);
+}
+
+BDDNode* Solver::bdd_ite(BDDNode *I, BDDNode *T, BDDNode *E) {
+    // base cases
+    if (I == &bdd_true)
+        return T;
+    if (I == &bdd_false)
+        return E;
+    if (T == E)
+        return T;
+    if (T == &bdd_true and E == &bdd_false)
+        return I;
+
+    // general cases
+    // splitting variable must be the topmost root
+    std::size_t split_var;
+    if (I != &bdd_true and I != &bdd_false)
+        split_var = I->var;
+    if (T != &bdd_true and T != &bdd_false and split_var > T->var)
+        split_var = T->var;
+    if (E != &bdd_true and E != &bdd_false and split_var > E->var)
+        split_var = E->var;
+
+    BDDNode* Ixt = bdd_restrict(I, split_var, true);
+    BDDNode* Txt = bdd_restrict(T, split_var, true);
+    BDDNode* Ext = bdd_restrict(E, split_var, true);
+    BDDNode* pos_ftor = bdd_ite(Ixt, Txt, Ext);
+
+    BDDNode* Ixf = bdd_restrict(I, split_var, false);
+    BDDNode* Txf = bdd_restrict(T, split_var, false);
+    BDDNode* Exf = bdd_restrict(E, split_var, false);
+    BDDNode* neg_ftor = bdd_ite(Ixf, Txf, Exf);
+
+    BDDNode* result = bdd_makenode(split_var, pos_ftor, neg_ftor);
+    return result;
 }

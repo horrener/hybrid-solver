@@ -5,8 +5,29 @@
 #ifndef HYBRID_SOLVER__SOLVER_H
 #define HYBRID_SOLVER__SOLVER_H
 
+#include <iostream>
+#include <unordered_map>
+#include <vector>
+
+
 class FaultTree;
 class Gate;
+class BasicEvent;
+class Node;
+
+
+class BDDNode {
+public:
+
+    BDDNode() = default;
+    BDDNode(std::size_t var, BDDNode* high, BDDNode* low) : var(var), high(high), low(low) { }
+
+    std::size_t var{};
+    BDDNode* high{};
+    BDDNode* low{};
+    BDDNode* next = nullptr;
+};
+
 
 class Solver {
 public:
@@ -20,6 +41,24 @@ public:
 private:
     static double analyzeBottomUp(FaultTree*);
     static double analyzeBottomUpRecursive(Gate*);
+
+    BDDNode* analyzeBDD(FaultTree*);
+    BDDNode* analyzeBDDRecursive(Node*);
+    void calc_prob(BDDNode*, double&, double);
+
+    BDDNode* bdd_makenode(std::size_t var, BDDNode* high, BDDNode* low);
+    BDDNode* bdd_restrict(BDDNode* subtree, std::size_t var, bool val);
+    BDDNode* bdd_ite(BDDNode* I, BDDNode* T, BDDNode* E);
+
+    template <class T>
+    inline void hash_combine(std::size_t&, const T&);
+
+    template <class T, class S, class A>
+    inline size_t hash(const T&, const S&, const A&);
+
+    std::unordered_map<std::size_t, BDDNode*> bdd_table;
+    std::vector<BasicEvent*> var_order;
+    BDDNode bdd_true, bdd_false;
 };
 
 
