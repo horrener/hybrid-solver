@@ -6,6 +6,7 @@
 #define HYBRID_SOLVER_NODE_H
 
 #include <iostream>
+#include <utility>
 #include <vector>
 
 class Node {
@@ -53,6 +54,57 @@ public:
 
 private:
     double _prob;
+};
+
+class Event {
+public:
+    explicit Event(std::string name) : _name(std::move(name)) {}
+
+private:
+    std::string _name;
+};
+
+class Path;
+
+class FuncEvent : public Event {
+public:
+    explicit FuncEvent(std::string name) : Event(std::move(name)) {}
+
+    void addPath(Path* path) { paths.push_back(path); }
+
+private:
+    std::vector<Path*> paths;
+};
+
+class InitEvent : public Event {
+public:
+    explicit InitEvent(std::string name) : Event(std::move(name)) {}
+
+private:
+    FuncEvent* fork = nullptr;
+};
+
+class Sequence {
+public:
+    explicit Sequence(std::string name) : _name(std::move(name)) {}
+
+private:
+    std::string _name;
+};
+
+class Path {
+public:
+    enum State {
+        Success,
+        Failure
+    };
+
+    explicit Path(State state) : _state(state) {}
+
+private:
+    State _state;
+    FuncEvent* _fork = nullptr;
+    Sequence* _sequence = nullptr;
 };
 
 #endif//HYBRID_SOLVER_NODE_H
