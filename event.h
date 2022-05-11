@@ -101,10 +101,13 @@ public:
 
     explicit Path(State state) : _state(state) {}
 
+    void setProb(double prob) { _prob = prob; }
+
 private:
     State _state;
     FuncEvent* _fork = nullptr;
     Sequence* _sequence = nullptr;
+    double _prob = -1;
 };
 
 #endif//HYBRID_SOLVER_NODE_H

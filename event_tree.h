@@ -1,0 +1,23 @@
+//
+// Created by Artour on 11.05.2022.
+//
+
+#ifndef HYBRID_SOLVER__EVENT_TREE_H
+#define HYBRID_SOLVER__EVENT_TREE_H
+
+#include <iostream>
+#include <utility>
+
+#include "event.h"
+
+class EventTree {
+public:
+    EventTree(std::string name, InitEvent* init_event) : _name(std::move(name)), _init_event(init_event) {}
+
+private:
+    std::string _name;
+    InitEvent* _init_event;
+};
+
+
+#endif//HYBRID_SOLVER__EVENT_TREE_H
