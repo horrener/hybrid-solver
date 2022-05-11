@@ -61,5 +61,16 @@ private:
     BDDNode bdd_true, bdd_false;
 };
 
+class FuncEvent;
+class EventTree;
+
+class ETSolver {
+    using ProbTable = std::unordered_map<std::string, double>;
+public:
+    static ProbTable analyze(EventTree*);
+
+private:
+    static void analyze(FuncEvent*, ProbTable&, double prev_prob = 1);
+};
 
 #endif//HYBRID_SOLVER__SOLVER_H

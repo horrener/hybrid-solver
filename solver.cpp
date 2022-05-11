@@ -5,6 +5,7 @@
 #include "solver.h"
 #include "event.h"
 #include "fault_tree.h"
+#include "event_tree.h"
 
 #include <algorithm>
 
@@ -221,4 +222,23 @@ BDDNode* Solver::bdd_ite(BDDNode *I, BDDNode *T, BDDNode *E) {
 
     BDDNode* result = bdd_makenode(split_var, pos_ftor, neg_ftor);
     return result;
+}
+
+ETSolver::ProbTable ETSolver::analyze(EventTree* et) {
+    ProbTable table;
+    auto init_event = et->initEvent();
+    analyze(init_event->fork(), table);
+    return table;
+}
+
+void ETSolver::analyze(FuncEvent* fork, ETSolver::ProbTable& table, double prev_prob) {
+    auto paths = fork->paths();
+    for (auto path : paths) {
+        if (path->sequence()) {
+            table[path->sequence()->name()] = prev_prob * path->prob();
+            continue;
+        }
+
+        analyze(path->fork(), table, prev_prob * path->prob());
+    }
 }

@@ -162,7 +162,7 @@ EventTree* Parser::toEventTree(const char *file_name) {
             } else if (child_node_type == "sequence") {
                 auto sequence = sequences[child_node_name];
                 path->setSequence(sequence);
-                return;
+                continue;
             } else {
                 std::cout << "Неправильный тип!\n";
                 return;

@@ -70,10 +70,11 @@ class FuncEvent : public Event {
 public:
     explicit FuncEvent(std::string name) : Event(std::move(name)) {}
 
-    void addPath(Path* path) { paths.push_back(path); }
+    void addPath(Path* path) { _paths.push_back(path); }
+    [[nodiscard]] std::vector<Path*> paths() const { return _paths; }
 
 private:
-    std::vector<Path*> paths;
+    std::vector<Path*> _paths;
 };
 
 class InitEvent : public Event {
@@ -91,6 +92,8 @@ class Sequence {
 public:
     explicit Sequence(std::string name) : _name(std::move(name)) {}
 
+    [[nodiscard]] std::string name() const { return _name; }
+
 private:
     std::string _name;
 };
@@ -107,6 +110,10 @@ public:
     void setProb(double prob) { _prob = prob; }
     void setFork(FuncEvent* fork) { _fork = fork; }
     void setSequence(Sequence* sequence) { _sequence = sequence; }
+
+    [[nodiscard]] FuncEvent* fork() const { return _fork; }
+    [[nodiscard]] Sequence* sequence() const { return _sequence; }
+    [[nodiscard]] double prob() const { return _prob; }
 
 private:
     State _state;

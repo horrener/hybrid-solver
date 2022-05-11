@@ -18,6 +18,9 @@ int main() {
     std::cout << "prob by bottom up: " << bu_prob << std::endl;
 */
     auto et = Parser::toEventTree("../simpleET.xml");
-
+    ETSolver solver;
+    auto table = ETSolver::analyze(et);
+    for (const auto& it : table)
+        std::cout << it.first << " " << it.second << std::endl;
     return 0;
 }
