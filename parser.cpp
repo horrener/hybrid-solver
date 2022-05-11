@@ -4,13 +4,15 @@
 
 #include "parser.h"
 #include "fault_tree.h"
+#include "event_tree.h"
 #include "event.h"
 #include "3rd-party/pugixml/pugixml.hpp"
 
 #include <string>
 #include <unordered_map>
+#include <functional>
 
-FaultTree *Parser::to_ft(const char *file_name) {
+FaultTree *Parser::toFaultTree(const char *file_name) {
     pugi::xml_document doc;
     pugi::xml_parse_result result = doc.load_file(file_name);
 
@@ -99,4 +101,96 @@ FaultTree *Parser::to_ft(const char *file_name) {
         }
     }
     return ft;
+}
+
+EventTree* Parser::toEventTree(const char *file_name) {
+    pugi::xml_document doc;
+    pugi::xml_parse_result result = doc.load_file(file_name);
+
+    if (!result) {
+        std::cout << "XML [" << file_name << "] parsed with errors\n";
+        std::cout << "Error description: " << result.description() << "\n";
+        return nullptr;
+    }
+
+    pugi::xml_node format = doc.child("opsa-mef");
+
+    pugi::xml_node init_event_xml = format.first_child();
+    if (std::string(init_event_xml.name()) != "define-initiating-event") {
+        std::cout << "Неправильно определен initiating event!\n";
+        return nullptr;
+    }
+    auto init_event = new InitEvent(init_event_xml.first_attribute().value());
+
+    pugi::xml_node tree = init_event_xml.next_sibling();
+    if (std::string(tree.name()) != "define-event-tree") {
+        std::cout << "не event tree";
+        return nullptr;
+    }
+
+    auto event_tree = new EventTree(std::string(tree.first_attribute().value()), init_event);
+    std::unordered_map<std::string, FuncEvent*> func_events;
+    std::unordered_map<std::string, Sequence*> sequences;
+
+    std::function<void(FuncEvent*, pugi::xml_node)> parse_fork_recursively;
+    parse_fork_recursively = [&func_events, &parse_fork_recursively, &sequences](FuncEvent* fork, pugi::xml_node fork_node) {
+        for (auto path_node = fork_node.first_child(); path_node; path_node = path_node.next_sibling()) {
+            double path_prob = std::stod(path_node.first_child().first_child().first_attribute().value());
+
+            std::string state_str = path_node.first_attribute().value();
+            Path::State state;
+            if (state_str == "success")
+                state = Path::Success;
+            else if (state_str == "failure")
+                state = Path::Failure;
+            else {
+                std::cout << "Неправильное состояние!\n";
+                return;
+            }
+
+            auto path = new Path(state, path_prob);
+            fork->addPath(path);
+
+            auto child_node = path_node.first_child().next_sibling();
+            std::string child_node_type = child_node.name();
+            std::string child_node_name = child_node.first_attribute().value();
+
+            if (child_node_type == "fork") {
+                auto child_fork = func_events[child_node_name];
+                path->setFork(child_fork);
+                parse_fork_recursively(child_fork, child_node);
+            } else if (child_node_type == "sequence") {
+                auto sequence = sequences[child_node_name];
+                path->setSequence(sequence);
+                return;
+            } else {
+                std::cout << "Неправильный тип!\n";
+                return;
+            }
+        }
+    };
+
+    for (auto node = tree.first_child(); node; node = node.next_sibling()) {
+        std::string node_type = node.name();
+        if (node_type == "define-functional-event") {
+            std::string name = node.first_attribute().value();
+            auto func_event = new FuncEvent(name);
+            func_events[name] = func_event;
+        } else if (node_type == "define-sequence") {
+            std::string name = node.first_attribute().value();
+            auto sequence = new Sequence(name);
+            sequences[name] = sequence;
+        } else if (node_type == "initial-state") {
+            auto fork_node = node.first_child();
+            std::string func_event_name = fork_node.first_attribute().value();
+            auto fork = func_events[func_event_name];
+            init_event->setFork(fork);
+            parse_fork_recursively(fork, fork_node);
+        } else {
+            std::cout << "Неправильный тип!\n";
+            return nullptr;
+        }
+    }
+
+    return event_tree;
 }

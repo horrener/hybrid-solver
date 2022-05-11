@@ -6,10 +6,13 @@
 #define HYBRID_SOLVER_PARSER_H
 
 class FaultTree;
+class EventTree;
 
 class Parser {
 public:
-    static FaultTree* to_ft(const char* file_name);
+    static FaultTree* toFaultTree(const char* file_name);
+
+    static EventTree* toEventTree(const char* file_name);
 };
 
 

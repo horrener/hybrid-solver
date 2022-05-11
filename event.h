@@ -80,8 +80,11 @@ class InitEvent : public Event {
 public:
     explicit InitEvent(std::string name) : Event(std::move(name)) {}
 
+    void setFork(FuncEvent* fork) { _fork = fork; }
+    [[nodiscard]] FuncEvent* fork() const { return _fork; }
+
 private:
-    FuncEvent* fork = nullptr;
+    FuncEvent* _fork = nullptr;
 };
 
 class Sequence {
@@ -99,9 +102,11 @@ public:
         Failure
     };
 
-    explicit Path(State state) : _state(state) {}
+    explicit Path(State state, double prob) : _state(state), _prob(prob) {}
 
     void setProb(double prob) { _prob = prob; }
+    void setFork(FuncEvent* fork) { _fork = fork; }
+    void setSequence(Sequence* sequence) { _sequence = sequence; }
 
 private:
     State _state;
