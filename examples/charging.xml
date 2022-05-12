@@ -1,0 +1,66 @@
+<?xml version="1.0"?>
+<opsa-mef>
+  <define-fault-tree name="Charging">
+    <define-gate name="Loss_of_charging_capabilities">
+      <or>
+        <gate name="Loss_of_CPU"/>
+        <gate name="Loss_of_Battery"/>
+        <gate name="Loss_of_Charger"/>
+      </or>
+    </define-gate>
+    <define-gate name="Loss_of_CPU">
+        <or>
+            <gate name="CPU_crash"/>
+            <gate name="Memory_crash"/>
+        </or>
+    </define-gate>
+    <define-gate name="CPU_crash">
+        <and>
+            <basic-event name="CPU1_failure"/>
+            <basic-event name="CPU2_failure"/>
+        </and>
+    </define-gate>
+    <define-gate name="Memory_crash">
+        <and>
+            <basic-event name="Memory1_failure"/>
+            <basic-event name="Memory2_failure"/>
+        </and>
+    </define-gate>
+    <define-gate name="Loss_of_Battery">
+        <or>
+            <basic-event name="Battery_Controller_failure"/>
+            <basic-event name="Battery_failure"/>
+        </or>
+    </define-gate>
+    <define-gate name="Loss_of_Charger">
+        <or>
+            <basic-event name="Charger_Controller_failure"/>
+            <basic-event name="Charger_failure"/>
+        </or>
+    </define-gate>
+    <define-basic-event name="CPU1_failure">
+      <float value="1.139e-04"/>
+    </define-basic-event>
+    <define-basic-event name="CPU2_failure">
+      <float value="1.139e-04"/>
+    </define-basic-event>
+    <define-basic-event name="Memory1_failure">
+      <float value="8.788e-05"/>
+    </define-basic-event>
+    <define-basic-event name="Memory2_failure">
+      <float value="8.788e-05"/>
+    </define-basic-event>
+    <define-basic-event name="Battery_failure">
+      <float value="0.03508"/>
+    </define-basic-event>
+    <define-basic-event name="Battery_Controller_failure">
+      <float value="1.139e-04"/>
+    </define-basic-event>
+    <define-basic-event name="Charger_failure">
+      <float value="0.0122"/>
+    </define-basic-event>
+    <define-basic-event name="Charger_Controller_failure">
+      <float value="1.139e-04"/>
+    </define-basic-event>
+  </define-fault-tree>
+</opsa-mef>

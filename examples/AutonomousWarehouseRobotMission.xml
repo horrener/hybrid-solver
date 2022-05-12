@@ -1,0 +1,70 @@
+<?xml version="1.0"?>
+<opsa-mef>
+  <define-initiating-event name="Mission_start" event-tree="Mission_Autonomous_Warehouse_Robot"/>
+  <define-event-tree name="Mission_Autonomous_Warehouse_Robot">
+    <define-functional-event name="charging">
+    </define-functional-event>
+    <define-functional-event name="drive_without_item">
+    </define-functional-event>
+    <define-functional-event name="pick_item">
+    </define-functional-event>
+    <define-functional-event name="drive_with_item">
+    </define-functional-event>
+    <define-functional-event name="release_item">
+    </define-functional-event>
+    <define-sequence name="Charging_failure"/>
+    <define-sequence name="Driving_with_item_failure"/>
+    <define-sequence name="Driving_without_item_failure"/>
+    <define-sequence name="Pick_item_failure"/>
+    <define-sequence name="Release_item_failure"/>
+    <define-sequence name="Mission_successfull"/>
+    <initial-state>
+      <fork functional-event="charging">
+        <path state="success">
+          <include top-event="Loss_of_charging_capabilities" fault-tree="Charging"/>
+          <fork functional-event="drive_without_item">
+            <path state="success">
+              <include top-event="Loss_of_driving_capabilities_without_item" fault-tree="Driving_without_item"/>
+              <fork functional-event="pick_item">
+                <path state="success">
+                  <include top-event="Loss_of_picking_item_capabilities" fault-tree="Pick_item"/>
+                  <fork functional-event="drive_with_item">
+                    <path state="success">
+                      <include top-event="Loss_of_driving_capabilities_with_item" fault-tree="Driving_with_item"/>
+                      <fork functional-event="release_item">
+                        <path state="success">
+                          <include top-event="Loss_of_releasing_item_capabilities" fault-tree="Release_item"/>
+                          <sequence name="Mission_successfull"/>
+                        </path>
+                        <path state="failure">
+                          <include top-event="Loss_of_releasing_item_capabilities" fault-tree="Release_item"/>
+                          <sequence name="Release_item_failure"/>
+                        </path>
+                      </fork>
+                    </path>
+                    <path state="failure">
+                      <include top-event="Loss_of_driving_capabilities_with_item" fault-tree="Driving_with_item"/>
+                      <sequence name="Driving_with_item_failure"/>
+                    </path>
+                  </fork>
+                </path>
+                <path state="failure">
+                  <include top-event="Loss_of_picking_item_capabilities" fault-tree="Pick_item"/>
+                  <sequence name="Pick_item_failure"/>
+                </path>
+              </fork>
+            </path>
+            <path state="failure">
+              <include top-event="Loss_of_driving_capabilities_without_item" fault-tree="Driving_without_item"/>
+              <sequence name="Driving_without_item_failure"/>
+            </path>
+          </fork>
+        </path>
+        <path state="failure">
+          <include top-event="Loss_of_charging_capabilities" fault-tree="Charging"/>
+          <sequence name="Charging_failure"/>
+        </path>
+      </fork>
+    </initial-state>
+  </define-event-tree>
+</opsa-mef>
