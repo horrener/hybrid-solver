@@ -10,7 +10,7 @@
 
 int main() {
 
-    auto ft = Parser::toFaultTree("../charging.xml");
+    auto ft = Parser::toFaultTree("../examples/charging.xml");
     Solver solver;
     double bdd_prob = solver.analyze(ft, Solver::FTSolverType::BDD);
     double bu_prob = solver.analyze(ft, Solver::FTSolverType::BottomUp);

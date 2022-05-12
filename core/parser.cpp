@@ -6,7 +6,7 @@
 #include "fault_tree.h"
 #include "event_tree.h"
 #include "event.h"
-#include "3rd-party/pugixml/pugixml.hpp"
+#include "../3rd-party/pugixml/pugixml.hpp"
 
 #include <string>
 #include <unordered_map>

@@ -12,7 +12,14 @@ set(third-party
         3rd-party/pugixml/pugixml.cpp
         3rd-party/pugixml/pugixml.hpp)
 
-set(src main.cpp parser.h parser.cpp fault_tree.cpp fault_tree.h event.cpp event.h solver.cpp solver.h
-        event_tree.cpp event_tree.h)
+set(src core/main.cpp
+        core/parser.h
+        core/parser.cpp
+        core/fault_tree.cpp
+        core/fault_tree.h
+        core/event.h
+        core/solver.cpp
+        core/solver.h
+        core/event_tree.h)
 
 add_executable(${PROJECT_NAME} ${src} ${third-party})
