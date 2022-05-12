@@ -135,7 +135,7 @@ EventTree* Parser::toEventTree(const char *file_name) {
     std::function<void(FuncEvent*, pugi::xml_node)> parse_fork_recursively;
     parse_fork_recursively = [&func_events, &parse_fork_recursively, &sequences](FuncEvent* fork, pugi::xml_node fork_node) {
         for (auto path_node = fork_node.first_child(); path_node; path_node = path_node.next_sibling()) {
-            double path_prob = std::stod(path_node.first_child().first_child().first_attribute().value());
+
 
             std::string state_str = path_node.first_attribute().value();
             Path::State state;
@@ -148,7 +148,25 @@ EventTree* Parser::toEventTree(const char *file_name) {
                 return;
             }
 
-            auto path = new Path(state, path_prob);
+            Path* path = nullptr;
+
+            auto path_first_child = path_node.first_child();
+            std::string path_first_child_name = path_first_child.name();
+            if (path_first_child_name == "include") {
+                auto path_to_ft = "../" + std::string(path_first_child.first_attribute().next_attribute().value()) + ".xml";
+                auto ft = Parser::toFaultTree(path_to_ft.c_str());
+                if (!ft)
+                    return;
+
+                path = new Path(state, ft);
+            } else if (path_first_child_name == "collect-expression") {
+                double path_prob = std::stod(path_first_child.first_child().first_attribute().value());
+                path = new Path(state, path_prob);
+            } else {
+                std::cout << "Неправильный тип!\n";
+                return;
+            }
+
             fork->addPath(path);
 
             auto child_node = path_node.first_child().next_sibling();

@@ -9,18 +9,18 @@
 #include "solver.h"
 
 int main() {
-    /*
-    auto ft = Parser::to_ft("../b200g200.xml");
+
+    auto ft = Parser::toFaultTree("../charging.xml");
     Solver solver;
     double bdd_prob = solver.analyze(ft, Solver::FTSolverType::BDD);
     double bu_prob = solver.analyze(ft, Solver::FTSolverType::BottomUp);
     std::cout << "prob by bdd: " << 1 - bdd_prob << std::endl;
     std::cout << "prob by bottom up: " << bu_prob << std::endl;
-*/
-    auto et = Parser::toEventTree("../simpleET.xml");
+
+   /* auto et = Parser::toEventTree("../AutonomousWarehouseRobotMission.xml");
     ETSolver solver;
     auto table = ETSolver::analyze(et);
     for (const auto& it : table)
         std::cout << it.first << " " << it.second << std::endl;
-    return 0;
+    return 0;*/
 }

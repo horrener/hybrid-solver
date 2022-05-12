@@ -98,6 +98,8 @@ private:
     std::string _name;
 };
 
+class FaultTree;
+
 class Path {
 public:
     enum State {
@@ -105,7 +107,8 @@ public:
         Failure
     };
 
-    explicit Path(State state, double prob) : _state(state), _prob(prob) {}
+    Path(State state, double prob) : _state(state), _prob(prob) {}
+    Path(State state, FaultTree* ft) : _state(state), _ft(ft) {}
 
     void setProb(double prob) { _prob = prob; }
     void setFork(FuncEvent* fork) { _fork = fork; }
@@ -114,12 +117,15 @@ public:
     [[nodiscard]] FuncEvent* fork() const { return _fork; }
     [[nodiscard]] Sequence* sequence() const { return _sequence; }
     [[nodiscard]] double prob() const { return _prob; }
+    [[nodiscard]] FaultTree* faultTree() const { return _ft; }
+    [[nodiscard]] State state() const { return _state; }
 
 private:
     State _state;
     FuncEvent* _fork = nullptr;
     Sequence* _sequence = nullptr;
     double _prob = -1;
+    FaultTree* _ft = nullptr;
 };
 
 #endif//HYBRID_SOLVER_NODE_H

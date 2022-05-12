@@ -234,11 +234,20 @@ ETSolver::ProbTable ETSolver::analyze(EventTree* et) {
 void ETSolver::analyze(FuncEvent* fork, ETSolver::ProbTable& table, double prev_prob) {
     auto paths = fork->paths();
     for (auto path : paths) {
+        double prob = path->prob();
+
+        if (path->faultTree()) {
+            Solver solver;
+            prob = solver.analyze(path->faultTree(), Solver::BDD);
+            if (path->state() == Path::Failure)
+                prob = 1 - prob;
+        }
+
         if (path->sequence()) {
-            table[path->sequence()->name()] = prev_prob * path->prob();
+            table[path->sequence()->name()] = prev_prob * prob;
             continue;
         }
 
-        analyze(path->fork(), table, prev_prob * path->prob());
+        analyze(path->fork(), table, prev_prob * prob);
     }
 }
