@@ -32,4 +32,13 @@ set(gui gui/main.cpp
 
 add_executable(${PROJECT_NAME}-gui ${gui})
 
-target_link_libraries(${PROJECT_NAME}-gui Qt5::Widgets Qt5::Core)
+set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake/ ${CMAKE_MODULE_PATH})
+
+# https://github.com/rajeevdev/KDStateMachineEditorEx/blob/29decec6b2f1acfe4c335fe2b0ef16185b512d35/cmake/FindGraphviz.cmake
+find_package(Graphviz REQUIRED)
+include_directories(${_GRAPHVIZ_INCLUDE_DIR})
+
+target_link_libraries(${PROJECT_NAME}-gui
+        PUBLIC Qt5::Widgets Qt5::Core
+        PUBLIC ${_GRAPHVIZ_LIBRARY_DIR}/cgraph.lib ${_GRAPHVIZ_LIBRARY_DIR}/gvc.lib)
+
