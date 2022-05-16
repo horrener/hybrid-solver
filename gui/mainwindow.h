@@ -6,10 +6,13 @@
 #define HYBRID_SOLVER_GUI_MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QGraphicsScene>
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
 QT_END_NAMESPACE
+
+class GraphicsView;
 
 class MainWindow : public QMainWindow
 {
@@ -21,6 +24,11 @@ public:
 
 private:
     Ui::MainWindow* ui;
+    GraphicsView* view;
+    QGraphicsScene* scene;
+
+    double _originX;
+    double _originY;
 };
 
 
