@@ -28,7 +28,9 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
 set(gui gui/main.cpp
-        gui/mainwindow.cpp)
+        gui/mainwindow.cpp
+        gui/event.cpp
+        gui/graphics_view.cpp)
 
 add_executable(${PROJECT_NAME}-gui ${gui})
 
