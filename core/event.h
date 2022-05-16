@@ -9,6 +9,8 @@
 #include <utility>
 #include <vector>
 
+namespace core {
+
 class Node {
 public:
     enum Type {
@@ -36,15 +38,15 @@ public:
     ~Gate() override = default;
 
     Operator operator_() { return _operator; }
-    bool addChild(Node* child) {
+    bool addChild(Node *child) {
         _children.push_back(child);
         return true;
     }
-    std::vector<Node*> children() { return _children; }
+    std::vector<Node *> children() { return _children; }
 
 private:
     Operator _operator;
-    std::vector<Node*> _children;
+    std::vector<Node *> _children;
 };
 
 class BasicEvent : public Node {
@@ -72,22 +74,22 @@ class FuncEvent : public Event {
 public:
     explicit FuncEvent(std::string name) : Event(std::move(name)) {}
 
-    void addPath(Path* path) { _paths.push_back(path); }
-    [[nodiscard]] std::vector<Path*> paths() const { return _paths; }
+    void addPath(Path *path) { _paths.push_back(path); }
+    [[nodiscard]] std::vector<Path *> paths() const { return _paths; }
 
 private:
-    std::vector<Path*> _paths;
+    std::vector<Path *> _paths;
 };
 
 class InitEvent : public Event {
 public:
     explicit InitEvent(std::string name) : Event(std::move(name)) {}
 
-    void setFork(FuncEvent* fork) { _fork = fork; }
-    [[nodiscard]] FuncEvent* fork() const { return _fork; }
+    void setFork(FuncEvent *fork) { _fork = fork; }
+    [[nodiscard]] FuncEvent *fork() const { return _fork; }
 
 private:
-    FuncEvent* _fork = nullptr;
+    FuncEvent *_fork = nullptr;
 };
 
 class Sequence {
@@ -110,24 +112,26 @@ public:
     };
 
     Path(State state, double prob) : _state(state), _prob(prob) {}
-    Path(State state, FaultTree* ft) : _state(state), _ft(ft) {}
+    Path(State state, FaultTree *ft) : _state(state), _ft(ft) {}
 
     void setProb(double prob) { _prob = prob; }
-    void setFork(FuncEvent* fork) { _fork = fork; }
-    void setSequence(Sequence* sequence) { _sequence = sequence; }
+    void setFork(FuncEvent *fork) { _fork = fork; }
+    void setSequence(Sequence *sequence) { _sequence = sequence; }
 
-    [[nodiscard]] FuncEvent* fork() const { return _fork; }
-    [[nodiscard]] Sequence* sequence() const { return _sequence; }
+    [[nodiscard]] FuncEvent *fork() const { return _fork; }
+    [[nodiscard]] Sequence *sequence() const { return _sequence; }
     [[nodiscard]] double prob() const { return _prob; }
-    [[nodiscard]] FaultTree* faultTree() const { return _ft; }
+    [[nodiscard]] FaultTree *faultTree() const { return _ft; }
     [[nodiscard]] State state() const { return _state; }
 
 private:
     State _state;
-    FuncEvent* _fork = nullptr;
-    Sequence* _sequence = nullptr;
+    FuncEvent *_fork = nullptr;
+    Sequence *_sequence = nullptr;
     double _prob = -1;
-    FaultTree* _ft = nullptr;
+    FaultTree *_ft = nullptr;
 };
+
+} // core
 
 #endif//HYBRID_SOLVER_NODE_H

@@ -9,15 +9,19 @@
 
 #include <QGraphicsItem>
 
+class Gate;
+
 namespace gui {
 
 class Gate : public QGraphicsItem {
 public:
-    explicit Gate(QObject *parent = nullptr);
+    explicit Gate(Gate* gate, QObject *parent = nullptr);
 
 private:
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
     [[nodiscard]] QRectF boundingRect() const override;
+
+    ::Gate* gate;
 };
 
 } // gui

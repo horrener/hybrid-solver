@@ -12,6 +12,8 @@
 #include <unordered_map>
 #include <functional>
 
+namespace core {
+
 FaultTree *Parser::toFaultTree(const char *file_name) {
     pugi::xml_document doc;
     pugi::xml_parse_result result = doc.load_file(file_name);
@@ -36,10 +38,10 @@ FaultTree *Parser::toFaultTree(const char *file_name) {
     }
     std::string root_name = root.first_attribute().value();
 
-    std::unordered_map<std::string, Gate*> gates;
-    std::unordered_map<std::string, BasicEvent*> basic_events;
+    std::unordered_map<std::string, Gate *> gates;
+    std::unordered_map<std::string, BasicEvent *> basic_events;
 
-    auto* ft = new FaultTree(tree.first_attribute().value());
+    auto *ft = new FaultTree(tree.first_attribute().value());
 
     for (pugi::xml_node node = tree.first_child(); node; node = node.next_sibling()) {
         std::string node_type = node.name();
@@ -49,17 +51,14 @@ FaultTree *Parser::toFaultTree(const char *file_name) {
             Gate::Operator op;
             if (gate_type == "or") {
                 op = Gate::Operator::OR;
-            }
-            else if (gate_type == "and") {
+            } else if (gate_type == "and") {
                 op = Gate::Operator::AND;
-            }
-            else {
+            } else {
                 std::cout << "undefined gate type\n";
                 return nullptr;
             }
             gates[gate_name] = new Gate(op, gate_name);
-        }
-        else if (node_type == "define-basic-event") {
+        } else if (node_type == "define-basic-event") {
             std::string event_name = node.first_attribute().value();
             std::string probability_string = node.first_child().first_attribute().value();
             double probability = std::stod(probability_string);
@@ -89,7 +88,7 @@ FaultTree *Parser::toFaultTree(const char *file_name) {
             for (pugi::xml_node child = node.first_child().first_child(); child; child = child.next_sibling()) {
                 std::string child_name = child.first_attribute().value();
                 auto found = gates.find(child_name);
-                Node* end = nullptr;
+                Node *end = nullptr;
                 if (found == gates.end()) {
                     auto found_ = basic_events.find(child_name);
                     end = basic_events[child_name];
@@ -103,7 +102,7 @@ FaultTree *Parser::toFaultTree(const char *file_name) {
     return ft;
 }
 
-EventTree* Parser::toEventTree(const char *file_name) {
+EventTree *Parser::toEventTree(const char *file_name) {
     pugi::xml_document doc;
     pugi::xml_parse_result result = doc.load_file(file_name);
 
@@ -129,11 +128,11 @@ EventTree* Parser::toEventTree(const char *file_name) {
     }
 
     auto event_tree = new EventTree(std::string(tree.first_attribute().value()), init_event);
-    std::unordered_map<std::string, FuncEvent*> func_events;
-    std::unordered_map<std::string, Sequence*> sequences;
+    std::unordered_map<std::string, FuncEvent *> func_events;
+    std::unordered_map<std::string, Sequence *> sequences;
 
-    std::function<void(FuncEvent*, pugi::xml_node)> parse_fork_recursively;
-    parse_fork_recursively = [&func_events, &parse_fork_recursively, &sequences](FuncEvent* fork, pugi::xml_node fork_node) {
+    std::function<void(FuncEvent *, pugi::xml_node)> parse_fork_recursively;
+    parse_fork_recursively = [&func_events, &parse_fork_recursively, &sequences](FuncEvent *fork, pugi::xml_node fork_node) {
         for (auto path_node = fork_node.first_child(); path_node; path_node = path_node.next_sibling()) {
 
 
@@ -148,7 +147,7 @@ EventTree* Parser::toEventTree(const char *file_name) {
                 return;
             }
 
-            Path* path = nullptr;
+            Path *path = nullptr;
 
             auto path_first_child = path_node.first_child();
             std::string path_first_child_name = path_first_child.name();
@@ -212,3 +211,5 @@ EventTree* Parser::toEventTree(const char *file_name) {
 
     return event_tree;
 }
+
+} // core

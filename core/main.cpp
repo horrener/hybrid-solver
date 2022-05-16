@@ -9,7 +9,7 @@
 #include "solver.h"
 
 int main() {
-
+    using namespace core;
     auto ft = Parser::toFaultTree("../examples/charging.xml");
     Solver solver;
     double bdd_prob = solver.analyze(ft, Solver::FTSolverType::BDD);

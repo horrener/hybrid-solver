@@ -9,6 +9,7 @@
 #include <unordered_map>
 #include <vector>
 
+namespace core {
 
 class FaultTree;
 class Gate;
@@ -18,14 +19,13 @@ class Node;
 
 class BDDNode {
 public:
-
     BDDNode() = default;
-    BDDNode(std::size_t var, BDDNode* high, BDDNode* low) : var(var), high(high), low(low) { }
+    BDDNode(std::size_t var, BDDNode *high, BDDNode *low) : var(var), high(high), low(low) {}
 
     std::size_t var{};
-    BDDNode* high{};
-    BDDNode* low{};
-    BDDNode* next = nullptr;
+    BDDNode *high{};
+    BDDNode *low{};
+    BDDNode *next = nullptr;
 };
 
 
@@ -36,28 +36,28 @@ public:
         BDD
     };
 
-    double analyze(FaultTree*, FTSolverType);
+    double analyze(FaultTree *, FTSolverType);
 
 private:
-    static double analyzeBottomUp(FaultTree*);
-    static double analyzeBottomUpRecursive(Gate*);
+    static double analyzeBottomUp(FaultTree *);
+    static double analyzeBottomUpRecursive(Gate *);
 
-    BDDNode* analyzeBDD(FaultTree*);
-    BDDNode* analyzeBDDRecursive(Node*);
-    void calc_prob(BDDNode*, double&, double);
+    BDDNode *analyzeBDD(FaultTree *);
+    BDDNode *analyzeBDDRecursive(Node *);
+    void calc_prob(BDDNode *, double &, double);
 
-    BDDNode* bdd_makenode(std::size_t var, BDDNode* high, BDDNode* low);
-    BDDNode* bdd_restrict(BDDNode* subtree, std::size_t var, bool val);
-    BDDNode* bdd_ite(BDDNode* I, BDDNode* T, BDDNode* E);
+    BDDNode *bdd_makenode(std::size_t var, BDDNode *high, BDDNode *low);
+    BDDNode *bdd_restrict(BDDNode *subtree, std::size_t var, bool val);
+    BDDNode *bdd_ite(BDDNode *I, BDDNode *T, BDDNode *E);
 
-    template <class T>
-    inline void hash_combine(std::size_t&, const T&);
+    template<class T>
+    inline void hash_combine(std::size_t &, const T &);
 
-    template <class T, class S, class A>
-    inline size_t hash(const T&, const S&, const A&);
+    template<class T, class S, class A>
+    inline size_t hash(const T &, const S &, const A &);
 
-    std::unordered_map<std::size_t, BDDNode*> bdd_table;
-    std::vector<BasicEvent*> var_order;
+    std::unordered_map<std::size_t, BDDNode *> bdd_table;
+    std::vector<BasicEvent *> var_order;
     BDDNode bdd_true, bdd_false;
 };
 
@@ -66,11 +66,14 @@ class EventTree;
 
 class ETSolver {
     using ProbTable = std::unordered_map<std::string, double>;
+
 public:
-    static ProbTable analyze(EventTree*);
+    static ProbTable analyze(EventTree *);
 
 private:
-    static void analyze(FuncEvent*, ProbTable&, double prev_prob = 1);
+    static void analyze(FuncEvent *, ProbTable &, double prev_prob = 1);
 };
+
+} // core
 
 #endif//HYBRID_SOLVER__SOLVER_H
