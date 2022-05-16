@@ -7,6 +7,7 @@
 
 #include <QGraphicsView>
 
+namespace gui {
 
 class GraphicsView : public QGraphicsView {
     Q_OBJECT
@@ -24,9 +25,9 @@ public slots:
 
 protected:
     /// Provides support for zoom-in/out with a mouse while holding Control key.
-    void wheelEvent(QWheelEvent* event) override;
-    void mousePressEvent(QMouseEvent* event) override;
-    void mouseMoveEvent(QMouseEvent* event) override;
+    void wheelEvent(QWheelEvent *event) override;
+    void mousePressEvent(QMouseEvent *event) override;
+    void mouseMoveEvent(QMouseEvent *event) override;
 
 private:
     static const int _minZoomLevel = 10;
@@ -35,5 +36,7 @@ private:
     double _originX;
     double _originY;
 };
+
+} // gui
 
 #endif//HYBRID_SOLVER_GUI_GRAPHICS_VIEW_H

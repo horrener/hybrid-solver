@@ -12,24 +12,22 @@ QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
 QT_END_NAMESPACE
 
+namespace gui {
+
 class GraphicsView;
 
-class MainWindow : public QMainWindow
-{
+class MainWindow : public QMainWindow {
     Q_OBJECT
 
 public:
-    explicit MainWindow(QWidget* parent = nullptr);
+    explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
 private:
-    Ui::MainWindow* ui;
-    GraphicsView* view;
-    QGraphicsScene* scene;
-
-    double _originX;
-    double _originY;
+    Ui::MainWindow *ui;
+    GraphicsView *view;
+    QGraphicsScene *scene;
 };
 
-
+} // gui
 #endif//HYBRID_SOLVER_GUI_MAINWINDOW_H

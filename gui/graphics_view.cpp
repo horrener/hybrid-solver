@@ -6,7 +6,9 @@
 
 #include <QWheelEvent>
 
-void GraphicsView::wheelEvent(QWheelEvent* event) {
+namespace gui {
+
+void GraphicsView::wheelEvent(QWheelEvent *event) {
     if (event->modifiers() & Qt::ControlModifier) {
         if (event->angleDelta().y() > 0)
             zoomIn(5);
@@ -36,8 +38,7 @@ void GraphicsView::setZoom(int level) {
 }
 
 void GraphicsView::mousePressEvent(QMouseEvent *event) {
-    if (event->button() == Qt::LeftButton)
-    {
+    if (event->button() == Qt::LeftButton) {
         // Store original position.
         _originX = event->x();
         _originY = event->y();
@@ -46,8 +47,7 @@ void GraphicsView::mousePressEvent(QMouseEvent *event) {
 }
 
 void GraphicsView::mouseMoveEvent(QMouseEvent *event) {
-    if (event->buttons() & Qt::LeftButton)
-    {
+    if (event->buttons() & Qt::LeftButton) {
         QPointF oldp = mapToScene(_originX, _originY);
         QPointF newP = mapToScene(event->pos());
         QPointF translation = newP - oldp;
@@ -59,3 +59,5 @@ void GraphicsView::mouseMoveEvent(QMouseEvent *event) {
     }
     QGraphicsView::mouseMoveEvent(event);
 }
+
+} // gui
