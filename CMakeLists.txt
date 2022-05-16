@@ -7,19 +7,24 @@ project(hybrid-solver
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(third-party
+set(pugixml_src
         3rd-party/pugixml/pugiconfig.hpp
         3rd-party/pugixml/pugixml.cpp
         3rd-party/pugixml/pugixml.hpp)
 
-set(src core/main.cpp
-        core/parser.cpp
+add_library(pugixml SHARED ${pugixml_src})
+
+set(core_src core/parser.cpp
         core/fault_tree.cpp
         core/event.h
         core/solver.cpp
         core/event_tree.h)
 
-add_executable(${PROJECT_NAME} ${src} ${third-party})
+add_library(core SHARED ${core_src})
+target_link_libraries(core PUBLIC pugixml)
+
+add_executable(${PROJECT_NAME} core/main.cpp)
+target_link_libraries(${PROJECT_NAME} PUBLIC core)
 
 find_package(Qt5 COMPONENTS Widgets Core REQUIRED)
 
@@ -30,7 +35,8 @@ set(CMAKE_AUTOUIC ON)
 set(gui gui/main.cpp
         gui/mainwindow.cpp
         gui/event.cpp
-        gui/graphics_view.cpp)
+        gui/graphics_view.cpp
+        gui/fault_tree.cpp)
 
 add_executable(${PROJECT_NAME}-gui ${gui})
 
@@ -42,5 +48,6 @@ include_directories(${_GRAPHVIZ_INCLUDE_DIR})
 
 target_link_libraries(${PROJECT_NAME}-gui
         PUBLIC Qt5::Widgets Qt5::Core
-        PUBLIC ${_GRAPHVIZ_LIBRARY_DIR}/cgraph.lib ${_GRAPHVIZ_LIBRARY_DIR}/gvc.lib)
+        PUBLIC ${_GRAPHVIZ_LIBRARY_DIR}/cgraph.lib ${_GRAPHVIZ_LIBRARY_DIR}/gvc.lib
+        PUBLIC core)
 
