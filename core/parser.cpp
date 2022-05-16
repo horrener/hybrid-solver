@@ -57,13 +57,13 @@ FaultTree *Parser::toFaultTree(const char *file_name) {
                 std::cout << "undefined gate type\n";
                 return nullptr;
             }
-            gates[gate_name] = new Gate(op);
+            gates[gate_name] = new Gate(op, gate_name);
         }
         else if (node_type == "define-basic-event") {
             std::string event_name = node.first_attribute().value();
             std::string probability_string = node.first_child().first_attribute().value();
             double probability = std::stod(probability_string);
-            basic_events[event_name] = new BasicEvent(probability);
+            basic_events[event_name] = new BasicEvent(probability, event_name);
         }
     }
 
@@ -75,7 +75,7 @@ FaultTree *Parser::toFaultTree(const char *file_name) {
                 std::string event_name = node.first_attribute().value();
                 std::string probability_string = node.first_child().first_attribute().value();
                 double probability = std::stod(probability_string);
-                basic_events[event_name] = new BasicEvent(probability);
+                basic_events[event_name] = new BasicEvent(probability, event_name);
             }
         }
     }

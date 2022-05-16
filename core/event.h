@@ -15,12 +15,14 @@ public:
         Gate,
         BasicEvent
     };
-    explicit Node(Type type) : _type(type) {}
+    explicit Node(Type type, std::string name) : _type(type), _name(std::move(name)) {}
     virtual ~Node() = default;
     Type type() { return _type; }
+    [[nodiscard]] std::string name() const { return _name; }
 
 private:
     Type _type;
+    std::string _name;
 };
 
 class Gate : public Node {
@@ -30,7 +32,7 @@ public:
         OR
     };
 
-    explicit Gate(Operator _operator) : Node(Type::Gate), _operator(_operator) {}
+    explicit Gate(Operator _operator, std::string name) : Node(Type::Gate, std::move(name)), _operator(_operator) {}
     ~Gate() override = default;
 
     Operator operator_() { return _operator; }
@@ -47,7 +49,7 @@ private:
 
 class BasicEvent : public Node {
 public:
-    explicit BasicEvent(double prob) : Node(Type::BasicEvent), _prob(prob) {}
+    explicit BasicEvent(double prob, std::string name) : Node(Type::BasicEvent, std::move(name)), _prob(prob) {}
     ~BasicEvent() override = default;
 
     [[nodiscard]] double prob() const { return _prob; }
