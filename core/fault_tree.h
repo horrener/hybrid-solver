@@ -21,6 +21,7 @@ public:
 
     void setRoot(Gate *gate) { _root = gate; }
     Gate *root() { return _root; }
+    [[nodiscard]] std::string name() const { return _name; }
 
 private:
     std::string _name;

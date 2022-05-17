@@ -3,11 +3,15 @@
 //
 
 #include "mainwindow.h"
-#include "ui/ui_mainwindow.h"
 #include "event.h"
 #include "graphics_view.h"
+#include "fault_tree.h"
 
-#include <graphviz/gvc.h>
+#include "ui/ui_mainwindow.h"
+
+#include "../core/parser.h"
+#include "../core/fault_tree.h"
+
 #include <iostream>
 
 #include <QScrollBar>
@@ -32,9 +36,12 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     view->centerOn(scene->sceneRect().toRect().center());
     ui->centralwidget->layout()->addWidget(view);
 
-    auto gate = new Gate();
+    /*auto gate = new Gate();
     gate->setPos(scene->sceneRect().center());
-    scene->addItem(gate);
+    scene->addItem(gate);*/
+
+    auto ft = core::Parser::toFaultTree("../examples/charging.xml");
+    auto fault_tree = FaultTree(ft, scene);
 }
 
 MainWindow::~MainWindow() {
