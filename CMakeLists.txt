@@ -23,8 +23,15 @@ set(core_src core/parser.cpp
 add_library(core SHARED ${core_src})
 target_link_libraries(core PUBLIC pugixml)
 
-add_executable(${PROJECT_NAME} core/main.cpp)
-target_link_libraries(${PROJECT_NAME} PUBLIC core)
+set(Boost_DEBUG ON)
+set(Boost_USE_STATIC_LIBS ON)
+find_package(Boost COMPONENTS program_options REQUIRED)
+include_directories(${Boost_INCLUDE_DIR})
+
+add_executable(${PROJECT_NAME} core/hybrid-solver.cpp)
+target_link_libraries(${PROJECT_NAME} PUBLIC core
+        PUBLIC ${Boost_LIBRARIES})
+message(${Boost_LIBRARIES})
 
 find_package(Qt5 COMPONENTS Widgets Core REQUIRED)
 
