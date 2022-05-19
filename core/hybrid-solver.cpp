@@ -28,7 +28,10 @@ po::options_description construct_options(){
                                      "Event tree")
                                             ("BDD",
                                              po::value<bool>(),
-                                             "To use binary decision diagram method");
+                                             "To use binary decision diagram method")
+                                                    ("output_file",
+                                                     po::value<bool>(),
+                                                             "File to write results in");
 
     return desc;
 }

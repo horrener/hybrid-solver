@@ -26,7 +26,7 @@ void GraphicsView::setZoom(int level) {
     if (level < _minZoomLevel)
         level = _minZoomLevel;
 
-    double scaleValue = 0.01 * level;
+    double scaleValue = 0.005 * level;
     QTransform matrix;
     matrix.scale(scaleValue, scaleValue);
     this->setTransformationAnchor(QGraphicsView::AnchorUnderMouse);

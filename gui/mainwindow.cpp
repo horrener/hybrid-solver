@@ -23,7 +23,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     ui->setupUi(this);
 
     scene = new QGraphicsScene(this);
-    scene->setSceneRect(0, 0, 2000, 2000);
+    scene->setSceneRect(0, 0, 5000, 5000);
 
     view = new GraphicsView();
     view->setScene(scene);
@@ -34,6 +34,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     view->setRenderHint(QPainter::Antialiasing);
     view->setTransformationAnchor(QGraphicsView::NoAnchor);
     view->centerOn(scene->sceneRect().toRect().center());
+    view->setZoom(70);
     ui->centralwidget->layout()->addWidget(view);
 
     /*auto gate = new Gate();

@@ -15,10 +15,9 @@ namespace gui {
 
 FaultTree::FaultTree(core::FaultTree* fault_tree, QGraphicsScene* scene)
     : _fault_tree(fault_tree), _context(gvContext()), _scene(scene),
-      _graph(agopen(fault_tree->name().data(), Agdirected, nullptr))
+      _graph(agopen(fault_tree->name().data(), Agdirected, nullptr)),
+      _min(_scene->sceneRect().width() + 100, _scene->sceneRect().height() + 100), _max(-1, -1)
 {
-
-
     auto root = fault_tree->root();
     _root = new Gate(root);
     _scene->addItem(_root);
@@ -32,25 +31,8 @@ FaultTree::FaultTree(core::FaultTree* fault_tree, QGraphicsScene* scene)
     gvLayout(_context, _graph, engine_name.data());
     gvRender(_context, _graph, engine_name.data(), nullptr);
 
-    for (const auto& pair : _nodes) {
-        std::string attr = "pos";
-        std::string pos_str = agget(pair.second.first, attr.data());
-        std::cout << pos_str << std::endl;
-
-        std::stringstream stream(pos_str);
-        std::string segment;
-        QPoint pos;
-        std::getline(stream, segment, ',');
-        pos.setX(std::stoi(segment));
-
-        std::getline(stream, segment, ',');
-        pos.setY(std::stoi(segment));
-        std::cout << pos.x() << " " << pos.y() << std::endl;
-
-        auto node = pair.second.second;
-        node->setPos(pos);
-    }
-
+    flipTree();
+    setToSceneCenter();
 }
 
 void FaultTree::construct(Gate* gate__) {
@@ -86,4 +68,56 @@ void FaultTree::construct(Gate* gate__) {
         }
     }
 }
+
+QPoint FaultTree::parseCoords(const std::string& coords) {
+    std::stringstream stream(coords);
+    std::string segment;
+    QPoint pos;
+    std::getline(stream, segment, ',');
+    pos.setX(std::stoi(segment));
+
+    std::getline(stream, segment, ',');
+    pos.setY(std::stoi(segment));
+    return pos;
+}
+
+void FaultTree::flipTree() {
+    for (const auto& pair : _nodes) {
+        std::string pos_str = agget(pair.second.first, (char*)"pos");
+
+        auto node = pair.second.second;
+        auto coords = parseCoords(pos_str);
+        coords.setY(_scene->sceneRect().height() - coords.y());
+        node->setPos(coords);
+    }
+}
+
+void FaultTree::setToSceneCenter() {
+    for (const auto& pair : _nodes) {
+        auto node = pair.second.second;
+
+        double x = node->pos().x();
+        double y = node->pos().y();
+
+        if (x > _max.x())
+            _max.setX(x);
+        if (x < _min.x())
+            _min.setX(x);
+
+        if (y > _max.y())
+            _max.setY(y);
+        if (y < _min.y())
+            _min.setY(y);
+    }
+
+    QPointF current_tree_center((_max.x() + _min.x()) / 2, (_max.y() + _min.y()) / 2);
+    double delta_x = _scene->sceneRect().center().x() - current_tree_center.x();
+    double delta_y = _scene->sceneRect().center().y() - current_tree_center.y();
+
+    for (const auto& pair : _nodes) {
+        auto node = pair.second.second;
+        node->moveBy(delta_x, delta_y);
+    }
+}
+
 }// namespace gui
