@@ -6,6 +6,7 @@
 #include "event.h"
 #include "graphics_view.h"
 #include "fault_tree.h"
+#include "scene.h"
 
 #include "ui/ui_mainwindow.h"
 
@@ -22,27 +23,23 @@ namespace gui {
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWindow) {
     ui->setupUi(this);
 
-    scene = new QGraphicsScene(this);
-    scene->setSceneRect(0, 0, 5000, 5000);
+    _scene = new Scene(this);
+    _scene->setSceneRect(0, 0, 5000, 5000);
 
-    view = new GraphicsView();
-    view->setScene(scene);
-    view->horizontalScrollBar()->setVisible(false);
-    view->verticalScrollBar()->setVisible(false);
-    view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    view->setRenderHint(QPainter::Antialiasing);
-    view->setTransformationAnchor(QGraphicsView::NoAnchor);
-    view->centerOn(scene->sceneRect().toRect().center());
-    view->setZoom(70);
-    ui->centralwidget->layout()->addWidget(view);
-
-    /*auto gate = new Gate();
-    gate->setPos(scene->sceneRect().center());
-    scene->addItem(gate);*/
+    _view = new GraphicsView();
+    _view->setScene(_scene);
+    _view->horizontalScrollBar()->setVisible(false);
+    _view->verticalScrollBar()->setVisible(false);
+    _view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    _view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    _view->setRenderHint(QPainter::Antialiasing);
+    _view->setTransformationAnchor(QGraphicsView::NoAnchor);
+    _view->centerOn(_scene->sceneRect().toRect().center());
+    _view->setZoom(70);
+    ui->centralwidget->layout()->addWidget(_view);
 
     auto ft = core::Parser::toFaultTree("../examples/charging.xml");
-    auto fault_tree = FaultTree(ft, scene);
+    auto fault_tree = FaultTree(ft, _scene);
 }
 
 MainWindow::~MainWindow() {

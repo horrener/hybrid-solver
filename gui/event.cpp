@@ -12,7 +12,7 @@
 
 namespace gui {
 
-Gate::Gate(core::Gate* gate, QObject *parent) : QGraphicsItem(), _gate(gate) {
+Gate::Gate(core::Gate* gate, QObject *parent) : Node(gate), _gate(gate) {
     std::string operator_str = operatorStr(gate);
     _operator_label = new QLabel();
     _operator_label->setText(QString::fromStdString(operator_str));
@@ -24,20 +24,6 @@ Gate::Gate(core::Gate* gate, QObject *parent) : QGraphicsItem(), _gate(gate) {
     _operator_proxy.setY(_box_height + _gate_height / 6);
     if (gate->operator_() == core::Gate::AND)
         _operator_proxy.moveBy(0, 20);
-
-    auto gate_name = QString::fromStdString(gate->name());
-    gate_name.replace('_', ' ');
-    _name_label = new QLabel();
-    _name_label->setText(gate_name);
-    _name_label->setFont(_name_font);
-    _name_label->setFixedWidth(_box_width);
-    _name_label->setFixedHeight(_box_height);
-    _name_label->setAttribute(Qt::WA_TranslucentBackground);
-    _name_label->setAlignment(Qt::AlignVCenter | Qt::AlignHCenter);
-    _name_label->setWordWrap(true);
-
-    _name_proxy.setWidget(_name_label);
-    _name_proxy.setPos(_box_width / 2 - _name_label->rect().center().x(), _box_height / 2 - _name_label->rect().center().y());
 }
 
 void Gate::paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) {
@@ -65,11 +51,14 @@ void Gate::paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWid
     }
 
     painter->setPen(Qt::black);
+    if (this->selected())
+        painter->setPen(Qt::red);
+
     painter->drawPath(path);
 }
 
 QRectF Gate::boundingRect() const {
-    return {0, 0, static_cast<qreal>(_box_width + _gate_width), static_cast<qreal>(_box_height + _gate_height)};
+    return {0, 0, static_cast<qreal>(_box_width), static_cast<qreal>(_box_height + _gate_height / 2)};
 }
 
 std::string Gate::operatorStr(core::Gate* gate) {
@@ -81,8 +70,31 @@ std::string Gate::operatorStr(core::Gate* gate) {
     return "";
 }
 
-BasicEvent::BasicEvent(core::BasicEvent* basic_event) : _basic_event(basic_event) {
-    auto gate_name = QString::fromStdString(basic_event->name());
+BasicEvent::BasicEvent(core::BasicEvent* basic_event) : _basic_event(basic_event), Node(basic_event) {
+
+}
+
+void BasicEvent::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) {
+    QPainterPath path;
+    path.addRect(0, 0, _box_width, _box_height);
+    path.addEllipse(QRectF(_box_width / 2 - _event_width / 2, _box_height, _event_width, _event_height));
+
+    QPen pen;
+    if (this->selected())
+        pen.setColor(Qt::red);
+    else
+        pen.setColor(Qt::black);
+
+    painter->setPen(pen);
+    painter->drawPath(path);
+}
+
+QRectF BasicEvent::boundingRect() const {
+    return {0, 0, static_cast<qreal>(_box_width), static_cast<qreal>(_box_height + _event_height)};
+}
+
+Node::Node(core::Node* node) : _selected(false) {
+    auto gate_name = QString::fromStdString(node->name());
     gate_name.replace('_', ' ');
     _name_label = new QLabel();
     _name_label->setText(gate_name);
@@ -96,18 +108,4 @@ BasicEvent::BasicEvent(core::BasicEvent* basic_event) : _basic_event(basic_event
     _name_proxy.setWidget(_name_label);
     _name_proxy.setPos(_box_width / 2 - _name_label->rect().center().x(), _box_height / 2 - _name_label->rect().center().y());
 }
-
-void BasicEvent::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) {
-    QPainterPath path;
-    path.addRect(0, 0, _box_width, _box_height);
-    path.addEllipse(QRectF(_box_width / 2 - _event_width / 2, _box_height, _event_width, _event_height));
-
-    painter->setPen(Qt::black);
-    painter->drawPath(path);
-}
-
-QRectF BasicEvent::boundingRect() const {
-    return {0, 0, static_cast<qreal>(_event_width + _box_width), static_cast<qreal>(_box_height + _box_width)};
-}
-
 } // gui
