@@ -31,6 +31,8 @@ private:
     static QPoint parseCoords(const std::string& coords);
     void flipTree();
     void setToSceneCenter();
+    void drawConnectingLines();
+    void removeConnectingLines();
 
     Gate* _root = nullptr;
     core::FaultTree* _fault_tree;

@@ -11,6 +11,8 @@
 #include <iostream>
 #include <sstream>
 
+#include <QGraphicsLineItem>
+
 namespace gui {
 
 FaultTree::FaultTree(core::FaultTree* fault_tree, QGraphicsScene* scene)
@@ -33,6 +35,7 @@ FaultTree::FaultTree(core::FaultTree* fault_tree, QGraphicsScene* scene)
 
     flipTree();
     setToSceneCenter();
+    drawConnectingLines();
 }
 
 void FaultTree::construct(Gate* gate__) {
@@ -117,6 +120,41 @@ void FaultTree::setToSceneCenter() {
     for (const auto& pair : _nodes) {
         auto node = pair.second.second;
         node->moveBy(delta_x, delta_y);
+    }
+}
+
+void FaultTree::drawConnectingLines() {
+    for (const auto& pair : _nodes) {
+        auto gate = dynamic_cast<Gate*>(pair.second.second);
+        if (!gate)
+            continue;
+
+        auto children = gate->children();
+        for (auto child : children) {
+            QPointF child_connect_top_point;
+            if (auto gate_ = dynamic_cast<Gate*>(child))
+                child_connect_top_point = gate_->mapToScene(gate_->topConnectPoint());
+            else if (auto basic_event = dynamic_cast<BasicEvent*>(child))
+                child_connect_top_point = basic_event->mapToScene(basic_event->topConnectPoint());
+            else
+                continue;
+
+            auto gate_point = gate->mapToScene(gate->bottomConnectPoint());
+            auto line = new QGraphicsLineItem(gate_point.x(), gate_point.y(), child_connect_top_point.x(), child_connect_top_point.y());
+            line->setPen(QPen(Qt::black));
+            _scene->addItem(line);
+        }
+    }
+}
+
+void FaultTree::removeConnectingLines() {
+    auto items = _scene->items();
+    for (auto item : items) {
+        auto line = dynamic_cast<QGraphicsLineItem*>(item);
+        if (!line)
+            continue;
+
+        _scene->removeItem(line);
     }
 }
 

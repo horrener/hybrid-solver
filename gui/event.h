@@ -24,7 +24,7 @@ public:
     [[nodiscard]] core::Gate* gate() const { return _gate; }
     [[nodiscard]] std::vector<QGraphicsItem*> children() const { return _children; }
     [[nodiscard]] QPoint topConnectPoint() const { return {_box_width / 2, 0}; }
-    [[nodiscard]] QPoint bottomConnectPoint() const { return { _box_width / 2, _box_height + _gate_height }; }
+    [[nodiscard]] QPoint bottomConnectPoint() const { return { _box_width / 2, _box_height + _gate_height / 2 }; }
 
     void addChild(QGraphicsItem* child) { _children.push_back(child); }
 
