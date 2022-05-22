@@ -8,10 +8,11 @@
 #include "../core/event.h"
 
 #include "ui/ui_addgatedialog.h"
+#include "ui/ui_addbasiceventdialog.h"
 
 namespace gui {
 
-AddGateDialog::AddGateDialog(Gate* src, const QStringList& operators, QWidget *parent) : QDialog(parent), ui(new Ui::AddGateDialog), _src(src) {
+AddGateDialog::AddGateDialog(Gate* src, const QStringList& operators, QWidget *parent) : QDialog(parent), ui(new Ui::AddGateDialog) {
     ui->setupUi(this);
 
     ui->parentLe->setText(QString::fromStdString(src->node()->name()));
@@ -36,6 +37,23 @@ Gate *AddGateDialog::gate() {
     std::string name = ui->nameLe->text().toStdString();
     auto core_gate = new core::Gate(operator_, name);
     return new Gate(core_gate);
+}
+
+AddBasicEventDialog::AddBasicEventDialog(Gate *src, QWidget *parent) : QDialog(parent), ui(new Ui::AddBasicEventDialog) {
+    ui->setupUi(this);
+
+    ui->parentLe->setText(QString::fromStdString(src->node()->name()));
+    ui->parentLe->setEnabled(false);
+
+    QObject::connect(ui->okBtn, &QPushButton::clicked, this, &QDialog::accept);
+    QObject::connect(ui->cancelBtn, &QPushButton::clicked, this, &QDialog::reject);
+}
+
+BasicEvent *AddBasicEventDialog::basicEvent() {
+    double prob = ui->probSb->value();
+    std::string name = ui->nameLe->text().toStdString();
+    auto basic_event_core = new core::BasicEvent(prob, name);
+    return new BasicEvent(basic_event_core);
 }
 
 }// namespace gui

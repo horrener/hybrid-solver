@@ -8,22 +8,35 @@
 #include <QDialog>
 
 QT_BEGIN_NAMESPACE
-namespace Ui { class AddGateDialog; }
+namespace Ui {
+class AddGateDialog;
+class AddBasicEventDialog;
+}
 QT_END_NAMESPACE
 
 namespace gui {
 
 class Gate;
+class BasicEvent;
 
 class AddGateDialog : public QDialog {
     Q_OBJECT
 public:
-    explicit AddGateDialog(Gate* src, const QStringList& operators, QWidget* parent = nullptr);
+    AddGateDialog(Gate* src, const QStringList& operators, QWidget* parent = nullptr);
     Gate* gate();
 
 private:
     Ui::AddGateDialog* ui;
-    Gate* _src;
+};
+
+class AddBasicEventDialog : public QDialog {
+    Q_OBJECT
+public:
+    explicit AddBasicEventDialog(Gate* src, QWidget* parent = nullptr);
+    BasicEvent* basicEvent();
+
+private:
+    Ui::AddBasicEventDialog* ui;
 };
 
 }// namespace gui

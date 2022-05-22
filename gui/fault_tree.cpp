@@ -150,20 +150,24 @@ void FaultTree::addNode() {
     if (!ok or item.isEmpty())
         return;
 
+    auto parent_gate = dynamic_cast<Gate*>(selected);
     if (item == "Промежуточное событие") {
-        auto parent_gate = dynamic_cast<Gate*>(selected);
         auto dialog = new AddGateDialog(parent_gate, operators);
-        if (dialog->exec() == QDialog::Rejected) {
+        if (dialog->exec() == QDialog::Rejected)
             return;
-        }
 
         auto gate = dialog->gate();
         this->add(parent_gate, gate);
         render();
     } else if (item == "Базовое событие") {
+        auto dialog = new AddBasicEventDialog(parent_gate);
+        if (dialog->exec() == QDialog::Rejected)
+            return;
 
+        auto basic_event = dialog->basicEvent();
+        this->add(parent_gate, basic_event);
+        render();
     }
-
 }
 
 void FaultTree::removeNode() {
