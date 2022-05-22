@@ -197,6 +197,27 @@ void FaultTree::changeNode() {
     if (!selected)
         return;
 
+    if (auto gate = dynamic_cast<Gate*>(selected)) {
+        auto dialog = new AddGateDialog(gate, operators, true);
+        if (dialog->exec() == QDialog::Rejected)
+            return;
+
+        auto new_gate = dialog->gate();
+        gate->setOperator(new_gate->gate()->operator_());
+        gate->setName(new_gate->gate()->name());
+        delete new_gate;
+        gate->update();
+    } else if (auto basic_event = dynamic_cast<BasicEvent*>(selected)) {
+        auto dialog = new AddBasicEventDialog(nullptr, basic_event, true);
+        if (dialog->exec() == QDialog::Rejected)
+            return;
+
+        auto new_basic_event = dialog->basicEvent();
+        basic_event->setProb(new_basic_event->basicEvent()->prob());
+        basic_event->setName(new_basic_event->basicEvent()->name());
+        delete new_basic_event;
+        basic_event->update();
+    }
 }
 
 void FaultTree::popupNoSelectedNodeMsg() {

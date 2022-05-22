@@ -21,6 +21,7 @@ public:
     virtual ~Node() = default;
     Type type() { return _type; }
     [[nodiscard]] std::string name() const { return _name; }
+    void setName(std::string name) { _name = std::move(name); }
 
 private:
     Type _type;
@@ -29,7 +30,7 @@ private:
 
 class Gate : public Node {
 public:
-    enum Operator {
+    enum Operator : unsigned short {
         AND,
         OR
     };
@@ -38,6 +39,8 @@ public:
     ~Gate() override = default;
 
     Operator operator_() { return _operator; }
+    void setOperator(Operator operator_) { _operator = operator_; }
+
     bool addChild(Node *child) {
         _children.push_back(child);
         return true;
@@ -55,6 +58,7 @@ public:
     ~BasicEvent() override = default;
 
     [[nodiscard]] double prob() const { return _prob; }
+    void setProb(double prob) { _prob = prob; }
 
 private:
     double _prob;

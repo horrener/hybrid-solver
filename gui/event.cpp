@@ -9,21 +9,17 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QString>
+#include <utility>
 
 namespace gui {
 
 Gate::Gate(core::Gate* gate, Gate* parent_, QObject *parent) : Node(gate, parent_), _gate(gate) {
-    std::string operator_str = operatorStr(gate);
     _operator_label = new QLabel();
-    _operator_label->setText(QString::fromStdString(operator_str));
     _operator_label->setFont(_operator_font);
     _operator_label->setAttribute(Qt::WA_TranslucentBackground);
 
     _operator_proxy.setWidget(_operator_label);
-    _operator_proxy.setX(_box_width / 2 - _operator_label->width() / 2);
-    _operator_proxy.setY(_box_height + _gate_height / 6);
-    if (gate->operator_() == core::Gate::AND)
-        _operator_proxy.moveBy(0, 20);
+    setOperator(_gate->operator_());
 }
 
 void Gate::paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) {
@@ -70,6 +66,23 @@ std::string Gate::operatorStr(core::Gate* gate) {
     return "";
 }
 
+void Gate::setOperator(unsigned short operator_) {
+    _gate->setOperator((core::Gate::Operator)operator_);
+
+    auto operator_str = QString::fromStdString(operatorStr(_gate));
+    setOperatorText(operator_str);
+}
+
+void Gate::setOperatorText(const QString &text) {
+    _operator_label->setText(text);
+    _operator_label->adjustSize();
+
+    _operator_proxy.setX(_box_width / 2 - _operator_label->width() / 2);
+    _operator_proxy.setY(_box_height + _gate_height / 6);
+    if (_gate->operator_() == core::Gate::AND)
+        _operator_proxy.moveBy(0, 20);
+}
+
 BasicEvent::BasicEvent(core::BasicEvent* basic_event, Gate* parent) : _basic_event(basic_event), Node(basic_event, parent) {
 
 }
@@ -93,11 +106,18 @@ QRectF BasicEvent::boundingRect() const {
     return {0, 0, static_cast<qreal>(_box_width), static_cast<qreal>(_box_height + _event_height)};
 }
 
+void BasicEvent::setProb(double prob) {
+    _basic_event->setProb(prob);
+}
+
+void BasicEvent::setProbText(const QString &text) {
+    // TODO: DRAW AND CHANGE PROB
+}
+
 Node::Node(core::Node* node, Gate* parent) : _selected(false), _node(node), _parent(parent) {
     auto gate_name = QString::fromStdString(node->name());
     gate_name.replace('_', ' ');
     _name_label = new QLabel();
-    _name_label->setText(gate_name);
     _name_label->setFont(_name_font);
     _name_label->setFixedWidth(_box_width);
     _name_label->setFixedHeight(_box_height);
@@ -106,6 +126,20 @@ Node::Node(core::Node* node, Gate* parent) : _selected(false), _node(node), _par
     _name_label->setWordWrap(true);
 
     _name_proxy.setWidget(_name_label);
+    setNameLabel(gate_name);
+}
+
+void Node::setName(const std::string& name) {
+    _node->setName(name);
+    setNameLabel(QString::fromStdString(name));
+}
+
+void Node::setNameLabel(QString text) {
+    text.replace('_', ' ');
+    _name_label->setText(text);
+    _name_label->adjustSize();
     _name_proxy.setPos(_box_width / 2 - _name_label->rect().center().x(), _box_height / 2 - _name_label->rect().center().y());
 }
+
 } // gui
+

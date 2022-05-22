@@ -22,23 +22,23 @@ class BasicEvent;
 class AddGateDialog : public QDialog {
     Q_OBJECT
 public:
-    AddGateDialog(Gate* src, const QStringList& operators, QWidget* parent = nullptr);
+    AddGateDialog(Gate* src, const QStringList& operators, bool change = false, QWidget* parent = nullptr);
     Gate* gate();
 
 private:
     Ui::AddGateDialog* ui;
-    Gate* _src;
+    Gate* _src = nullptr;
 };
 
 class AddBasicEventDialog : public QDialog {
     Q_OBJECT
 public:
-    explicit AddBasicEventDialog(Gate* src, QWidget* parent = nullptr);
+    explicit AddBasicEventDialog(Gate* src, BasicEvent* basic_event = nullptr, bool change = false, QWidget* parent = nullptr);
     BasicEvent* basicEvent();
 
 private:
     Ui::AddBasicEventDialog* ui;
-    Gate* _src;
+    Gate* _src = nullptr;
 };
 
 }// namespace gui

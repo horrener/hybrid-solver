@@ -27,12 +27,16 @@ class Gate;
 class Node : public QGraphicsItem {
 public:
     explicit Node(core::Node* node, Gate* parent);
+
     void select() { _selected = true; }
     void unselect() { _selected = false; }
+
     [[nodiscard]] bool selected() const { return _selected; }
     [[nodiscard]] core::Node* node() const { return _node; }
     [[nodiscard]] Gate* parent() const { return _parent; }
     virtual std::string type_() = 0;
+
+    void setName(const std::string& name);
 
 protected:
     int _box_width = 200, _box_height = 100;
@@ -42,6 +46,8 @@ protected:
     QGraphicsProxyWidget _name_proxy{this};
 
 private:
+    void setNameLabel(QString text);
+
     bool _selected;
     core::Node* _node;
     Gate* _parent;
@@ -58,6 +64,8 @@ public:
 
     [[nodiscard]] std::string type_() override { return "Gate"; }
 
+    void setOperator(unsigned short operator_);
+
     void addChild(Node* child) { _children.push_back(child); }
     void removeChild(Node* child) {
         auto iter = std::find(_children.begin(), _children.end(), child);
@@ -67,6 +75,7 @@ public:
 private:
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
     [[nodiscard]] QRectF boundingRect() const override;
+    void setOperatorText(const QString& text);
 
     static std::string operatorStr(core::Gate*);
 
@@ -87,9 +96,12 @@ public:
     [[nodiscard]] QPoint topConnectPoint() const { return {_box_width / 2, 0}; }
     [[nodiscard]] std::string type_() override { return "Basic Event"; }
 
+    void setProb(double prob);
+
 private:
     void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
     [[nodiscard]] QRectF boundingRect() const override;
+    void setProbText(const QString& text);
 
     core::BasicEvent* _basic_event;
 
