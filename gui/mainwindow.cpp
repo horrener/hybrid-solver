@@ -39,7 +39,11 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     ui->centralwidget->layout()->addWidget(_view);
 
     auto ft = core::Parser::toFaultTree("../examples/charging.xml");
-    auto fault_tree = FaultTree(ft, _scene);
+    auto fault_tree = new FaultTree(ft, _scene);
+
+    QObject::connect(ui->addBtn, &QPushButton::clicked, fault_tree, &FaultTree::addNode);
+    QObject::connect(ui->changeBtn, &QPushButton::clicked, fault_tree, &FaultTree::changeNode);
+    QObject::connect(ui->removeBtn, &QPushButton::clicked, fault_tree, &FaultTree::removeNode);
 }
 
 MainWindow::~MainWindow() {

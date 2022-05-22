@@ -24,6 +24,7 @@ public:
     void select() { _selected = true; }
     void unselect() { _selected = false; }
     [[nodiscard]] bool selected() const { return _selected; }
+    [[nodiscard]] core::Node* node() const { return _node; }
     virtual std::string type_() = 0;
 
 protected:
@@ -35,6 +36,7 @@ protected:
 
 private:
     bool _selected;
+    core::Node* _node;
 };
 
 class Gate : public Node {

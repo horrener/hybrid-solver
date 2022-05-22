@@ -93,7 +93,7 @@ QRectF BasicEvent::boundingRect() const {
     return {0, 0, static_cast<qreal>(_box_width), static_cast<qreal>(_box_height + _event_height)};
 }
 
-Node::Node(core::Node* node) : _selected(false) {
+Node::Node(core::Node* node) : _selected(false), _node(node) {
     auto gate_name = QString::fromStdString(node->name());
     gate_name.replace('_', ' ');
     _name_label = new QLabel();

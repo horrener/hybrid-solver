@@ -1,0 +1,31 @@
+//
+// Created by Artour on 21.05.2022.
+//
+
+#ifndef HYBRID_SOLVER_GUI_DIALOGS_H
+#define HYBRID_SOLVER_GUI_DIALOGS_H
+
+#include <QDialog>
+
+QT_BEGIN_NAMESPACE
+namespace Ui { class AddGateDialog; }
+QT_END_NAMESPACE
+
+namespace gui {
+
+class Gate;
+
+class AddGateDialog : public QDialog {
+    Q_OBJECT
+public:
+    explicit AddGateDialog(Gate* src, const QStringList& operators, QWidget* parent = nullptr);
+    Gate* gate();
+
+private:
+    Ui::AddGateDialog* ui;
+    Gate* _src;
+};
+
+}// namespace gui
+
+#endif//HYBRID_SOLVER_GUI_DIALOGS_H

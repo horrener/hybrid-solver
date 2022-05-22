@@ -7,35 +7,28 @@
 
 #include "fault_tree.h"
 #include "event.h"
+#include "dialogs.h"
 
 #include <iostream>
 #include <sstream>
 
 #include <QGraphicsLineItem>
+#include <QMessageBox>
+#include <QInputDialog>
 
 namespace gui {
 
-FaultTree::FaultTree(core::FaultTree* fault_tree, QGraphicsScene* scene)
+FaultTree::FaultTree(core::FaultTree* fault_tree, Scene* scene)
     : _fault_tree(fault_tree), _context(gvContext()), _scene(scene),
       _graph(agopen(fault_tree->name().data(), Agdirected, nullptr)),
       _min(_scene->sceneRect().width() + 100, _scene->sceneRect().height() + 100), _max(-1, -1)
 {
     auto root = fault_tree->root();
     _root = new Gate(root);
-    _scene->addItem(_root);
-    _nodes[root->name()] = std::make_pair(agnode(_graph, root->name().data(), 1), _root);
-    agsafeset(_nodes[root->name()].first, (char*)"width", (char*)"5", (char*)"");
-    agsafeset(_nodes[root->name()].first, (char*)"height", (char*)"5", (char*)"");
+    this->add(nullptr, _root);
     construct(_root);
 
-    gvFreeLayout(_context, _graph);
-    std::string engine_name = "dot";
-    gvLayout(_context, _graph, engine_name.data());
-    gvRender(_context, _graph, engine_name.data(), nullptr);
-
-    flipTree();
-    setToSceneCenter();
-    drawConnectingLines();
+    render();
 }
 
 void FaultTree::construct(Gate* gate__) {
@@ -43,24 +36,13 @@ void FaultTree::construct(Gate* gate__) {
     auto children = gate_->children();
     for (auto child : children)
     {
-        QGraphicsItem* node = nullptr;
+        Node* node = nullptr;
         if (auto gate = dynamic_cast<core::Gate*>(child))
-        {
             node = new Gate(gate);
-            gate__->addChild(node);
-        }
         else if (auto basic_event = dynamic_cast<core::BasicEvent*>(child))
-        {
             node = new BasicEvent(basic_event);
-            gate__->addChild(node);
-        }
 
-        _scene->addItem(node);
-        _nodes[child->name()] = std::make_pair(agnode(_graph, child->name().data(), 1), node);
-        agsafeset(_nodes[child->name()].first, (char*)"width", (char*)"5", (char*)"");
-        agsafeset(_nodes[child->name()].first, (char*)"height", (char*)"5", (char*)"");
-        std::string simple_name = "xd";
-        agedge(_graph, _nodes[gate_->name()].first, _nodes[child->name()].first, simple_name.data(), 1);
+        this->add(gate__, node);
     }
 
     for (auto child : gate__->children())
@@ -156,6 +138,100 @@ void FaultTree::removeConnectingLines() {
 
         _scene->removeItem(line);
     }
+}
+
+void FaultTree::addNode() {
+    auto selected = checkForSelectedNode();
+    if (!selected)
+        return;
+
+    bool ok;
+    auto item = QInputDialog::getItem(nullptr, "Вид", "Укажите вид вершины", types, 0, false, &ok);
+    if (!ok or item.isEmpty())
+        return;
+
+    if (item == "Промежуточное событие") {
+        auto parent_gate = dynamic_cast<Gate*>(selected);
+        auto dialog = new AddGateDialog(parent_gate, operators);
+        if (dialog->exec() == QDialog::Rejected) {
+            return;
+        }
+
+        auto gate = dialog->gate();
+        this->add(parent_gate, gate);
+        render();
+    } else if (item == "Базовое событие") {
+
+    }
+
+}
+
+void FaultTree::removeNode() {
+    auto selected = checkForSelectedNode();
+    if (!selected)
+        return;
+
+    auto name = QString::fromStdString(selected->node()->name());
+    QMessageBox msgBox;
+    msgBox.setIcon(QMessageBox::Warning);
+    msgBox.setText("Вы уверены, что хотите удалить вершину \"" + name + "\"?");
+    msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel);
+    msgBox.setWindowTitle("Предупреждение");
+    int ret = msgBox.exec();
+
+    if (ret == QMessageBox::Cancel || ret == QMessageBox::No)
+        return;
+}
+
+void FaultTree::changeNode() {
+    auto selected = checkForSelectedNode();
+    if (!selected)
+        return;
+
+}
+
+void FaultTree::popupNoSelectedNodeMsg() {
+    QMessageBox msg;
+    msg.setText("Не выбрана вершина, над которой нужно произвести действие!");
+    msg.setWindowTitle("Ошибка");
+    msg.setStandardButtons(QMessageBox::Ok);
+    msg.setIcon(QMessageBox::Warning);
+    msg.exec();
+}
+
+Node* FaultTree::checkForSelectedNode() {
+    auto selected = _scene->selectedItem();
+    if (!selected)
+        popupNoSelectedNodeMsg();
+
+    return selected;
+}
+
+void FaultTree::render() {
+    removeConnectingLines();
+
+    std::string engine_name = "dot";
+    gvLayout(_context, _graph, engine_name.data());
+    gvRender(_context, _graph, engine_name.data(), nullptr);
+    gvFreeLayout(_context, _graph);
+
+    flipTree();
+    setToSceneCenter();
+    drawConnectingLines();
+}
+
+void FaultTree::add(Gate* src, Node* node) {
+    auto name = node->node()->name();
+    _scene->addItem(node);
+    _nodes[name] = std::make_pair(agnode(_graph, name.data(), 1), node);
+    agsafeset(_nodes[name].first, (char*)"width", (char*)"5", (char*)"");
+    agsafeset(_nodes[name].first, (char*)"height", (char*)"5", (char*)"");
+
+    if (!src)
+        return;
+
+    src->addChild(node);
+    agedge(_graph, _nodes[src->node()->name()].first, _nodes[name].first, (char*)"xd", 1);
 }
 
 }// namespace gui

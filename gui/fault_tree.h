@@ -5,12 +5,15 @@
 #ifndef HYBRID_SOLVER_GUI_FAULT_TREE_H
 #define HYBRID_SOLVER_GUI_FAULT_TREE_H
 
+#include "scene.h"
+
 #include <graphviz/gvc.h>
 
 #include <unordered_map>
 
 #include <QGraphicsItem>
 #include <QGraphicsScene>
+#include <QObject>
 
 namespace core {
 class FaultTree;
@@ -21,28 +24,42 @@ namespace gui {
 
 class Gate;
 
-class FaultTree {
+class FaultTree : public QObject {
+    Q_OBJECT
 public:
-    explicit FaultTree(core::FaultTree* fault_tree, QGraphicsScene* scene);
+    explicit FaultTree(core::FaultTree* fault_tree, Scene* scene);
+
+public slots:
+    void addNode();
+    void removeNode();
+    void changeNode();
 
 private:
     void construct(Gate* gate);
+    void add(Gate* src, Node* node);
 
     static QPoint parseCoords(const std::string& coords);
     void flipTree();
     void setToSceneCenter();
     void drawConnectingLines();
     void removeConnectingLines();
+    void render();
+
+    Node* checkForSelectedNode();
+    static void popupNoSelectedNodeMsg();
 
     Gate* _root = nullptr;
     core::FaultTree* _fault_tree;
     Agraph_t* _graph;
     GVC_t* _context;
-    QGraphicsScene* _scene;
+    Scene* _scene;
 
     QPointF _min, _max;
 
     std::unordered_map<std::string, std::pair<Agnode_s*, QGraphicsItem*>> _nodes;
+
+    const QStringList types = { "Промежуточное событие", "Базовое событие" };
+    const QStringList operators = { "И", "ИЛИ" };
 };
 
 }// namespace gui
