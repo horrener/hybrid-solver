@@ -24,7 +24,7 @@ FaultTree::FaultTree(core::FaultTree* fault_tree, Scene* scene)
       _min(_scene->sceneRect().width() + 100, _scene->sceneRect().height() + 100), _max(-1, -1)
 {
     auto root = fault_tree->root();
-    _root = new Gate(root);
+    _root = new Gate(root, nullptr);
     this->add(nullptr, _root);
     construct(_root);
 
@@ -38,9 +38,9 @@ void FaultTree::construct(Gate* gate__) {
     {
         Node* node = nullptr;
         if (auto gate = dynamic_cast<core::Gate*>(child))
-            node = new Gate(gate);
+            node = new Gate(gate, gate__);
         else if (auto basic_event = dynamic_cast<core::BasicEvent*>(child))
-            node = new BasicEvent(basic_event);
+            node = new BasicEvent(basic_event, gate__);
 
         this->add(gate__, node);
     }
@@ -172,7 +172,7 @@ void FaultTree::addNode() {
 
 void FaultTree::removeNode() {
     auto selected = checkForSelectedNode();
-    if (!selected)
+    if (!selected || selected == _root)
         return;
 
     auto name = QString::fromStdString(selected->node()->name());
@@ -185,6 +185,11 @@ void FaultTree::removeNode() {
 
     if (ret == QMessageBox::Cancel || ret == QMessageBox::No)
         return;
+
+    selected->parent()->removeChild(selected);
+    _scene->setSelected(nullptr);
+    remove(selected);
+    render();
 }
 
 void FaultTree::changeNode() {
@@ -236,6 +241,20 @@ void FaultTree::add(Gate* src, Node* node) {
 
     src->addChild(node);
     agedge(_graph, _nodes[src->node()->name()].first, _nodes[name].first, (char*)"xd", 1);
+}
+
+void FaultTree::remove(Node *node) {
+    _scene->removeItem(qgraphicsitem_cast<QGraphicsItem*>(node));
+    auto name = node->node()->name();
+    agdelnode(_graph, _nodes[name].first);
+    _nodes.erase(name);
+
+    if (auto gate = dynamic_cast<Gate*>(node)) {
+        for (auto child : gate->children())
+            this->remove(child);
+    }
+
+    delete node;
 }
 
 }// namespace gui

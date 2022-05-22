@@ -37,6 +37,7 @@ public slots:
 private:
     void construct(Gate* gate);
     void add(Gate* src, Node* node);
+    void remove(Node* node);
 
     static QPoint parseCoords(const std::string& coords);
     void flipTree();

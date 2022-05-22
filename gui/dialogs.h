@@ -27,6 +27,7 @@ public:
 
 private:
     Ui::AddGateDialog* ui;
+    Gate* _src;
 };
 
 class AddBasicEventDialog : public QDialog {
@@ -37,6 +38,7 @@ public:
 
 private:
     Ui::AddBasicEventDialog* ui;
+    Gate* _src;
 };
 
 }// namespace gui

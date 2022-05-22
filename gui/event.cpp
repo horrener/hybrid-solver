@@ -12,7 +12,7 @@
 
 namespace gui {
 
-Gate::Gate(core::Gate* gate, QObject *parent) : Node(gate), _gate(gate) {
+Gate::Gate(core::Gate* gate, Gate* parent_, QObject *parent) : Node(gate, parent_), _gate(gate) {
     std::string operator_str = operatorStr(gate);
     _operator_label = new QLabel();
     _operator_label->setText(QString::fromStdString(operator_str));
@@ -70,7 +70,7 @@ std::string Gate::operatorStr(core::Gate* gate) {
     return "";
 }
 
-BasicEvent::BasicEvent(core::BasicEvent* basic_event) : _basic_event(basic_event), Node(basic_event) {
+BasicEvent::BasicEvent(core::BasicEvent* basic_event, Gate* parent) : _basic_event(basic_event), Node(basic_event, parent) {
 
 }
 
@@ -93,7 +93,7 @@ QRectF BasicEvent::boundingRect() const {
     return {0, 0, static_cast<qreal>(_box_width), static_cast<qreal>(_box_height + _event_height)};
 }
 
-Node::Node(core::Node* node) : _selected(false), _node(node) {
+Node::Node(core::Node* node, Gate* parent) : _selected(false), _node(node), _parent(parent) {
     auto gate_name = QString::fromStdString(node->name());
     gate_name.replace('_', ' ');
     _name_label = new QLabel();

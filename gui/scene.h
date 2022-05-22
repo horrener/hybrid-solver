@@ -16,6 +16,7 @@ class Scene : public QGraphicsScene {
 public:
     explicit Scene(QObject* parent = nullptr) : QGraphicsScene(parent), _selected(nullptr) {}
     [[nodiscard]] Node* selectedItem() const { return _selected; }
+    void setSelected(Node* selected) { _selected = selected; }
 
 protected:
     void mousePressEvent(QGraphicsSceneMouseEvent* event) override;

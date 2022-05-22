@@ -10,6 +10,10 @@
 #include <QLabel>
 #include <QGraphicsProxyWidget>
 
+#include <iostream>
+#include <vector>
+#include <algorithm>
+
 namespace core {
 class Gate;
 class BasicEvent;
@@ -18,13 +22,16 @@ class Node;
 
 namespace gui {
 
+class Gate;
+
 class Node : public QGraphicsItem {
 public:
-    explicit Node(core::Node* node);
+    explicit Node(core::Node* node, Gate* parent);
     void select() { _selected = true; }
     void unselect() { _selected = false; }
     [[nodiscard]] bool selected() const { return _selected; }
     [[nodiscard]] core::Node* node() const { return _node; }
+    [[nodiscard]] Gate* parent() const { return _parent; }
     virtual std::string type_() = 0;
 
 protected:
@@ -37,18 +44,25 @@ protected:
 private:
     bool _selected;
     core::Node* _node;
+    Gate* _parent;
 };
 
 class Gate : public Node {
 public:
-    explicit Gate(core::Gate* gate, QObject *parent = nullptr);
+    explicit Gate(core::Gate* gate, Gate* parent_, QObject *parent = nullptr);
     [[nodiscard]] core::Gate* gate() const { return _gate; }
-    [[nodiscard]] std::vector<QGraphicsItem*> children() const { return _children; }
+    [[nodiscard]] std::vector<Node*> children() const { return _children; }
+
     [[nodiscard]] QPoint topConnectPoint() const { return {_box_width / 2, 0}; }
     [[nodiscard]] QPoint bottomConnectPoint() const { return { _box_width / 2, _box_height + _gate_height / 2 }; }
+
     [[nodiscard]] std::string type_() override { return "Gate"; }
 
-    void addChild(QGraphicsItem* child) { _children.push_back(child); }
+    void addChild(Node* child) { _children.push_back(child); }
+    void removeChild(Node* child) {
+        auto iter = std::find(_children.begin(), _children.end(), child);
+        _children.erase(iter);
+    }
 
 private:
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;
@@ -57,7 +71,7 @@ private:
     static std::string operatorStr(core::Gate*);
 
     core::Gate* _gate;
-    std::vector<QGraphicsItem*> _children;
+    std::vector<Node*> _children;
 
     int _gate_width = 100, _gate_height = 200;
 
@@ -68,7 +82,7 @@ private:
 
 class BasicEvent : public Node {
 public:
-    explicit BasicEvent(core::BasicEvent* basic_event);
+    explicit BasicEvent(core::BasicEvent* basic_event, Gate* parent_);
     [[nodiscard]] core::BasicEvent* basicEvent() const { return _basic_event; }
     [[nodiscard]] QPoint topConnectPoint() const { return {_box_width / 2, 0}; }
     [[nodiscard]] std::string type_() override { return "Basic Event"; }
