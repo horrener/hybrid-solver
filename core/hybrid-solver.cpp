@@ -87,7 +87,7 @@ int parse_arguments(int argc, char* argv[], po::variables_map* vm){
 void analyze(const std::vector<std::string>& fts, const std::vector<std::string>& ets, bool bdd = false){
     for (const auto & i : fts) {
         using namespace core;
-        auto ft = Parser::toFaultTree(i.data());
+        auto ft = Parser::openFaultTree(i.data());
         Solver solver;
 
         if (bdd) {
@@ -102,7 +102,7 @@ void analyze(const std::vector<std::string>& fts, const std::vector<std::string>
 
     for (const auto & i : ets) {
         using namespace core;
-        auto et = Parser::toEventTree(i.data());
+        auto et = Parser::openEventTree(i.data());
         ETSolver solver;
         auto table = ETSolver::analyze(et);
 

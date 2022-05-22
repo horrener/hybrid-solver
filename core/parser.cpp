@@ -14,16 +14,7 @@
 
 namespace core {
 
-FaultTree *Parser::toFaultTree(const char *file_name) {
-    pugi::xml_document doc;
-    pugi::xml_parse_result result = doc.load_file(file_name);
-
-    if (!result) {
-        std::cout << "XML [" << file_name << "] parsed with errors\n";
-        std::cout << "Error description: " << result.description() << "\n";
-        return nullptr;
-    }
-
+FaultTree *Parser::toFaultTree(const pugi::xml_document& doc) {
     pugi::xml_node format = doc.child("opsa-mef");
     pugi::xml_node tree = format.first_child();
     if (std::string(tree.name()) != "define-fault-tree") {
@@ -102,16 +93,7 @@ FaultTree *Parser::toFaultTree(const char *file_name) {
     return ft;
 }
 
-EventTree *Parser::toEventTree(const char *file_name) {
-    pugi::xml_document doc;
-    pugi::xml_parse_result result = doc.load_file(file_name);
-
-    if (!result) {
-        std::cout << "XML [" << file_name << "] parsed with errors\n";
-        std::cout << "Error description: " << result.description() << "\n";
-        return nullptr;
-    }
-
+EventTree *Parser::toEventTree(const pugi::xml_document& doc) {
     pugi::xml_node format = doc.child("opsa-mef");
 
     pugi::xml_node init_event_xml = format.first_child();
@@ -153,7 +135,7 @@ EventTree *Parser::toEventTree(const char *file_name) {
             std::string path_first_child_name = path_first_child.name();
             if (path_first_child_name == "include") {
                 auto path_to_ft = "../examples/" + std::string(path_first_child.first_attribute().next_attribute().value()) + ".xml";
-                auto ft = Parser::toFaultTree(path_to_ft.c_str());
+                auto ft = Parser::openFile(path_to_ft.c_str()).first;
                 if (!ft)
                     return;
 
@@ -210,6 +192,50 @@ EventTree *Parser::toEventTree(const char *file_name) {
     }
 
     return event_tree;
+}
+
+std::pair<FaultTree *, EventTree *> Parser::openFile(const char* file_name) {
+    pugi::xml_document doc;
+    pugi::xml_parse_result result = doc.load_file(file_name);
+
+    if (!result) {
+        std::cout << "XML [" << file_name << "] parsed with errors\n";
+        std::cout << "Error description: " << result.description() << "\n";
+        return std::make_pair(nullptr, nullptr);
+    }
+
+    auto et = Parser::toEventTree(doc);
+    auto ft = Parser::toFaultTree(doc);
+
+    return std::make_pair(ft, et);
+}
+
+FaultTree *Parser::openFaultTree(const char *file_name) {
+    pugi::xml_document doc;
+    pugi::xml_parse_result result = doc.load_file(file_name);
+
+    if (!result) {
+        std::cout << "XML [" << file_name << "] parsed with errors\n";
+        std::cout << "Error description: " << result.description() << "\n";
+        return nullptr;
+    }
+
+    auto ft = Parser::toFaultTree(doc);
+    return ft;
+}
+
+EventTree *Parser::openEventTree(const char *file_name) {
+    pugi::xml_document doc;
+    pugi::xml_parse_result result = doc.load_file(file_name);
+
+    if (!result) {
+        std::cout << "XML [" << file_name << "] parsed with errors\n";
+        std::cout << "Error description: " << result.description() << "\n";
+        return nullptr;
+    }
+
+    auto et = Parser::toEventTree(doc);
+    return et;
 }
 
 } // core
