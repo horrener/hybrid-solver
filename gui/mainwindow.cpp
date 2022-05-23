@@ -38,7 +38,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     _view->setZoom(70);
     ui->centralwidget->layout()->addWidget(_view);
 
-    auto ft = core::Parser::toFaultTree("../examples/charging.xml");
+    createMenus();
+
+    auto ft = core::Parser::openFaultTree("../examples/charging.xml");
     auto fault_tree = new FaultTree(ft, _scene);
 
     QObject::connect(ui->addBtn, &QPushButton::clicked, fault_tree, &FaultTree::addNode);
@@ -48,6 +50,72 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
 
 MainWindow::~MainWindow() {
     delete ui;
+    delete _view;
+    delete _scene;
 }
+
+void MainWindow::createMenus() {
+    auto fileMenu = ui->menubar->addMenu("&Файл");
+    auto newAct = new QAction("Новый", this);
+    fileMenu->addAction(newAct);
+
+    auto openAct = new QAction("Открыть", this);
+    fileMenu->addAction(openAct);
+
+    auto recentMenu = fileMenu->addMenu("Последние");
+    recentMenu->addAction("test!");
+    fileMenu->addSeparator();
+
+    auto saveAct = new QAction("Сохранить", this);
+    saveAct->setShortcut(QKeySequence::Save);
+    fileMenu->addAction(saveAct);
+
+    auto saveAsAct = new QAction("Сохранить как", this);
+    fileMenu->addAction(saveAsAct);
+
+    auto saveAllAct = new QAction("Сохранить все", this);
+    fileMenu->addAction(saveAllAct);
+    fileMenu->addSeparator();
+
+    auto closeAct = new QAction("Закрыть", this);
+    fileMenu->addAction(closeAct);
+    fileMenu->addSeparator();
+
+    auto quitAct = new QAction("Выход", this);
+    fileMenu->addAction(quitAct);
+
+
+    auto editMenu = ui->menubar->addMenu("Редактировать");
+    auto addAct = new QAction("Добавить", this);
+    editMenu->addAction(addAct);
+
+    auto changeAct = new QAction("Изменить", this);
+    editMenu->addAction(changeAct);
+
+    auto removeAct = new QAction("Удалить", this);
+    editMenu->addAction(removeAct);
+
+
+    auto viewMenu = ui->menubar->addMenu("&Вид");
+    auto zoomInAct = new QAction("Приблизить", this);
+    viewMenu->addAction(zoomInAct);
+
+    auto zoomOutAct = new QAction("Отдалить", this);
+    viewMenu->addAction(zoomOutAct);
+
+
+    auto calcAct = new QAction("Расчет", this);
+    menuBar()->addAction(calcAct);
+
+
+    auto aboutMenu = ui->menubar->addMenu("Справка");
+    auto aboutProgramAct = new QAction("О программе", this);
+    aboutMenu->addAction(aboutProgramAct);
+    aboutMenu->addSeparator();
+
+    auto aboutQtAct = new QAction("О Qt", this);
+    aboutMenu->addAction(aboutQtAct);
+}
+
 
 } // gui
