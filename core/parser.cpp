@@ -11,6 +11,7 @@
 #include <string>
 #include <unordered_map>
 #include <functional>
+#include <sstream>
 
 namespace core {
 
@@ -238,4 +239,76 @@ EventTree *Parser::openEventTree(const char *file_name) {
     return et;
 }
 
+void XMLWriter::write(FaultTree *fault_tree, const char* file_path) {
+    pugi::xml_document doc;
+    auto declarationNode = doc.append_child(pugi::node_declaration);
+    declarationNode.append_attribute("version")    = "1.0";
+
+    auto opsaMefNode = doc.append_child("opsa-mef");
+    auto faultTreeNode = opsaMefNode.append_child("define-fault-tree");
+    faultTreeNode.append_attribute("name") = fault_tree->name().c_str();
+
+    auto root = fault_tree->root();
+
+    std::unordered_map<Gate*, bool> visited_gates;
+    std::function<void(Gate*)> addGates;
+    addGates = [&visited_gates, &faultTreeNode, &addGates](Gate* gate) {
+        if (visited_gates.find(gate) != visited_gates.end())
+            return;
+        visited_gates[gate] = true;
+
+        auto gateNode = faultTreeNode.append_child("define-gate");
+        gateNode.append_attribute("name") = gate->name().c_str();
+
+        std::string operator_str;
+        if (gate->operator_() == Gate::AND)
+            operator_str = "and";
+        else if (gate->operator_() == Gate::OR)
+            operator_str = "or";
+        auto operatorNode = gateNode.append_child(operator_str.c_str());
+
+        auto children = gate->children();
+        for (auto child: gate->children()) {
+            std::string type_str;
+            if (child->type() == Node::Gate)
+                type_str = "gate";
+            else if (child->type() == Node::BasicEvent)
+                type_str = "basic-event";
+            auto childNode = operatorNode.append_child(type_str.c_str());
+            childNode.append_attribute("name") = child->name().c_str();
+        }
+
+        for (auto child : gate->children())
+            if (auto gate_ = dynamic_cast<Gate*>(child))
+                addGates(gate_);
+    };
+
+    std::unordered_map<BasicEvent*, bool> visited_basic_events;
+    std::function<void(Gate*)> addBasicEvents;
+    addBasicEvents = [&visited_basic_events, &faultTreeNode, &addBasicEvents](Gate* gate) {
+        auto children = gate->children();
+        for (auto child: children) {
+            if (auto basic_event = dynamic_cast<BasicEvent*>(child)) {
+                if (visited_basic_events.find(basic_event) != visited_basic_events.end())
+                    continue;
+
+                auto defineBasicEventNode = faultTreeNode.append_child("define-basic-event");
+                defineBasicEventNode.append_attribute("name") = basic_event->name().c_str();
+
+                std::ostringstream streamObj;
+                streamObj << basic_event->prob();
+                auto floatNode = defineBasicEventNode.append_child("float");
+                floatNode.append_attribute("value") = streamObj.str().c_str();
+
+                visited_basic_events[basic_event] = true;
+            } else if (auto gate_ = dynamic_cast<Gate*>(child))
+                addBasicEvents(gate_);
+        }
+    };
+
+    addGates(root);
+    addBasicEvents(root);
+
+    doc.save_file(file_path);
+}
 } // core

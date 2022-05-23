@@ -98,6 +98,8 @@ void analyze(const std::vector<std::string>& fts, const std::vector<std::string>
             std::cout << "Probability (BottomUp method) of " << ft->name() << ": " << prob << std::endl;
         }
         std::cout << std::endl;
+
+        core::XMLWriter::write(ft, "test.xml");
     }
 
     for (const auto & i : ets) {

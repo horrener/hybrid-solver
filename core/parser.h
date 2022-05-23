@@ -27,6 +27,12 @@ private:
     static EventTree *toEventTree(const pugi::xml_document& doc);
 };
 
+
+class XMLWriter {
+public:
+    static void write(FaultTree* fault_tree, const char* file_path);
+};
+
 } // core
 
 #endif //HYBRID_SOLVER_PARSER_H
