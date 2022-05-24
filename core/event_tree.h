@@ -17,6 +17,7 @@ public:
     EventTree(std::string name, InitEvent *init_event) : _name(std::move(name)), _init_event(init_event) {}
 
     [[nodiscard]] InitEvent *initEvent() const { return _init_event; }
+    [[nodiscard]] std::string name() const { return _name; }
 
 private:
     std::string _name;

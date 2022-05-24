@@ -31,6 +31,7 @@ private:
 class XMLWriter {
 public:
     static void write(FaultTree* fault_tree, const char* file_path);
+    static void write(EventTree* event_tree, const char* file_path);
 };
 
 } // core

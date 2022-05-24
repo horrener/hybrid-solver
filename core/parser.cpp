@@ -135,8 +135,8 @@ EventTree *Parser::toEventTree(const pugi::xml_document& doc) {
             auto path_first_child = path_node.first_child();
             std::string path_first_child_name = path_first_child.name();
             if (path_first_child_name == "include") {
-                auto path_to_ft = "../examples/" + std::string(path_first_child.first_attribute().next_attribute().value()) + ".xml";
-                auto ft = Parser::openFile(path_to_ft.c_str()).first;
+                auto path_to_ft = "../examples/" + std::string(path_first_child.attribute("fault-tree").value()) + ".xml";
+                auto ft = Parser::openFaultTree(path_to_ft.c_str());
                 if (!ft)
                     return;
 
@@ -311,4 +311,87 @@ void XMLWriter::write(FaultTree *fault_tree, const char* file_path) {
 
     doc.save_file(file_path);
 }
+
+void XMLWriter::write(EventTree *event_tree, const char *file_path) {
+    pugi::xml_document doc;
+    auto declarationNode = doc.append_child(pugi::node_declaration);
+    declarationNode.append_attribute("version")    = "1.0";
+
+    auto opsaMefNode = doc.append_child("opsa-mef");
+
+    auto init_event = event_tree->initEvent();
+    auto initEventNode = opsaMefNode.append_child("define-initiating-event");
+    initEventNode.append_attribute("name") = init_event->name().c_str();
+
+    auto eventTreeNode = opsaMefNode.append_child("define-event-tree");
+    eventTreeNode.append_attribute("name") = event_tree->name().c_str();
+
+    std::function<void(FuncEvent*)> addFuncEvents;
+    addFuncEvents = [&addFuncEvents, &eventTreeNode] (FuncEvent* event) {
+        auto funcEventNode = eventTreeNode.append_child("define-functional-event");
+        funcEventNode.append_attribute("name") = event->name().c_str();
+
+        auto paths = event->paths();
+        for (auto path : paths)
+            if (path->fork())
+                addFuncEvents(path->fork());
+    };
+
+    std::function<void(FuncEvent*)> addSequences;
+    addSequences = [&addSequences, &eventTreeNode] (FuncEvent* event) {
+        auto paths = event->paths();
+        for (auto path : paths) {
+            if (path->sequence()) {
+                auto sequenceNode = eventTreeNode.append_child("define-sequence");
+                sequenceNode.append_attribute("name") = path->sequence()->name().c_str();
+            }
+
+            if (path->fork())
+                addSequences(path->fork());
+        }
+    };
+
+    addFuncEvents(init_event->fork());
+    addSequences(init_event->fork());
+
+    auto initStateNode = eventTreeNode.append_child("initial-state");
+
+    std::function<void(FuncEvent*, pugi::xml_node&)> addForks;
+    addForks = [&addForks] (FuncEvent* event, pugi::xml_node& node) {
+        auto forkNode = node.append_child("fork");
+        forkNode.append_attribute("functional-event") = event->name().c_str();
+
+        for (auto path: event->paths()) {
+            auto pathNode = forkNode.append_child("path");
+            std::string state_str;
+            if (path->state() == Path::Failure)
+                state_str = "failure";
+            else if (path->state() == Path::Success)
+                state_str = "success";
+            pathNode.append_attribute("state") = state_str.c_str();
+
+            if (path->prob() != -1) {
+                std::ostringstream streamObj;
+                streamObj << path->prob();
+
+                auto floatNode = pathNode.append_child("collect-expression").append_child("float");
+                floatNode.append_attribute("value") = streamObj.str().c_str();
+            } else if (path->faultTree()) {
+                auto includeNode = pathNode.append_child("include");
+                includeNode.append_attribute("fault-tree") = path->faultTree()->name().c_str();
+            }
+
+            if (path->sequence()) {
+                auto sequenceNode = pathNode.append_child("sequence");
+                sequenceNode.append_attribute("name") = path->sequence()->name().c_str();
+            } else if (path->fork())
+                addForks(path->fork(), pathNode);
+        }
+    };
+
+    addForks(init_event->fork(), initStateNode);
+
+    doc.save_file(file_path);
+}
+
 } // core

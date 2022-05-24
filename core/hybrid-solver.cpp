@@ -111,6 +111,8 @@ void analyze(const std::vector<std::string>& fts, const std::vector<std::string>
         std::cout << "Probabilities:\n";
         for (const auto& it : table)
             std::cout << it.first << " " << it.second << std::endl;
+
+        core::XMLWriter::write(et, "test.xml");
     }
 }
 

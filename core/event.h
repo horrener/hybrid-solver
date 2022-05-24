@@ -67,6 +67,7 @@ private:
 class Event {
 public:
     explicit Event(std::string name) : _name(std::move(name)) {}
+    [[nodiscard]] std::string name() const { return _name; }
 
 private:
     std::string _name;
