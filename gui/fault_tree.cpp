@@ -4,6 +4,7 @@
 
 #include "../core/fault_tree.h"
 #include "../core/event.h"
+#include "../core/parser.h"
 
 #include "fault_tree.h"
 #include "event.h"
@@ -276,6 +277,9 @@ void FaultTree::remove(Node *node) {
     }
 
     delete node;
+}
+void FaultTree::save(const std::string& path) {
+    core::XMLWriter::write(this->_fault_tree, path.c_str());
 }
 
 }// namespace gui

@@ -17,41 +17,22 @@
 
 #include <QScrollBar>
 #include <QMouseEvent>
+#include <QFileDialog>
 
 namespace gui {
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWindow) {
     ui->setupUi(this);
 
-    _scene = new Scene(this);
-    _scene->setSceneRect(0, 0, 5000, 5000);
-
-    _view = new GraphicsView();
-    _view->setScene(_scene);
-    _view->horizontalScrollBar()->setVisible(false);
-    _view->verticalScrollBar()->setVisible(false);
-    _view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    _view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    _view->setRenderHint(QPainter::Antialiasing);
-    _view->setTransformationAnchor(QGraphicsView::NoAnchor);
-    _view->centerOn(_scene->sceneRect().toRect().center());
-    _view->setZoom(70);
-    ui->centralwidget->layout()->addWidget(_view);
-
     createMenus();
 
-    auto ft = core::Parser::openFaultTree("../examples/charging.xml");
-    auto fault_tree = new FaultTree(ft, _scene);
-
-    QObject::connect(ui->addBtn, &QPushButton::clicked, fault_tree, &FaultTree::addNode);
-    QObject::connect(ui->changeBtn, &QPushButton::clicked, fault_tree, &FaultTree::changeNode);
-    QObject::connect(ui->removeBtn, &QPushButton::clicked, fault_tree, &FaultTree::removeNode);
+    QObject::connect(ui->addBtn, &QPushButton::clicked, this, &MainWindow::addNodeToTree);
+    QObject::connect(ui->changeBtn, &QPushButton::clicked, this, &MainWindow::changeTreeNode);
+    QObject::connect(ui->removeBtn, &QPushButton::clicked, this, &MainWindow::removeTreeNode);
 }
 
 MainWindow::~MainWindow() {
     delete ui;
-    delete _view;
-    delete _scene;
 }
 
 void MainWindow::createMenus() {
@@ -60,6 +41,7 @@ void MainWindow::createMenus() {
     fileMenu->addAction(newAct);
 
     auto openAct = new QAction("Открыть", this);
+    QObject::connect(openAct, &QAction::triggered, this, &MainWindow::openTree);
     fileMenu->addAction(openAct);
 
     auto recentMenu = fileMenu->addMenu("Последние");
@@ -87,12 +69,15 @@ void MainWindow::createMenus() {
 
     auto editMenu = ui->menubar->addMenu("Редактировать");
     auto addAct = new QAction("Добавить", this);
+    QObject::connect(addAct, &QAction::triggered, this, &MainWindow::addNodeToTree);
     editMenu->addAction(addAct);
 
     auto changeAct = new QAction("Изменить", this);
+    QObject::connect(changeAct, &QAction::triggered, this, &MainWindow::changeTreeNode);
     editMenu->addAction(changeAct);
 
     auto removeAct = new QAction("Удалить", this);
+    QObject::connect(removeAct, &QAction::triggered, this, &MainWindow::removeTreeNode);
     editMenu->addAction(removeAct);
 
 
@@ -115,6 +100,47 @@ void MainWindow::createMenus() {
 
     auto aboutQtAct = new QAction("О Qt", this);
     aboutMenu->addAction(aboutQtAct);
+}
+
+void MainWindow::openTree() {
+    auto filepath = QFileDialog::getOpenFileName(this, "Открыть файл", "~", "XML files (*.xml)");
+
+    auto scene = new Scene(this);
+    scene->setSceneRect(0, 0, 5000, 5000);
+
+    auto view = new GraphicsView();
+    view->setScene(scene);
+    view->horizontalScrollBar()->setVisible(false);
+    view->verticalScrollBar()->setVisible(false);
+    view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    view->setRenderHint(QPainter::Antialiasing);
+    view->setTransformationAnchor(QGraphicsView::NoAnchor);
+    view->centerOn(scene->sceneRect().toRect().center());
+    view->setZoom(80);
+
+    auto ft = core::Parser::openFaultTree(filepath.toStdString().c_str());
+    auto fault_tree = new FaultTree(ft, scene);
+
+    int tab_index = ui->tabWidget->addTab(view, QString::fromStdString(ft->name()));
+    ui->tabWidget->setCurrentIndex(tab_index);
+
+    _fault_trees.push_back(fault_tree);
+}
+
+inline void MainWindow::changeTreeNode() {
+    auto current_tree_index = ui->tabWidget->currentIndex();
+    _fault_trees[current_tree_index]->changeNode();
+}
+
+inline void MainWindow::removeTreeNode() {
+    auto current_tree_index = ui->tabWidget->currentIndex();
+    _fault_trees[current_tree_index]->removeNode();
+}
+
+inline void MainWindow::addNodeToTree() {
+    auto current_tree_index = ui->tabWidget->currentIndex();
+    _fault_trees[current_tree_index]->addNode();
 }
 
 

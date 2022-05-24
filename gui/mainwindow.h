@@ -6,6 +6,7 @@
 #define HYBRID_SOLVER_GUI_MAINWINDOW_H
 
 #include <QMainWindow>
+#include <QTabWidget>
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -15,6 +16,7 @@ namespace gui {
 
 class Scene;
 class GraphicsView;
+class FaultTree;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -26,9 +28,17 @@ public:
 private:
     void createMenus();
 
+private slots:
+    void openTree();
+
+    inline void addNodeToTree();
+    inline void changeTreeNode();
+    inline void removeTreeNode();
+
+private:
     Ui::MainWindow *ui;
-    GraphicsView *_view;
-    Scene *_scene;
+
+    std::vector<FaultTree*> _fault_trees;
 };
 
 } // gui

@@ -29,6 +29,8 @@ class FaultTree : public QObject {
 public:
     explicit FaultTree(core::FaultTree* fault_tree, Scene* scene);
 
+    void save(const std::string& path);
+
 public slots:
     void addNode();
     void removeNode();
