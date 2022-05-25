@@ -13,7 +13,10 @@
 #include "../core/parser.h"
 #include "../core/fault_tree.h"
 
+#include "../3rd-party/nlohmann/json.hpp"
+
 #include <iostream>
+#include <fstream>
 
 #include <QScrollBar>
 #include <QMouseEvent>
@@ -45,8 +48,14 @@ void MainWindow::createMenus() {
     QObject::connect(openAct, &QAction::triggered, this, &MainWindow::openTree);
     fileMenu->addAction(openAct);
 
-    auto recentMenu = fileMenu->addMenu("Последние");
-    recentMenu->addAction("test!");
+    _recent_trees_menu = fileMenu->addMenu("Последние");
+    loadConfigFile();
+    for (auto path: _recent_trees_paths)
+        addToRecent(path, false);
+    _recent_trees_menu->addSeparator();
+    auto clearAct = new QAction("Очистить", this);
+    QObject::connect(clearAct, &QAction::triggered, this, &MainWindow::clearRecent);
+    _recent_trees_menu->addAction(clearAct);
     fileMenu->addSeparator();
 
     auto saveAct = new QAction("Сохранить", this);
@@ -108,11 +117,14 @@ void MainWindow::newTree() {
 }
 
 void MainWindow::openTree() {
-    auto filepath = QFileDialog::getOpenFileName(this, "Открыть файл", "~", "XML files (*.xml)");
+    auto filepath = QFileDialog::getOpenFileName(this, "Открыть файл", "D:/OpenPRA/hybrid-solver/examples/", "XML files (*.xml)");
     if (filepath == "")
         return;
+    auto info = new QFileInfo(filepath);
+    _fileDialogDir = info->absoluteDir().path();
 
     addFaultTree(filepath);
+    addToRecent(filepath, true);
 }
 
 inline void MainWindow::changeTreeNode() {
@@ -130,7 +142,11 @@ inline void MainWindow::addNodeToTree() {
     _fault_trees[current_tree_index]->addNode();
 }
 
-void MainWindow::addFaultTree(const QString& path) {
+void MainWindow::addFaultTree(QString path) {
+    for (auto tree: _fault_trees)
+        if (path == tree->save_path() && !path.isEmpty())
+            return;
+
     auto scene = new Scene(this);
     scene->setSceneRect(0, 0, 5000, 5000);
 
@@ -157,6 +173,74 @@ void MainWindow::addFaultTree(const QString& path) {
     ui->tabWidget->setCurrentIndex(tab_index);
 
     _fault_trees.push_back(fault_tree);
+}
+
+void MainWindow::saveConfigFile() {
+    using json = nlohmann::json;
+    json j;
+    j["file_dialog_dir"] = _fileDialogDir.toStdString();
+
+    std::vector<std::string> paths;
+    for (const auto& path: _recent_trees_paths)
+        paths.push_back(path.toStdString());
+    j["recent_trees"] = paths;
+
+    std::ofstream stream(_configFilePath.toStdString());
+    stream << j;
+    stream.close();
+}
+
+void MainWindow::loadConfigFile() {
+    using json = nlohmann::json;
+    json j;
+
+    std::ifstream stream(_configFilePath.toStdString());
+    if (!stream.is_open())
+        return;
+    stream >> j;
+
+    _recent_trees_paths.clear();
+    auto paths = j["recent_trees"].get<std::vector<std::string>>();
+    for (const auto& path : paths)
+        _recent_trees_paths.push_back(QString::fromStdString(path));
+
+    auto file_dialog_dir = j["file_dialog_dir"].get<std::string>();
+    _fileDialogDir = QString::fromStdString(file_dialog_dir);
+}
+
+void MainWindow::addToRecent(QString path, bool save) {
+    auto info = new QFileInfo(path);
+    auto recentAct = new QAction(info->baseName(), this);
+    _recent_trees_actions_paths[recentAct] = path;
+    if (_recent_trees_menu->isEmpty())
+        _recent_trees_menu->addAction(recentAct);
+    else
+        _recent_trees_menu->insertAction(_recent_trees_menu->actions()[0], recentAct);
+    QObject::connect(recentAct, &QAction::triggered, this, [&]() {
+        if (_recent_trees_actions_paths.find(qobject_cast<QAction*>(sender())) == _recent_trees_actions_paths.end())
+            return;
+        addFaultTree(_recent_trees_actions_paths[qobject_cast<QAction*>(sender())]);
+    });
+
+    if (save) {
+        _recent_trees_paths.push_back(path);
+        saveConfigFile();
+    }
+}
+
+void MainWindow::clearRecent() {
+    _recent_trees_paths.clear();
+    saveConfigFile();
+    _recent_trees_menu->clear();
+    _recent_trees_menu->addSeparator();
+
+    auto clearAct = new QAction("Очистить", this);
+    QObject::connect(clearAct, &QAction::triggered, this, &MainWindow::clearRecent);
+    _recent_trees_menu->addAction(clearAct);
+}
+
+void MainWindow::closeEvent(QCloseEvent *event) {
+    saveConfigFile();
 }
 
 

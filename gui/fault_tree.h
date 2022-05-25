@@ -31,6 +31,7 @@ public:
     explicit FaultTree(Scene* scene);
 
     QString name() const;
+    QString save_path() const { return _save_path; }
 
     void save(const QString& path = "");
 

@@ -7,6 +7,7 @@
 
 #include <QMainWindow>
 #include <QTabWidget>
+#include <QMenu>
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -25,9 +26,17 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow() override;
 
+protected:
+    void closeEvent(QCloseEvent* event) override;
+
 private:
     void createMenus();
-    void addFaultTree(const QString& path = "");
+    void addFaultTree(QString path = "");
+
+    void saveConfigFile();
+    void loadConfigFile();
+    void addToRecent(QString path, bool save = false);
+    void clearRecent();
 
 private slots:
     void newTree();
@@ -41,6 +50,13 @@ private:
     Ui::MainWindow *ui;
 
     std::vector<FaultTree*> _fault_trees;
+
+    std::vector<QString> _recent_trees_paths;
+    std::unordered_map<QAction*, QString> _recent_trees_actions_paths;
+    QMenu* _recent_trees_menu;
+
+    QString _configFilePath = "config.json";
+    QString _fileDialogDir = "";
 };
 
 } // gui
