@@ -16,11 +16,12 @@
 #include <QGraphicsLineItem>
 #include <QMessageBox>
 #include <QInputDialog>
+#include <utility>
 
 namespace gui {
 
-FaultTree::FaultTree(core::FaultTree* fault_tree, Scene* scene)
-    : _fault_tree(fault_tree), _context(gvContext()), _scene(scene),
+FaultTree::FaultTree(core::FaultTree* fault_tree, Scene* scene, QString path)
+    : _fault_tree(fault_tree), _context(gvContext()), _scene(scene), _save_path(std::move(path)),
       _graph(agopen(fault_tree->name().data(), Agdirected, nullptr)),
       _min(_scene->sceneRect().width() + 100, _scene->sceneRect().height() + 100), _max(-1, -1)
 {
@@ -31,6 +32,21 @@ FaultTree::FaultTree(core::FaultTree* fault_tree, Scene* scene)
 
     render();
 }
+
+FaultTree::FaultTree(Scene *scene)
+    : _context(gvContext()), _scene(scene), _save_path(""),
+      _graph(agopen((char*)"untitled", Agdirected, nullptr)),
+      _min(_scene->sceneRect().width() + 100, _scene->sceneRect().height() + 100), _max(-1, -1)
+{
+    auto root = new core::Gate(core::Gate::OR, "Главное событие");
+    _fault_tree = new core::FaultTree("untitled", root);
+
+    _root = new Gate(root, nullptr);
+    this->add(nullptr, _root);
+
+    render();
+}
+
 
 void FaultTree::construct(Gate* gate__) {
     auto gate_ = gate__->gate();
@@ -278,8 +294,17 @@ void FaultTree::remove(Node *node) {
 
     delete node;
 }
-void FaultTree::save(const std::string& path) {
-    core::XMLWriter::write(this->_fault_tree, path.c_str());
+
+void FaultTree::save(const QString& path) {
+    std::string save_path = path.toStdString();
+    if (save_path.empty())
+        save_path = _save_path.toStdString();
+
+    core::XMLWriter::write(this->_fault_tree, save_path.c_str());
+}
+
+QString FaultTree::name() const {
+    return QString::fromStdString(_fault_tree->name());
 }
 
 }// namespace gui

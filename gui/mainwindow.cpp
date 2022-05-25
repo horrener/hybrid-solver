@@ -38,6 +38,7 @@ MainWindow::~MainWindow() {
 void MainWindow::createMenus() {
     auto fileMenu = ui->menubar->addMenu("&Файл");
     auto newAct = new QAction("Новый", this);
+    QObject::connect(newAct, &QAction::triggered, this, &MainWindow::newTree);
     fileMenu->addAction(newAct);
 
     auto openAct = new QAction("Открыть", this);
@@ -102,30 +103,16 @@ void MainWindow::createMenus() {
     aboutMenu->addAction(aboutQtAct);
 }
 
+void MainWindow::newTree() {
+    addFaultTree();
+}
+
 void MainWindow::openTree() {
     auto filepath = QFileDialog::getOpenFileName(this, "Открыть файл", "~", "XML files (*.xml)");
+    if (filepath == "")
+        return;
 
-    auto scene = new Scene(this);
-    scene->setSceneRect(0, 0, 5000, 5000);
-
-    auto view = new GraphicsView();
-    view->setScene(scene);
-    view->horizontalScrollBar()->setVisible(false);
-    view->verticalScrollBar()->setVisible(false);
-    view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    view->setRenderHint(QPainter::Antialiasing);
-    view->setTransformationAnchor(QGraphicsView::NoAnchor);
-    view->centerOn(scene->sceneRect().toRect().center());
-    view->setZoom(80);
-
-    auto ft = core::Parser::openFaultTree(filepath.toStdString().c_str());
-    auto fault_tree = new FaultTree(ft, scene);
-
-    int tab_index = ui->tabWidget->addTab(view, QString::fromStdString(ft->name()));
-    ui->tabWidget->setCurrentIndex(tab_index);
-
-    _fault_trees.push_back(fault_tree);
+    addFaultTree(filepath);
 }
 
 inline void MainWindow::changeTreeNode() {
@@ -141,6 +128,35 @@ inline void MainWindow::removeTreeNode() {
 inline void MainWindow::addNodeToTree() {
     auto current_tree_index = ui->tabWidget->currentIndex();
     _fault_trees[current_tree_index]->addNode();
+}
+
+void MainWindow::addFaultTree(const QString& path) {
+    auto scene = new Scene(this);
+    scene->setSceneRect(0, 0, 5000, 5000);
+
+    FaultTree* fault_tree = nullptr;
+    if (path == "")
+        fault_tree = new FaultTree(scene);
+    else {
+        auto ft = core::Parser::openFaultTree(path.toStdString().c_str());
+        fault_tree = new FaultTree(ft, scene, path);
+    }
+
+    auto view = new GraphicsView();
+    view->setScene(scene);
+    view->horizontalScrollBar()->setVisible(false);
+    view->verticalScrollBar()->setVisible(false);
+    view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    view->setRenderHint(QPainter::Antialiasing);
+    view->setTransformationAnchor(QGraphicsView::NoAnchor);
+    view->centerOn(scene->sceneRect().toRect().center());
+    view->setZoom(80);
+
+    int tab_index = ui->tabWidget->addTab(view, fault_tree->name());
+    ui->tabWidget->setCurrentIndex(tab_index);
+
+    _fault_trees.push_back(fault_tree);
 }
 
 

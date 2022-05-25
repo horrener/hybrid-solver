@@ -27,8 +27,10 @@ public:
 
 private:
     void createMenus();
+    void addFaultTree(const QString& path = "");
 
 private slots:
+    void newTree();
     void openTree();
 
     inline void addNodeToTree();

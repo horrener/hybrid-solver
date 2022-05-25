@@ -27,9 +27,12 @@ class Gate;
 class FaultTree : public QObject {
     Q_OBJECT
 public:
-    explicit FaultTree(core::FaultTree* fault_tree, Scene* scene);
+    explicit FaultTree(core::FaultTree* fault_tree, Scene* scene, QString path);
+    explicit FaultTree(Scene* scene);
 
-    void save(const std::string& path);
+    QString name() const;
+
+    void save(const QString& path = "");
 
 public slots:
     void addNode();
@@ -51,6 +54,7 @@ private:
     Node* checkForSelectedNode();
     static void popupNoSelectedNodeMsg();
 
+    QString _save_path;
     Gate* _root = nullptr;
     core::FaultTree* _fault_tree;
     Agraph_t* _graph;
