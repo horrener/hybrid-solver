@@ -21,6 +21,8 @@
 #include <QScrollBar>
 #include <QMouseEvent>
 #include <QFileDialog>
+#include <QInputDialog>
+#include <QTabBar>
 
 namespace gui {
 
@@ -32,6 +34,9 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     QObject::connect(ui->addBtn, &QPushButton::clicked, this, &MainWindow::addNodeToTree);
     QObject::connect(ui->changeBtn, &QPushButton::clicked, this, &MainWindow::changeTreeNode);
     QObject::connect(ui->removeBtn, &QPushButton::clicked, this, &MainWindow::removeTreeNode);
+
+    ui->tabWidget->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
+    QObject::connect(ui->tabWidget->tabBar(), &QTabBar::customContextMenuRequested, this, &MainWindow::showTabBarContextMenu);
 }
 
 MainWindow::~MainWindow() {
@@ -241,6 +246,29 @@ void MainWindow::clearRecent() {
 
 void MainWindow::closeEvent(QCloseEvent *event) {
     saveConfigFile();
+}
+
+void MainWindow::saveTree() {
+
+}
+
+void MainWindow::showTabBarContextMenu(const QPoint& point) {
+    if (point.isNull())
+        return;
+
+    QMenu menu;
+    auto renameAct = menu.addAction("Переименовать");
+
+    int tabIndex = ui->tabWidget->tabBar()->tabAt(point);
+    auto fault_tree = _fault_trees[tabIndex];
+    QObject::connect(renameAct, &QAction::triggered, this, [&fault_tree, this]() {
+        bool ok;
+        QString new_name = QInputDialog::getText(this, "Ввод", "Введите новое имя:", QLineEdit::Normal, nullptr, &ok);
+        if (ok && !new_name.isEmpty()) {
+            fault_tree->setName(new_name);
+        }
+    });
+    menu.exec(ui->tabWidget->tabBar()->mapToGlobal(point));
 }
 
 

@@ -31,6 +31,8 @@ FaultTree::FaultTree(core::FaultTree* fault_tree, Scene* scene, QString path)
     construct(_root);
 
     render();
+
+    QObject::connect(this, &FaultTree::changed, this, [&]() { _changed = true; });
 }
 
 FaultTree::FaultTree(Scene *scene)
@@ -45,6 +47,9 @@ FaultTree::FaultTree(Scene *scene)
     this->add(nullptr, _root);
 
     render();
+
+    _changed = true;
+    emit changed();
 }
 
 
@@ -176,6 +181,8 @@ void FaultTree::addNode() {
         auto gate = dialog->gate();
         this->add(parent_gate, gate);
         render();
+
+        emit changed();
     } else if (item == "Базовое событие") {
         auto dialog = new AddBasicEventDialog(parent_gate);
         if (dialog->exec() == QDialog::Rejected)
@@ -184,6 +191,8 @@ void FaultTree::addNode() {
         auto basic_event = dialog->basicEvent();
         this->add(parent_gate, basic_event);
         render();
+
+        emit changed();
     }
 }
 
@@ -207,6 +216,8 @@ void FaultTree::removeNode() {
     _scene->setSelected(nullptr);
     remove(selected);
     render();
+
+    emit changed();
 }
 
 void FaultTree::changeNode() {
@@ -224,6 +235,8 @@ void FaultTree::changeNode() {
         gate->setName(new_gate->gate()->name());
         delete new_gate;
         gate->update();
+
+        emit changed();
     } else if (auto basic_event = dynamic_cast<BasicEvent*>(selected)) {
         auto dialog = new AddBasicEventDialog(nullptr, basic_event, true);
         if (dialog->exec() == QDialog::Rejected)
@@ -234,6 +247,8 @@ void FaultTree::changeNode() {
         basic_event->setName(new_basic_event->basicEvent()->name());
         delete new_basic_event;
         basic_event->update();
+
+        emit changed();
     }
 }
 
@@ -301,10 +316,18 @@ void FaultTree::save(const QString& path) {
         save_path = _save_path.toStdString();
 
     core::XMLWriter::write(this->_fault_tree, save_path.c_str());
+
+    _changed = false;
 }
 
 QString FaultTree::name() const {
     return QString::fromStdString(_fault_tree->name());
+}
+
+void FaultTree::setName(QString name) {
+    _fault_tree->setName(name.toStdString());
+
+    emit changed();
 }
 
 }// namespace gui

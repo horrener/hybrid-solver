@@ -41,6 +41,9 @@ private:
 private slots:
     void newTree();
     void openTree();
+    void saveTree();
+
+    void showTabBarContextMenu(const QPoint& point);
 
     inline void addNodeToTree();
     inline void changeTreeNode();

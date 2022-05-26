@@ -14,6 +14,7 @@
 #include <QGraphicsItem>
 #include <QGraphicsScene>
 #include <QObject>
+#include <utility>
 
 namespace core {
 class FaultTree;
@@ -30,8 +31,10 @@ public:
     explicit FaultTree(core::FaultTree* fault_tree, Scene* scene, QString path);
     explicit FaultTree(Scene* scene);
 
+    void setName(QString name);
     QString name() const;
     QString save_path() const { return _save_path; }
+    bool hasUnsavedChanges() const { return _changed; }
 
     void save(const QString& path = "");
 
@@ -39,6 +42,9 @@ public slots:
     void addNode();
     void removeNode();
     void changeNode();
+
+signals:
+    void changed();
 
 private:
     void construct(Gate* gate);
@@ -56,6 +62,7 @@ private:
     static void popupNoSelectedNodeMsg();
 
     QString _save_path;
+    bool _changed = true;
     Gate* _root = nullptr;
     core::FaultTree* _fault_tree;
     Agraph_t* _graph;
