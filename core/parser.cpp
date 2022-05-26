@@ -256,6 +256,9 @@ void XMLWriter::write(FaultTree *fault_tree, const char* file_path) {
         if (visited_gates.find(gate) != visited_gates.end())
             return;
         visited_gates[gate] = true;
+        for (auto gate_ : gate->children())
+            std::cout << gate_->name() << " ";
+        std::cout << std::endl;
 
         auto gateNode = faultTreeNode.append_child("define-gate");
         gateNode.append_attribute("name") = gate->name().c_str();
@@ -269,6 +272,7 @@ void XMLWriter::write(FaultTree *fault_tree, const char* file_path) {
 
         auto children = gate->children();
         for (auto child: gate->children()) {
+            //std::cout << child->name() << std::endl;
             std::string type_str;
             if (child->type() == Node::Gate)
                 type_str = "gate";

@@ -66,11 +66,8 @@ public:
 
     void setOperator(unsigned short operator_);
 
-    void addChild(Node* child) { _children.push_back(child); }
-    void removeChild(Node* child) {
-        auto iter = std::find(_children.begin(), _children.end(), child);
-        _children.erase(iter);
-    }
+    void addChild(Node* child, bool newly = false);
+    void removeChild(Node* child);
 
 private:
     void paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) override;

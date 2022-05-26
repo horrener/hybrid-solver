@@ -35,13 +35,13 @@ private:
 
     void saveConfigFile();
     void loadConfigFile();
-    void addToRecent(QString path, bool save = false);
+    void addToRecent(QString path, bool save = false, bool newly = true);
     void clearRecent();
 
 private slots:
     void newTree();
     void openTree();
-    void saveTree();
+    void saveTree(int tabIndex, bool ask_path = false);
 
     void showTabBarContextMenu(const QPoint& point);
 

@@ -23,6 +23,7 @@
 #include <QFileDialog>
 #include <QInputDialog>
 #include <QTabBar>
+#include <QMessageBox>
 
 namespace gui {
 
@@ -56,7 +57,7 @@ void MainWindow::createMenus() {
     _recent_trees_menu = fileMenu->addMenu("Последние");
     loadConfigFile();
     for (auto path: _recent_trees_paths)
-        addToRecent(path, false);
+        addToRecent(path, false, false);
     _recent_trees_menu->addSeparator();
     auto clearAct = new QAction("Очистить", this);
     QObject::connect(clearAct, &QAction::triggered, this, &MainWindow::clearRecent);
@@ -65,12 +66,22 @@ void MainWindow::createMenus() {
 
     auto saveAct = new QAction("Сохранить", this);
     saveAct->setShortcut(QKeySequence::Save);
+    QObject::connect(saveAct, &QAction::triggered, this, [&]() {
+        saveTree(ui->tabWidget->currentIndex());
+    });
     fileMenu->addAction(saveAct);
 
     auto saveAsAct = new QAction("Сохранить как", this);
+    QObject::connect(saveAsAct, &QAction::triggered, this, [&]() {
+        saveTree(ui->tabWidget->currentIndex(), true);
+    });
     fileMenu->addAction(saveAsAct);
 
     auto saveAllAct = new QAction("Сохранить все", this);
+    QObject::connect(saveAllAct, &QAction::triggered, this, [&]() {
+        for (int i = 0; i < _fault_trees.size(); i++)
+            saveTree(i);
+    });
     fileMenu->addAction(saveAllAct);
     fileMenu->addSeparator();
 
@@ -79,6 +90,7 @@ void MainWindow::createMenus() {
     fileMenu->addSeparator();
 
     auto quitAct = new QAction("Выход", this);
+    QObject::connect(quitAct, &QAction::triggered, this, &MainWindow::close);
     fileMenu->addAction(quitAct);
 
 
@@ -122,7 +134,7 @@ void MainWindow::newTree() {
 }
 
 void MainWindow::openTree() {
-    auto filepath = QFileDialog::getOpenFileName(this, "Открыть файл", "D:/OpenPRA/hybrid-solver/examples/", "XML files (*.xml)");
+    auto filepath = QFileDialog::getOpenFileName(this, "Открыть файл", _fileDialogDir, "XML files (*.xml)");
     if (filepath == "")
         return;
     auto info = new QFileInfo(filepath);
@@ -134,16 +146,22 @@ void MainWindow::openTree() {
 
 inline void MainWindow::changeTreeNode() {
     auto current_tree_index = ui->tabWidget->currentIndex();
+    if (current_tree_index < 0)
+        return;
     _fault_trees[current_tree_index]->changeNode();
 }
 
 inline void MainWindow::removeTreeNode() {
     auto current_tree_index = ui->tabWidget->currentIndex();
+    if (current_tree_index < 0)
+        return;
     _fault_trees[current_tree_index]->removeNode();
 }
 
 inline void MainWindow::addNodeToTree() {
     auto current_tree_index = ui->tabWidget->currentIndex();
+    if (current_tree_index < 0)
+        return;
     _fault_trees[current_tree_index]->addNode();
 }
 
@@ -174,8 +192,25 @@ void MainWindow::addFaultTree(QString path) {
     view->centerOn(scene->sceneRect().toRect().center());
     view->setZoom(80);
 
-    int tab_index = ui->tabWidget->addTab(view, fault_tree->name());
+    QString tabName = fault_tree->name();
+    if (fault_tree->hasUnsavedChanges())
+        tabName += "*";
+
+    int tab_index = ui->tabWidget->addTab(view, tabName);
     ui->tabWidget->setCurrentIndex(tab_index);
+
+    QObject::connect(fault_tree, &FaultTree::changed, this, [this]() {
+        auto ft = qobject_cast<FaultTree*>(sender());
+
+        size_t tabIndex = -1;
+        for (size_t i = 0; i < _fault_trees.size(); i++)
+            if (_fault_trees[i] == ft)
+                tabIndex = i;
+        if (tabIndex < 0)
+            return;
+
+        ui->tabWidget->setTabText(static_cast<int>(tabIndex), ft->name() + "*");
+    });
 
     _fault_trees.push_back(fault_tree);
 }
@@ -213,7 +248,11 @@ void MainWindow::loadConfigFile() {
     _fileDialogDir = QString::fromStdString(file_dialog_dir);
 }
 
-void MainWindow::addToRecent(QString path, bool save) {
+void MainWindow::addToRecent(QString path, bool save, bool newly) {
+    for (const auto& _recent_tree_path : _recent_trees_paths)
+        if (_recent_tree_path == path && newly)
+            return;
+
     auto info = new QFileInfo(path);
     auto recentAct = new QAction(info->baseName(), this);
     _recent_trees_actions_paths[recentAct] = path;
@@ -245,22 +284,65 @@ void MainWindow::clearRecent() {
 }
 
 void MainWindow::closeEvent(QCloseEvent *event) {
+    for (auto fault_tree : _fault_trees)
+        if (fault_tree->hasUnsavedChanges()) {
+            QMessageBox msgBox;
+            msgBox.setWindowTitle("Предупреждение");
+            msgBox.setText("Имеются несохраненные изменения! Всё равно закрыть?");
+            msgBox.setIcon(QMessageBox::Warning);
+            msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
+            int ret = msgBox.exec();
+
+            if (ret == QMessageBox::Cancel || ret == QMessageBox::No) {
+                event->ignore();
+                return;
+            }
+            return;
+        }
+
     saveConfigFile();
 }
 
-void MainWindow::saveTree() {
+void MainWindow::saveTree(int tabIndex, bool ask_path) {
+    if (tabIndex < 0)
+        return;
 
+    auto fault_tree = _fault_trees[tabIndex];
+
+    QString path = "";
+    if (ask_path || fault_tree->save_path().isEmpty()) {
+        path = QFileDialog::getOpenFileName(this, "Выберите файл", _fileDialogDir, "XML files (*.xml *.txt)");
+        if (path == "")
+            return;
+        auto info = new QFileInfo(path);
+        _fileDialogDir = info->absoluteDir().path();
+    }
+
+    if (!path.isEmpty() && path != fault_tree->save_path()) {
+        for (auto & _recent_trees_path : _recent_trees_paths)
+            if (fault_tree->save_path() == _recent_trees_path)
+                _recent_trees_path = path;
+
+        for (auto& pair : _recent_trees_actions_paths)
+            if (pair.second == fault_tree->save_path())
+                pair.second = path;
+    }
+
+    if (fault_tree->hasUnsavedChanges() || ask_path)
+        fault_tree->save(path);
+
+    ui->tabWidget->setTabText(tabIndex, fault_tree->name());
 }
 
 void MainWindow::showTabBarContextMenu(const QPoint& point) {
     if (point.isNull())
         return;
 
-    QMenu menu;
-    auto renameAct = menu.addAction("Переименовать");
-
     int tabIndex = ui->tabWidget->tabBar()->tabAt(point);
     auto fault_tree = _fault_trees[tabIndex];
+
+    QMenu menu;
+    auto renameAct = menu.addAction("Переименовать");
     QObject::connect(renameAct, &QAction::triggered, this, [&fault_tree, this]() {
         bool ok;
         QString new_name = QInputDialog::getText(this, "Ввод", "Введите новое имя:", QLineEdit::Normal, nullptr, &ok);
@@ -268,6 +350,13 @@ void MainWindow::showTabBarContextMenu(const QPoint& point) {
             fault_tree->setName(new_name);
         }
     });
+
+    menu.addSeparator();
+    auto saveAct = menu.addAction("Сохранить");
+    QObject::connect(saveAct, &QAction::triggered, this, [this, &tabIndex]() {
+        saveTree(tabIndex);
+    });
+
     menu.exec(ui->tabWidget->tabBar()->mapToGlobal(point));
 }
 

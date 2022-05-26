@@ -48,7 +48,7 @@ signals:
 
 private:
     void construct(Gate* gate);
-    void add(Gate* src, Node* node);
+    void add(Gate* src, Node* node, bool newly = false);
     void remove(Node* node);
 
     static QPoint parseCoords(const std::string& coords);
@@ -61,8 +61,8 @@ private:
     Node* checkForSelectedNode();
     static void popupNoSelectedNodeMsg();
 
-    QString _save_path;
-    bool _changed = true;
+    QString _save_path = "";
+    bool _changed = false;
     Gate* _root = nullptr;
     core::FaultTree* _fault_tree;
     Agraph_t* _graph;

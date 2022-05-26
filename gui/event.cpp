@@ -83,6 +83,19 @@ void Gate::setOperatorText(const QString &text) {
         _operator_proxy.moveBy(0, 20);
 }
 
+void Gate::removeChild(Node *child) {
+    auto iter = std::find(_children.begin(), _children.end(), child);
+    _children.erase(iter);
+    _gate->removeChild(child->node());
+}
+
+void Gate::addChild(Node *child, bool newly) {
+    _children.push_back(child);
+
+    if (newly)
+        _gate->addChild(child->node());
+}
+
 BasicEvent::BasicEvent(core::BasicEvent* basic_event, Gate* parent) : _basic_event(basic_event), Node(basic_event, parent) {
 
 }

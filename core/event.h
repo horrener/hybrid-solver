@@ -8,6 +8,7 @@
 #include <iostream>
 #include <utility>
 #include <vector>
+#include <algorithm>
 
 namespace core {
 
@@ -43,6 +44,11 @@ public:
 
     bool addChild(Node *child) {
         _children.push_back(child);
+        return true;
+    }
+    bool removeChild(Node* child) {
+        auto iter = std::find(_children.begin(), _children.end(), child);
+        _children.erase(iter);
         return true;
     }
     std::vector<Node *> children() { return _children; }

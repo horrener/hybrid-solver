@@ -49,7 +49,6 @@ FaultTree::FaultTree(Scene *scene)
     render();
 
     _changed = true;
-    emit changed();
 }
 
 
@@ -179,7 +178,7 @@ void FaultTree::addNode() {
             return;
 
         auto gate = dialog->gate();
-        this->add(parent_gate, gate);
+        this->add(parent_gate, gate, true);
         render();
 
         emit changed();
@@ -189,7 +188,7 @@ void FaultTree::addNode() {
             return;
 
         auto basic_event = dialog->basicEvent();
-        this->add(parent_gate, basic_event);
+        this->add(parent_gate, basic_event, true);
         render();
 
         emit changed();
@@ -282,7 +281,7 @@ void FaultTree::render() {
     drawConnectingLines();
 }
 
-void FaultTree::add(Gate* src, Node* node) {
+void FaultTree::add(Gate* src, Node* node, bool newly) {
     auto name = node->node()->name();
     _scene->addItem(node);
     _nodes[name] = std::make_pair(agnode(_graph, name.data(), 1), node);
@@ -292,7 +291,7 @@ void FaultTree::add(Gate* src, Node* node) {
     if (!src)
         return;
 
-    src->addChild(node);
+    src->addChild(node, newly);
     agedge(_graph, _nodes[src->node()->name()].first, _nodes[name].first, (char*)"xd", 1);
 }
 
@@ -314,6 +313,8 @@ void FaultTree::save(const QString& path) {
     std::string save_path = path.toStdString();
     if (save_path.empty())
         save_path = _save_path.toStdString();
+    else
+        _save_path = path;
 
     core::XMLWriter::write(this->_fault_tree, save_path.c_str());
 
