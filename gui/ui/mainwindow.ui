@@ -28,55 +28,7 @@
      <number>2</number>
     </property>
     <item>
-     <widget class="QPushButton" name="addBtn">
-      <property name="text">
-       <string>Добавить</string>
-      </property>
-     </widget>
-    </item>
-    <item>
-     <widget class="QPushButton" name="changeBtn">
-      <property name="text">
-       <string>Изменить</string>
-      </property>
-     </widget>
-    </item>
-    <item>
-     <widget class="QPushButton" name="removeBtn">
-      <property name="text">
-       <string>Удалить</string>
-      </property>
-     </widget>
-    </item>
-    <item>
-     <widget class="QSpinBox" name="zoomSb">
-      <property name="suffix">
-       <string>%</string>
-      </property>
-      <property name="minimum">
-       <number>10</number>
-      </property>
-      <property name="maximum">
-       <number>1000</number>
-      </property>
-      <property name="value">
-       <number>100</number>
-      </property>
-     </widget>
-    </item>
-    <item>
-     <widget class="QPushButton" name="zoomInBtn">
-      <property name="text">
-       <string>Приблизить</string>
-      </property>
-     </widget>
-    </item>
-    <item>
-     <widget class="QPushButton" name="zoomOutBtn">
-      <property name="text">
-       <string>Отдалить</string>
-      </property>
-     </widget>
+     <layout class="QHBoxLayout" name="buttonsLayout"/>
     </item>
     <item>
      <layout class="QHBoxLayout" name="horizontalLayout">

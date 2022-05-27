@@ -8,6 +8,8 @@
 #include <QMainWindow>
 #include <QTabWidget>
 #include <QMenu>
+#include <QToolButton>
+#include <QSpinBox>
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -31,6 +33,9 @@ protected:
 
 private:
     void createMenus();
+    void createToolButtons();
+    void connectSignals();
+
     void addFaultTree(QString path = "");
 
     void saveConfigFile();
@@ -58,6 +63,19 @@ private slots:
 
 private:
     Ui::MainWindow *ui;
+
+    QToolButton* newBtn;
+    QToolButton* openBtn;
+    QToolButton* saveBtn;
+    QToolButton* saveAsBtn;
+    QToolButton* closeBtn;
+    QToolButton* addBtn;
+    QToolButton* changeBtn;
+    QToolButton* removeBtn;
+    QToolButton* runBtn;
+    QToolButton* zoomInBtn;
+    QToolButton* zoomOutBtn;
+    QSpinBox* zoomSb;
 
     std::vector<FaultTree*> _fault_trees;
 

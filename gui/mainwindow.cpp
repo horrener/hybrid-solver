@@ -31,19 +31,10 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     ui->setupUi(this);
 
     createMenus();
-
-    QObject::connect(ui->addBtn, &QPushButton::clicked, this, &MainWindow::addNodeToTree);
-    QObject::connect(ui->changeBtn, &QPushButton::clicked, this, &MainWindow::changeTreeNode);
-    QObject::connect(ui->removeBtn, &QPushButton::clicked, this, &MainWindow::removeTreeNode);
+    createToolButtons();
+    connectSignals();
 
     ui->tabWidget->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
-    QObject::connect(ui->tabWidget->tabBar(), &QTabBar::customContextMenuRequested, this, &MainWindow::showTabBarContextMenu);
-    QObject::connect(ui->tabWidget, &QTabWidget::tabCloseRequested, this, &MainWindow::closeTree);
-    QObject::connect(ui->tabWidget, &QTabWidget::currentChanged, this, &MainWindow::currentTabChanged);
-
-    QObject::connect(ui->zoomInBtn, &QPushButton::clicked, this, [&]() { zoomIn(); });
-    QObject::connect(ui->zoomOutBtn, &QPushButton::clicked, this, [&]() { zoomOut(); });
-    QObject::connect(ui->zoomSb, &QSpinBox::editingFinished, this, [&]() { setZoom(ui->zoomSb->value()); });
 }
 
 MainWindow::~MainWindow() {
@@ -53,10 +44,12 @@ MainWindow::~MainWindow() {
 void MainWindow::createMenus() {
     auto fileMenu = ui->menubar->addMenu("&Файл");
     auto newAct = new QAction("Новый", this);
+    newAct->setShortcut(QKeySequence::New);
     QObject::connect(newAct, &QAction::triggered, this, &MainWindow::newTree);
     fileMenu->addAction(newAct);
 
     auto openAct = new QAction("Открыть", this);
+    openAct->setShortcut(QKeySequence::Open);
     QObject::connect(openAct, &QAction::triggered, this, &MainWindow::openTree);
     fileMenu->addAction(openAct);
 
@@ -78,12 +71,14 @@ void MainWindow::createMenus() {
     fileMenu->addAction(saveAct);
 
     auto saveAsAct = new QAction("Сохранить как", this);
+    saveAsAct->setShortcut(QKeySequence::SaveAs);
     QObject::connect(saveAsAct, &QAction::triggered, this, [&]() {
         saveTree(ui->tabWidget->currentIndex(), true);
     });
     fileMenu->addAction(saveAsAct);
 
     auto saveAllAct = new QAction("Сохранить все", this);
+    saveAllAct->setShortcut(QKeySequence("Ctrl+Shift+S"));
     QObject::connect(saveAllAct, &QAction::triggered, this, [&]() {
         for (int i = 0; i < _fault_trees.size(); i++)
             saveTree(i);
@@ -92,10 +87,13 @@ void MainWindow::createMenus() {
     fileMenu->addSeparator();
 
     auto closeAct = new QAction("Закрыть", this);
+    closeAct->setShortcut(QKeySequence("Ctrl+W"));
+    QObject::connect(closeAct, &QAction::triggered, this, [&]() { closeTree(ui->tabWidget->currentIndex()); });
     fileMenu->addAction(closeAct);
     fileMenu->addSeparator();
 
     auto quitAct = new QAction("Выход", this);
+    quitAct->setShortcut(QKeySequence::Quit);
     QObject::connect(quitAct, &QAction::triggered, this, &MainWindow::close);
     fileMenu->addAction(quitAct);
 
@@ -110,15 +108,20 @@ void MainWindow::createMenus() {
     editMenu->addAction(changeAct);
 
     auto removeAct = new QAction("Удалить", this);
+    removeAct->setShortcut(QKeySequence::Delete);
     QObject::connect(removeAct, &QAction::triggered, this, &MainWindow::removeTreeNode);
     editMenu->addAction(removeAct);
 
 
     auto viewMenu = ui->menubar->addMenu("&Вид");
     auto zoomInAct = new QAction("Приблизить", this);
+    zoomInAct->setShortcut(QKeySequence::ZoomIn);
+    QObject::connect(zoomInAct, &QAction::triggered, this, [&]() { zoomIn(); });
     viewMenu->addAction(zoomInAct);
 
     auto zoomOutAct = new QAction("Отдалить", this);
+    zoomOutAct->setShortcut(QKeySequence::ZoomOut);
+    QObject::connect(zoomOutAct, &QAction::triggered, this, [&]() { zoomOut(); });
     viewMenu->addAction(zoomOutAct);
 
 
@@ -367,6 +370,9 @@ void MainWindow::showTabBarContextMenu(const QPoint& point) {
 }
 
 void MainWindow::closeTree(int tabIndex) {
+    if (tabIndex < 0)
+        return;
+
     auto ft = _fault_trees[tabIndex];
     if (ft->hasUnsavedChanges()) {
         QMessageBox msgBox;
@@ -399,7 +405,7 @@ void MainWindow::currentTabChanged(int tabIndex) {
 }
 
 void MainWindow::setZoomLevelText(int level) {
-    ui->zoomSb->setValue(level);
+    zoomSb->setValue(level);
 }
 
 void MainWindow::zoomOut(int deltaLevel) {
@@ -427,6 +433,135 @@ void MainWindow::setZoom(int level) {
 
     auto view = dynamic_cast<GraphicsView*>(ui->tabWidget->widget(tabIndex));
     view->setZoom(level);
+}
+
+void MainWindow::createToolButtons() {
+    QSize btnSize(30, 30);
+
+    newBtn = new QToolButton(this);
+    newBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+    newBtn->setIcon(QIcon("../gui/icons/new.svg"));
+    newBtn->setIconSize(btnSize);
+    newBtn->setText("Новый");
+    ui->buttonsLayout->addWidget(newBtn);
+
+    openBtn = new QToolButton(this);
+    openBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+    openBtn->setIcon(QIcon("../gui/icons/open.svg"));
+    openBtn->setIconSize(btnSize);
+    openBtn->setText("Открыть");
+    ui->buttonsLayout->addWidget(openBtn);
+
+    saveBtn = new QToolButton(this);
+    saveBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+    saveBtn->setIcon(QIcon("../gui/icons/save.svg"));
+    saveBtn->setIconSize(btnSize);
+    saveBtn->setText("Сохранить");
+    ui->buttonsLayout->addWidget(saveBtn);
+
+    saveAsBtn = new QToolButton(this);
+    saveAsBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+    saveAsBtn->setIcon(QIcon("../gui/icons/save-as.svg"));
+    saveAsBtn->setIconSize(btnSize);
+    saveAsBtn->setText("Сохранить как");
+    ui->buttonsLayout->addWidget(saveAsBtn);
+
+    closeBtn = new QToolButton(this);
+    closeBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+    closeBtn->setIcon(QIcon("../gui/icons/close.svg"));
+    closeBtn->setIconSize(btnSize);
+    closeBtn->setText("Закрыть");
+    ui->buttonsLayout->addWidget(closeBtn);
+
+    auto line = new QFrame(this);
+    line->setFrameShape(QFrame::VLine);
+    line->setFrameShadow(QFrame::Sunken);
+    ui->buttonsLayout->addWidget(line);
+
+    addBtn = new QToolButton(this);
+    addBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+    addBtn->setIcon(QIcon("../gui/icons/add.svg"));
+    addBtn->setIconSize(btnSize);
+    addBtn->setText("Добавить");
+    ui->buttonsLayout->addWidget(addBtn);
+
+    changeBtn = new QToolButton(this);
+    changeBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+    changeBtn->setIcon(QIcon("../gui/icons/edit.svg"));
+    changeBtn->setIconSize(btnSize);
+    changeBtn->setText("Редактировать");
+    ui->buttonsLayout->addWidget(changeBtn);
+
+    removeBtn = new QToolButton(this);
+    removeBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+    removeBtn->setIcon(QIcon("../gui/icons/remove.svg"));
+    removeBtn->setIconSize(btnSize);
+    removeBtn->setText("Удалить");
+    ui->buttonsLayout->addWidget(removeBtn);
+
+    line = new QFrame(this);
+    line->setFrameShape(QFrame::VLine);
+    line->setFrameShadow(QFrame::Sunken);
+    ui->buttonsLayout->addWidget(line);
+
+    runBtn = new QToolButton(this);
+    runBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+    runBtn->setIcon(QIcon("../gui/icons/run.svg"));
+    runBtn->setIconSize(btnSize);
+    runBtn->setText("Расчет");
+    ui->buttonsLayout->addWidget(runBtn);
+
+    line = new QFrame(this);
+    line->setFrameShape(QFrame::VLine);
+    line->setFrameShadow(QFrame::Sunken);
+    ui->buttonsLayout->addWidget(line);
+
+    zoomInBtn = new QToolButton(this);
+    zoomInBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+    zoomInBtn->setIcon(QIcon("../gui/icons/zoom-in.svg"));
+    zoomInBtn->setIconSize(btnSize);
+    zoomInBtn->setText("Приблизить");
+    ui->buttonsLayout->addWidget(zoomInBtn);
+
+    zoomSb = new QSpinBox(this);
+    zoomSb->setSuffix("%");
+    zoomSb->setMinimum(10);
+    zoomSb->setMaximum(1000);
+    zoomSb->setValue(100);
+    ui->buttonsLayout->addWidget(zoomSb);
+
+    zoomOutBtn = new QToolButton(this);
+    zoomOutBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+    zoomOutBtn->setIcon(QIcon("../gui/icons/zoom-out.svg"));
+    zoomOutBtn->setIconSize(btnSize);
+    zoomOutBtn->setText("Отдалить");
+    ui->buttonsLayout->addWidget(zoomOutBtn);
+
+    ui->buttonsLayout->addSpacerItem(new QSpacerItem(40, 20, QSizePolicy::Expanding, QSizePolicy::Minimum));
+}
+
+void MainWindow::connectSignals() {
+    QObject::connect(newBtn, &QToolButton::clicked, this, &MainWindow::newTree);
+    QObject::connect(openBtn, &QToolButton::clicked, this, &MainWindow::openTree);
+    QObject::connect(saveBtn, &QToolButton::clicked, this, [&]() {
+        saveTree(ui->tabWidget->currentIndex());
+    });
+    QObject::connect(saveAsBtn, &QToolButton::clicked, this, [&]() {
+        saveTree(ui->tabWidget->currentIndex(), true);
+    });
+    QObject::connect(closeBtn, &QToolButton::clicked, this, [&]() {
+        closeTree(ui->tabWidget->currentIndex());
+    });
+    QObject::connect(addBtn, &QToolButton::clicked, this, &MainWindow::addNodeToTree);
+    QObject::connect(changeBtn, &QToolButton::clicked, this, &MainWindow::changeTreeNode);
+    QObject::connect(removeBtn, &QToolButton::clicked, this, &MainWindow::removeTreeNode);
+    QObject::connect(zoomInBtn, &QToolButton::clicked, this, [&]() { zoomIn(); });
+    QObject::connect(zoomOutBtn, &QToolButton::clicked, this, [&]() { zoomOut(); });
+    QObject::connect(zoomSb, &QSpinBox::editingFinished, this, [&]() { setZoom(zoomSb->value()); });
+
+    QObject::connect(ui->tabWidget->tabBar(), &QTabBar::customContextMenuRequested, this, &MainWindow::showTabBarContextMenu);
+    QObject::connect(ui->tabWidget, &QTabWidget::tabCloseRequested, this, &MainWindow::closeTree);
+    QObject::connect(ui->tabWidget, &QTabWidget::currentChanged, this, &MainWindow::currentTabChanged);
 }
 
 
