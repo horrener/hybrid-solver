@@ -38,6 +38,7 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
 
     ui->tabWidget->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
     QObject::connect(ui->tabWidget->tabBar(), &QTabBar::customContextMenuRequested, this, &MainWindow::showTabBarContextMenu);
+    QObject::connect(ui->tabWidget, &QTabWidget::tabCloseRequested, this, &MainWindow::closeTree);
 }
 
 MainWindow::~MainWindow() {
@@ -358,6 +359,28 @@ void MainWindow::showTabBarContextMenu(const QPoint& point) {
     });
 
     menu.exec(ui->tabWidget->tabBar()->mapToGlobal(point));
+}
+
+void MainWindow::closeTree(int tabIndex) {
+    auto ft = _fault_trees[tabIndex];
+    if (ft->hasUnsavedChanges()) {
+        QMessageBox msgBox;
+        msgBox.setWindowTitle("Предупреждение");
+        msgBox.setText("Имеются несохраненные изменения! Всё равно закрыть?");
+        msgBox.setIcon(QMessageBox::Warning);
+        msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
+        int ret = msgBox.exec();
+
+        if (ret == QMessageBox::Cancel || ret == QMessageBox::No) {
+            return;
+        }
+    }
+
+    auto iter = std::find(_fault_trees.begin(), _fault_trees.end(), ft);
+    _fault_trees.erase(iter);
+    delete ft;
+
+    ui->tabWidget->removeTab(tabIndex);
 }
 
 

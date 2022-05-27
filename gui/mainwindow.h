@@ -42,6 +42,7 @@ private slots:
     void newTree();
     void openTree();
     void saveTree(int tabIndex, bool ask_path = false);
+    void closeTree(int tabIndex);
 
     void showTabBarContextMenu(const QPoint& point);
 
