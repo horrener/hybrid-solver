@@ -39,6 +39,11 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     ui->tabWidget->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
     QObject::connect(ui->tabWidget->tabBar(), &QTabBar::customContextMenuRequested, this, &MainWindow::showTabBarContextMenu);
     QObject::connect(ui->tabWidget, &QTabWidget::tabCloseRequested, this, &MainWindow::closeTree);
+    QObject::connect(ui->tabWidget, &QTabWidget::currentChanged, this, &MainWindow::currentTabChanged);
+
+    QObject::connect(ui->zoomInBtn, &QPushButton::clicked, this, [&]() { zoomIn(); });
+    QObject::connect(ui->zoomOutBtn, &QPushButton::clicked, this, [&]() { zoomOut(); });
+    QObject::connect(ui->zoomSb, &QSpinBox::editingFinished, this, [&]() { setZoom(ui->zoomSb->value()); });
 }
 
 MainWindow::~MainWindow() {
@@ -191,12 +196,14 @@ void MainWindow::addFaultTree(QString path) {
     view->setRenderHint(QPainter::Antialiasing);
     view->setTransformationAnchor(QGraphicsView::NoAnchor);
     view->centerOn(scene->sceneRect().toRect().center());
+    QObject::connect(view, &GraphicsView::zoomChanged, this, &MainWindow::setZoomLevelText);
     view->setZoom(80);
 
     QString tabName = fault_tree->name();
     if (fault_tree->hasUnsavedChanges())
         tabName += "*";
 
+    _fault_trees.push_back(fault_tree);
     int tab_index = ui->tabWidget->addTab(view, tabName);
     ui->tabWidget->setCurrentIndex(tab_index);
 
@@ -212,8 +219,6 @@ void MainWindow::addFaultTree(QString path) {
 
         ui->tabWidget->setTabText(static_cast<int>(tabIndex), ft->name() + "*");
     });
-
-    _fault_trees.push_back(fault_tree);
 }
 
 void MainWindow::saveConfigFile() {
@@ -381,6 +386,47 @@ void MainWindow::closeTree(int tabIndex) {
     delete ft;
 
     ui->tabWidget->removeTab(tabIndex);
+}
+
+void MainWindow::currentTabChanged(int tabIndex) {
+    if (tabIndex < 0)
+        return;
+
+    auto ft = _fault_trees[tabIndex];
+    auto scene = ft->scene();
+    auto view = dynamic_cast<GraphicsView*>(scene->views()[0]);
+    setZoomLevelText(view->zoom());
+}
+
+void MainWindow::setZoomLevelText(int level) {
+    ui->zoomSb->setValue(level);
+}
+
+void MainWindow::zoomOut(int deltaLevel) {
+    int tabIndex = ui->tabWidget->currentIndex();
+    if (tabIndex < 0)
+        return;
+
+    auto view = dynamic_cast<GraphicsView*>(ui->tabWidget->widget(tabIndex));
+    view->zoomOut(deltaLevel);
+}
+
+void MainWindow::zoomIn(int deltaLevel) {
+    int tabIndex = ui->tabWidget->currentIndex();
+    if (tabIndex < 0)
+        return;
+
+    auto view = dynamic_cast<GraphicsView*>(ui->tabWidget->widget(tabIndex));
+    view->zoomIn(deltaLevel);
+}
+
+void MainWindow::setZoom(int level) {
+    int tabIndex = ui->tabWidget->currentIndex();
+    if (tabIndex < 0)
+        return;
+
+    auto view = dynamic_cast<GraphicsView*>(ui->tabWidget->widget(tabIndex));
+    view->setZoom(level);
 }
 
 

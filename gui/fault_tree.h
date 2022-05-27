@@ -36,6 +36,8 @@ public:
     QString save_path() const { return _save_path; }
     bool hasUnsavedChanges() const { return _changed; }
 
+    Scene* scene() const { return _scene; }
+
     void save(const QString& path = "");
 
 public slots:

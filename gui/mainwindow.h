@@ -45,6 +45,12 @@ private slots:
     void closeTree(int tabIndex);
 
     void showTabBarContextMenu(const QPoint& point);
+    void currentTabChanged(int tabIndex);
+
+    void setZoomLevelText(int level);
+    void setZoom(int level);
+    void zoomIn(int deltaLevel = 5);
+    void zoomOut(int deltaLevel = 5);
 
     inline void addNodeToTree();
     inline void changeTreeNode();
