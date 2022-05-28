@@ -24,6 +24,7 @@
 #include <QInputDialog>
 #include <QTabBar>
 #include <QMessageBox>
+#include <utility>
 
 namespace gui {
 
@@ -80,7 +81,7 @@ void MainWindow::createMenus() {
     auto saveAllAct = new QAction("Сохранить все", this);
     saveAllAct->setShortcut(QKeySequence("Ctrl+Shift+S"));
     QObject::connect(saveAllAct, &QAction::triggered, this, [&]() {
-        for (int i = 0; i < _fault_trees.size(); i++)
+        for (int i = 0; i < _trees.size(); i++)
             saveTree(i);
     });
     fileMenu->addAction(saveAllAct);
@@ -139,7 +140,14 @@ void MainWindow::createMenus() {
 }
 
 void MainWindow::newTree() {
-    addFaultTree();
+    bool ok;
+    auto item = QInputDialog::getItem(nullptr, "Вид", "Укажите вид дерева", {"Дерево отказов", "Дерево событий"}, 0, false, &ok);
+    if (!ok or item.isEmpty())
+        return;
+
+    if (item == "Дерево отказов")
+        addFaultTree();
+
 }
 
 void MainWindow::openTree() {
@@ -149,45 +157,49 @@ void MainWindow::openTree() {
     auto info = new QFileInfo(filepath);
     _fileDialogDir = info->absoluteDir().path();
 
-    addFaultTree(filepath);
+    addTree(filepath);
     addToRecent(filepath, true);
 }
-
-inline void MainWindow::changeTreeNode() {
+void MainWindow::changeTreeNode() {
     auto current_tree_index = ui->tabWidget->currentIndex();
     if (current_tree_index < 0)
         return;
-    _fault_trees[current_tree_index]->changeNode();
+    _trees[current_tree_index]->changeNode();
 }
 
-inline void MainWindow::removeTreeNode() {
+void MainWindow::removeTreeNode() {
     auto current_tree_index = ui->tabWidget->currentIndex();
     if (current_tree_index < 0)
         return;
-    _fault_trees[current_tree_index]->removeNode();
+    _trees[current_tree_index]->removeNode();
 }
 
-inline void MainWindow::addNodeToTree() {
+void MainWindow::addNodeToTree() {
     auto current_tree_index = ui->tabWidget->currentIndex();
     if (current_tree_index < 0)
         return;
-    _fault_trees[current_tree_index]->addNode();
+    _trees[current_tree_index]->addNode();
 }
 
-void MainWindow::addFaultTree(QString path) {
-    for (auto tree: _fault_trees)
+void MainWindow::addTree(QString path)  {
+    for (auto tree: _trees)
         if (path == tree->save_path() && !path.isEmpty())
             return;
 
-    auto scene = new Scene(this);
+    auto tree_pair = core::Parser::openFile(path.toStdString().c_str());
+    if (tree_pair.first)
+        addFaultTree(tree_pair.first, path);
+}
+
+void MainWindow::addFaultTree(core::FaultTree* ft, QString path) {
+    auto scene = new FTScene(this);
     scene->setSceneRect(0, 0, 5000, 5000);
 
     FaultTree* fault_tree = nullptr;
-    if (path == "")
+    if (!ft)
         fault_tree = new FaultTree(scene);
     else {
-        auto ft = core::Parser::openFaultTree(path.toStdString().c_str());
-        fault_tree = new FaultTree(ft, scene, path);
+        fault_tree = new FaultTree(ft, scene, std::move(path));
     }
 
     auto view = new GraphicsView();
@@ -206,7 +218,7 @@ void MainWindow::addFaultTree(QString path) {
     if (fault_tree->hasUnsavedChanges())
         tabName += "*";
 
-    _fault_trees.push_back(fault_tree);
+    _trees.push_back(fault_tree);
     int tab_index = ui->tabWidget->addTab(view, tabName);
     ui->tabWidget->setCurrentIndex(tab_index);
 
@@ -214,8 +226,8 @@ void MainWindow::addFaultTree(QString path) {
         auto ft = qobject_cast<FaultTree*>(sender());
 
         size_t tabIndex = -1;
-        for (size_t i = 0; i < _fault_trees.size(); i++)
-            if (_fault_trees[i] == ft)
+        for (size_t i = 0; i < _trees.size(); i++)
+            if (_trees[i] == ft)
                 tabIndex = i;
         if (tabIndex < 0)
             return;
@@ -272,7 +284,7 @@ void MainWindow::addToRecent(QString path, bool save, bool newly) {
     QObject::connect(recentAct, &QAction::triggered, this, [&]() {
         if (_recent_trees_actions_paths.find(qobject_cast<QAction*>(sender())) == _recent_trees_actions_paths.end())
             return;
-        addFaultTree(_recent_trees_actions_paths[qobject_cast<QAction*>(sender())]);
+        addTree(_recent_trees_actions_paths[qobject_cast<QAction*>(sender())]);
     });
 
     if (save) {
@@ -293,8 +305,8 @@ void MainWindow::clearRecent() {
 }
 
 void MainWindow::closeEvent(QCloseEvent *event) {
-    for (auto fault_tree : _fault_trees)
-        if (fault_tree->hasUnsavedChanges()) {
+    for (auto tree : _trees)
+        if (tree->hasUnsavedChanges()) {
             QMessageBox msgBox;
             msgBox.setWindowTitle("Предупреждение");
             msgBox.setText("Имеются несохраненные изменения! Всё равно закрыть?");
@@ -316,10 +328,10 @@ void MainWindow::saveTree(int tabIndex, bool ask_path) {
     if (tabIndex < 0)
         return;
 
-    auto fault_tree = _fault_trees[tabIndex];
+    auto tree = _trees[tabIndex];
 
     QString path = "";
-    if (ask_path || fault_tree->save_path().isEmpty()) {
+    if (ask_path || tree->save_path().isEmpty()) {
         path = QFileDialog::getOpenFileName(this, "Выберите файл", _fileDialogDir, "XML files (*.xml *.txt)");
         if (path == "")
             return;
@@ -327,20 +339,20 @@ void MainWindow::saveTree(int tabIndex, bool ask_path) {
         _fileDialogDir = info->absoluteDir().path();
     }
 
-    if (!path.isEmpty() && path != fault_tree->save_path()) {
+    if (!path.isEmpty() && path != tree->save_path()) {
         for (auto & _recent_trees_path : _recent_trees_paths)
-            if (fault_tree->save_path() == _recent_trees_path)
+            if (tree->save_path() == _recent_trees_path)
                 _recent_trees_path = path;
 
         for (auto& pair : _recent_trees_actions_paths)
-            if (pair.second == fault_tree->save_path())
+            if (pair.second == tree->save_path())
                 pair.second = path;
     }
 
-    if (fault_tree->hasUnsavedChanges() || ask_path)
-        fault_tree->save(path);
+    if (tree->hasUnsavedChanges() || ask_path)
+        tree->save(path);
 
-    ui->tabWidget->setTabText(tabIndex, fault_tree->name());
+    ui->tabWidget->setTabText(tabIndex, tree->name());
 }
 
 void MainWindow::showTabBarContextMenu(const QPoint& point) {
@@ -348,15 +360,15 @@ void MainWindow::showTabBarContextMenu(const QPoint& point) {
         return;
 
     int tabIndex = ui->tabWidget->tabBar()->tabAt(point);
-    auto fault_tree = _fault_trees[tabIndex];
+    auto tree = _trees[tabIndex];
 
     QMenu menu;
     auto renameAct = menu.addAction("Переименовать");
-    QObject::connect(renameAct, &QAction::triggered, this, [&fault_tree, this]() {
+    QObject::connect(renameAct, &QAction::triggered, this, [&tree, this]() {
         bool ok;
         QString new_name = QInputDialog::getText(this, "Ввод", "Введите новое имя:", QLineEdit::Normal, nullptr, &ok);
         if (ok && !new_name.isEmpty()) {
-            fault_tree->setName(new_name);
+            tree->setName(new_name);
         }
     });
 
@@ -373,8 +385,8 @@ void MainWindow::closeTree(int tabIndex) {
     if (tabIndex < 0)
         return;
 
-    auto ft = _fault_trees[tabIndex];
-    if (ft->hasUnsavedChanges()) {
+    auto tree = _trees[tabIndex];
+    if (tree->hasUnsavedChanges()) {
         QMessageBox msgBox;
         msgBox.setWindowTitle("Предупреждение");
         msgBox.setText("Имеются несохраненные изменения! Всё равно закрыть?");
@@ -387,9 +399,9 @@ void MainWindow::closeTree(int tabIndex) {
         }
     }
 
-    auto iter = std::find(_fault_trees.begin(), _fault_trees.end(), ft);
-    _fault_trees.erase(iter);
-    delete ft;
+    auto iter = std::find(_trees.begin(), _trees.end(), tree);
+    _trees.erase(iter);
+    delete tree;
 
     ui->tabWidget->removeTab(tabIndex);
 }
@@ -398,8 +410,8 @@ void MainWindow::currentTabChanged(int tabIndex) {
     if (tabIndex < 0)
         return;
 
-    auto ft = _fault_trees[tabIndex];
-    auto scene = ft->scene();
+    auto tree = _trees[tabIndex];
+    auto scene = tree->scene();
     auto view = dynamic_cast<GraphicsView*>(scene->views()[0]);
     setZoomLevelText(view->zoom());
 }

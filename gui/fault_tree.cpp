@@ -20,8 +20,8 @@
 
 namespace gui {
 
-FaultTree::FaultTree(core::FaultTree* fault_tree, Scene* scene, QString path)
-    : _fault_tree(fault_tree), _context(gvContext()), _scene(scene), _save_path(std::move(path)),
+FaultTree::FaultTree(core::FaultTree* fault_tree, FTScene * scene, QString path)
+    : _fault_tree(fault_tree), _context(gvContext()), _scene(scene), Tree(std::move(path)),
       _graph(agopen(fault_tree->name().data(), Agdirected, nullptr)),
       _min(_scene->sceneRect().width() + 100, _scene->sceneRect().height() + 100), _max(-1, -1)
 {
@@ -35,8 +35,8 @@ FaultTree::FaultTree(core::FaultTree* fault_tree, Scene* scene, QString path)
     QObject::connect(this, &FaultTree::changed, this, [&]() { _changed = true; });
 }
 
-FaultTree::FaultTree(Scene *scene)
-    : _context(gvContext()), _scene(scene), _save_path(""),
+FaultTree::FaultTree(FTScene *scene)
+    : _context(gvContext()), _scene(scene), Tree(""),
       _graph(agopen((char*)"untitled", Agdirected, nullptr)),
       _min(_scene->sceneRect().width() + 100, _scene->sceneRect().height() + 100), _max(-1, -1)
 {

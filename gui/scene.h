@@ -11,21 +11,25 @@ namespace gui {
 
 class Node;
 
-class Scene : public QGraphicsScene {
+class FTScene : public QGraphicsScene {
     Q_OBJECT
 public:
-    explicit Scene(QObject* parent = nullptr) : QGraphicsScene(parent), _selected(nullptr) {}
+    explicit FTScene(QObject* parent = nullptr) : QGraphicsScene(parent), _selected(nullptr) {}
     [[nodiscard]] Node* selectedItem() const { return _selected; }
     void setSelected(Node* selected) { _selected = selected; }
 
 protected:
     void mousePressEvent(QGraphicsSceneMouseEvent* event) override;
-    void keyPressEvent(QKeyEvent* event) override;
 
 private:
     void select(Node*);
 
     Node* _selected;
+};
+
+class ETScene : public QGraphicsScene {
+public:
+    explicit ETScene(QObject* parent = nullptr) : QGraphicsScene(parent) {}
 };
 
 }// namespace gui

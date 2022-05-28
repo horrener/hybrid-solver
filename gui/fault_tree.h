@@ -25,28 +25,50 @@ namespace gui {
 
 class Gate;
 
-class FaultTree : public QObject {
+class Tree : public QObject {
     Q_OBJECT
 public:
-    explicit FaultTree(core::FaultTree* fault_tree, Scene* scene, QString path);
-    explicit FaultTree(Scene* scene);
+    explicit Tree(QString path) : _save_path(std::move(path)) {}
 
-    void setName(QString name);
-    QString name() const;
-    QString save_path() const { return _save_path; }
-    bool hasUnsavedChanges() const { return _changed; }
+    virtual void setName(QString name) = 0;
+    [[nodiscard]] virtual QString name() const = 0;
 
-    Scene* scene() const { return _scene; }
+    [[nodiscard]] QString save_path() const { return _save_path; }
+    [[nodiscard]] bool hasUnsavedChanges() const { return _changed; }
 
-    void save(const QString& path = "");
+    virtual void save(const QString& path) = 0;
+    [[nodiscard]] virtual QGraphicsScene* scene() const = 0;
 
 public slots:
-    void addNode();
-    void removeNode();
-    void changeNode();
+    virtual void addNode() = 0;
+    virtual void removeNode() = 0;
+    virtual void changeNode() = 0;
 
 signals:
     void changed();
+
+protected:
+    QString _save_path = "";
+    bool _changed = false;
+};
+
+class FaultTree : public Tree {
+    Q_OBJECT
+public:
+    explicit FaultTree(core::FaultTree* fault_tree, FTScene * scene, QString path);
+    explicit FaultTree(FTScene * scene);
+
+    void setName(QString name) override;
+    QString name() const override;
+
+    QGraphicsScene* scene() const override { return _scene; }
+
+    void save(const QString& path) override;
+
+public slots:
+    void addNode() override;
+    void removeNode() override;
+    void changeNode() override;
 
 private:
     void construct(Gate* gate);
@@ -63,13 +85,11 @@ private:
     Node* checkForSelectedNode();
     static void popupNoSelectedNodeMsg();
 
-    QString _save_path = "";
-    bool _changed = false;
     Gate* _root = nullptr;
     core::FaultTree* _fault_tree;
     Agraph_t* _graph;
     GVC_t* _context;
-    Scene* _scene;
+    FTScene * _scene;
 
     QPointF _min, _max;
 

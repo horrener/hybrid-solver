@@ -15,11 +15,15 @@ QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
 QT_END_NAMESPACE
 
+namespace core {
+class FaultTree;
+}
+
 namespace gui {
 
-class Scene;
+class Tree;
+class FTScene;
 class GraphicsView;
-class FaultTree;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -36,7 +40,8 @@ private:
     void createToolButtons();
     void connectSignals();
 
-    void addFaultTree(QString path = "");
+    void addTree(QString path = "");
+    void addFaultTree(core::FaultTree* ft = nullptr, QString path = "");
 
     void saveConfigFile();
     void loadConfigFile();
@@ -77,7 +82,7 @@ private:
     QToolButton* zoomOutBtn;
     QSpinBox* zoomSb;
 
-    std::vector<FaultTree*> _fault_trees;
+    std::vector<Tree*> _trees;
 
     std::vector<QString> _recent_trees_paths;
     std::unordered_map<QAction*, QString> _recent_trees_actions_paths;

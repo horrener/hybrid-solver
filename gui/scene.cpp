@@ -15,7 +15,7 @@
 
 namespace gui {
 
-void Scene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
+void FTScene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
     // overriding "select item" because of weird behavior of built-in solution
     QGraphicsItem* item = this->itemAt(event->scenePos(), QTransform());
     if (auto proxy = dynamic_cast<QGraphicsProxyWidget*>(item))
@@ -34,12 +34,8 @@ void Scene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
         }
     }
 }
-void Scene::keyPressEvent(QKeyEvent *event) {
-    // TODO: ADD DELETE KEY
-    QGraphicsScene::keyPressEvent(event);
-}
 
-void Scene::select(Node* node) {
+void FTScene::select(Node* node) {
     if (_selected) {
         _selected->unselect();
         _selected->update();
