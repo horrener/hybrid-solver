@@ -154,5 +154,140 @@ void Node::setNameLabel(QString text) {
     _name_proxy.setPos(_box_width / 2 - _name_label->rect().center().x(), _box_height / 2 - _name_label->rect().center().y());
 }
 
+void RectEvent::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) {
+    painter->setPen(Qt::black);
+    painter->drawRect(boundingRect());
+}
+
+QRectF RectEvent::boundingRect() const {
+    return {0, 0, static_cast<qreal>(_rect_width), static_cast<qreal>(_rect_height)};
+}
+
+RectEvent::RectEvent(core::Event *event) : NamedEvent(event) {
+    _name_label->setFixedWidth(_rect_width);
+    _name_label->setFixedHeight(_rect_height);
+
+    setNameText(QString::fromStdString(event->name()));
+}
+
+void RectEvent::updateLabelPos() {
+    _name_proxy.setPos(_rect_width / 2 - _name_label->rect().center().x(), _rect_height / 2 - _name_label->rect().center().y());
+}
+
+QRectF FuncEvent::boundingRect() const {
+    return {0, 0, static_cast<qreal>(_triangle_width + _rect_width), static_cast<qreal>(_rect_height)};
+}
+
+void FuncEvent::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) {
+    QPainterPath path(QPoint(0, 0));
+    path.lineTo(_rect_width, 0);
+    path.lineTo(_rect_width + _triangle_width, _rect_height / 2);
+    path.lineTo(_rect_width, _rect_height);
+    path.lineTo(0, _rect_height);
+    path.lineTo(0, 0);
+
+    painter->setPen(Qt::black);
+    painter->drawPath(path);
+}
+
+FuncEvent::FuncEvent(core::FuncEvent *funcEvent) : _funcEvent(funcEvent), NamedEvent(funcEvent) {
+    _name_label->setFixedWidth(_rect_width + _triangle_width + _triangle_width);
+    _name_label->setFixedHeight(_rect_height);
+
+    setNameText(QString::fromStdString(funcEvent->name()));
+}
+
+void FuncEvent::addPath(Path *path) {
+    _funcEvent->addPath(path->path());
+    _paths.push_back(path);
+}
+
+void FuncEvent::removePath(Path *path) {
+    auto iter = std::find(_paths.begin(), _paths.end(), path);
+    _paths.erase(iter);
+    _funcEvent->removePath(path->path());
+}
+
+void FuncEvent::updateLabelPos() {
+    _name_proxy.setPos((_rect_width + _triangle_width) / 2 - _name_label->rect().center().x(), _rect_height / 2 - _name_label->rect().center().y());
+}
+
+QRectF Path::boundingRect() const {
+    return {0, 0, static_cast<qreal>(_width), static_cast<qreal>(_height) };
+}
+
+void Path::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) {
+    QPainterPath path;
+
+    if (_path->faultTree()) {
+        path.addRect(0, 0, _width, _height);
+        painter->rotate(45);
+    } else if (_path->prob() >= 0) {
+        path.addEllipse(0, 0, _width, _height);
+    }
+    painter->drawPath(path);
+}
+
+void Path::setProb(double prob) {
+    _path->setProb(prob);
+}
+
+void Path::removeFork(FuncEvent *fork) {
+    if (fork != _fork)
+        return;
+
+    _path->removeFork(fork->fork());
+    delete _fork;
+    _fork = nullptr;
+}
+
+void Path::removeSequence(Sequence *sequence) {
+    if (sequence != _sequence)
+        return;
+
+    _path->removeSequence(sequence->sequence());
+    delete _sequence;
+    _sequence = nullptr;
+}
+
+QString NamedEvent::name() const {
+    return QString::fromStdString(_event->name());
+}
+
+void NamedEvent::setName(const QString& name) {
+    _event->setName(name.toStdString());
+}
+
+NamedEvent::NamedEvent(core::Event *event) : Event(), _event(event) {
+    _name_label = new QLabel();
+    _name_label->setFont(_name_font);
+
+    _name_label->setAttribute(Qt::WA_TranslucentBackground);
+    _name_label->setAlignment(Qt::AlignVCenter | Qt::AlignHCenter);
+    _name_label->setWordWrap(true);
+
+    _name_proxy.setWidget(_name_label);
+}
+
+void NamedEvent::setNameText(QString text) {
+    text.replace('_', ' ');
+    _name_label->setText(text);
+    _name_label->adjustSize();
+    this->updateLabelPos();
+}
+
+InitEvent::InitEvent(core::InitEvent *initEvent) : _initEvent(initEvent), RectEvent(initEvent) {
+
+}
+
+void InitEvent::setFork(FuncEvent* fork) {
+   _initEvent->setFork(fork->fork());
+   _fork = fork;
+}
+
+Sequence::Sequence(core::Sequence *sequence) : _sequence(sequence), RectEvent(sequence) {
+
+}
+
 } // gui
 

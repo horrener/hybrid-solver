@@ -11,6 +11,7 @@
 #include <QGraphicsProxyWidget>
 
 #include <iostream>
+#include <utility>
 #include <vector>
 #include <algorithm>
 
@@ -18,6 +19,12 @@ namespace core {
 class Gate;
 class BasicEvent;
 class Node;
+
+class Event;
+class InitEvent;
+class FuncEvent;
+class Sequence;
+class Path;
 }
 
 namespace gui {
@@ -103,6 +110,124 @@ private:
     core::BasicEvent* _basic_event;
 
     int _event_width = 100, _event_height = 100;
+};
+
+class Event : public QGraphicsItem {
+
+};
+
+class NamedEvent : public Event {
+public:
+    explicit NamedEvent(core::Event* event);
+
+    [[nodiscard]] QString name() const;
+    void setName(const QString& name);
+
+protected:
+    void setNameText(QString text);
+    virtual void updateLabelPos() = 0;
+
+    QFont _name_font{"Times New Roman", 22};
+    QLabel* _name_label;
+    QGraphicsProxyWidget _name_proxy{this};
+
+    core::Event* _event;
+};
+
+class RectEvent : public NamedEvent {
+public:
+    explicit RectEvent(core::Event* event);
+
+    [[nodiscard]] QPoint leftConnectingPoint() const { return {0, _rect_height / 2}; }
+    [[nodiscard]] QPoint rightConnectingPoint() const { return {_rect_width, _rect_height / 2}; }
+
+protected:
+    void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
+    [[nodiscard]] QRectF boundingRect() const override;
+
+    void updateLabelPos() override;
+
+    int _rect_width = 200, _rect_height = 100;
+};
+
+class Path;
+
+class FuncEvent : public NamedEvent {
+public:
+    explicit FuncEvent(core::FuncEvent* funcEvent);
+
+    [[nodiscard]] core::FuncEvent* fork() const { return _funcEvent; }
+
+    void addPath(Path* path);
+    void removePath(Path* path);
+    [[nodiscard]] std::vector<Path*> paths() const { return _paths; }
+
+    [[nodiscard]] QPoint leftConnectingPoint() const { return {0, _rect_height / 2}; }
+    [[nodiscard]] QPoint rightConnectingPoint() const { return {_rect_width + _triangle_width, _rect_height / 2}; }
+
+protected:
+    void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
+    [[nodiscard]] QRectF boundingRect() const override;
+
+    void updateLabelPos() override;
+
+    int _rect_width = 180, _rect_height = 100, _triangle_width = 40;
+
+private:
+    core::FuncEvent* _funcEvent;
+    std::vector<Path*> _paths;
+};
+
+class InitEvent : public RectEvent {
+public:
+    explicit InitEvent(core::InitEvent* initEvent);
+
+    void setFork(FuncEvent* fork);
+    [[nodiscard]] FuncEvent* fork() const { return _fork; }
+
+private:
+    core::InitEvent* _initEvent;
+    FuncEvent* _fork = nullptr;
+};
+
+class Sequence : public RectEvent {
+public:
+    explicit Sequence(core::Sequence* sequence);
+
+    [[nodiscard]] core::Sequence* sequence() const { return _sequence; }
+private:
+    core::Sequence* _sequence;
+};
+
+class Path : public Event {
+public:
+    explicit Path(core::Path* path) : Event(), _path(path) {}
+
+    [[nodiscard]] core::Path* path() const { return _path; }
+    [[nodiscard]] FuncEvent* fork() const { return _fork; }
+    [[nodiscard]] Sequence* sequence() const { return _sequence; }
+
+    void setProb(double prob);
+    void setFork(FuncEvent *fork) { _fork = fork; }
+    void setSequence(Sequence *sequence) { _sequence = sequence; }
+
+    void removeFork(FuncEvent* fork);
+    void removeSequence(Sequence* sequence);
+
+    [[nodiscard]] QPoint leftConnectingPoint() const { return {0, _height / 2}; }
+    [[nodiscard]] QPoint rightConnectingPoint() const { return {_width, _height / 2}; }
+
+protected:
+    void paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) override;
+    [[nodiscard]] QRectF boundingRect() const override;
+
+    int _width = 100, _height = 100;
+
+private:
+    core::Path* _path;
+
+    FuncEvent* _fork = nullptr;
+    Sequence* _sequence = nullptr;
 };
 
 } // gui

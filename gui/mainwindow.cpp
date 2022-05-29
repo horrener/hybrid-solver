@@ -12,6 +12,7 @@
 
 #include "../core/parser.h"
 #include "../core/fault_tree.h"
+#include "../core/event.h"
 
 #include "../3rd-party/nlohmann/json.hpp"
 
@@ -36,6 +37,21 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     connectSignals();
 
     ui->tabWidget->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
+
+    auto scene = new ETScene(this);
+    scene->setSceneRect(0, 0, 5000, 5000);
+
+    auto view = new GraphicsView();
+    view->setScene(scene);
+    view->horizontalScrollBar()->setVisible(false);
+    view->verticalScrollBar()->setVisible(false);
+    view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    view->setRenderHint(QPainter::Antialiasing);
+    view->setTransformationAnchor(QGraphicsView::NoAnchor);
+    view->centerOn(scene->sceneRect().toRect().center());
+    view->setZoom(80);
+    ui->centralwidget->layout()->addWidget(view);
 }
 
 MainWindow::~MainWindow() {

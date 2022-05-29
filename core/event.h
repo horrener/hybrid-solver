@@ -73,7 +73,9 @@ private:
 class Event {
 public:
     explicit Event(std::string name) : _name(std::move(name)) {}
+
     [[nodiscard]] std::string name() const { return _name; }
+    void setName(std::string name) { _name = std::move(name); }
 
 private:
     std::string _name;
@@ -86,6 +88,10 @@ public:
     explicit FuncEvent(std::string name) : Event(std::move(name)) {}
 
     void addPath(Path *path) { _paths.push_back(path); }
+    void removePath(Path* path) {
+        auto iter = std::find(_paths.begin(), _paths.end(), path);
+        _paths.erase(iter);
+    }
     [[nodiscard]] std::vector<Path *> paths() const { return _paths; }
 
 private:
@@ -103,14 +109,9 @@ private:
     FuncEvent *_fork = nullptr;
 };
 
-class Sequence {
+class Sequence : public Event {
 public:
-    explicit Sequence(std::string name) : _name(std::move(name)) {}
-
-    [[nodiscard]] std::string name() const { return _name; }
-
-private:
-    std::string _name;
+    explicit Sequence(std::string name) : Event(std::move(name)) {}
 };
 
 class FaultTree;
@@ -128,6 +129,21 @@ public:
     void setProb(double prob) { _prob = prob; }
     void setFork(FuncEvent *fork) { _fork = fork; }
     void setSequence(Sequence *sequence) { _sequence = sequence; }
+
+    void removeFork(FuncEvent* fork) {
+        if (fork != _fork)
+            return;
+
+        delete _fork;
+        _fork = nullptr;
+    }
+    void removeSequence(Sequence* sequence) {
+        if (sequence != _sequence)
+            return;
+
+        delete _sequence;
+        _sequence = nullptr;
+    }
 
     [[nodiscard]] FuncEvent *fork() const { return _fork; }
     [[nodiscard]] Sequence *sequence() const { return _sequence; }
