@@ -200,6 +200,17 @@ void EventTree::drawLines(FuncEvent* event) {
     }
 }
 
+void EventTree::clearLines() {
+    auto items = _scene->items();
+    for (auto item : items) {
+        auto line = dynamic_cast<QGraphicsLineItem*>(item);
+        if (!line)
+            continue;
+
+        _scene->removeItem(line);
+    }
+}
+
 void EventTree::moveToSceneCenter() {
     for (auto event : _events) {
         double x = event->pos().x();
@@ -246,6 +257,5 @@ void EventTree::save(const QString &path) {
     core::XMLWriter::write(this->_event_tree, save_path.c_str());
     _changed = false;
 }
-
 
 }// namespace gui
