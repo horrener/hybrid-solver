@@ -42,6 +42,9 @@ private:
     void render();
     int updatePos(FuncEvent* event);
     void moveToSceneCenter();
+    void drawLines();
+    void drawLines(FuncEvent* event);
+    void clearLines();
 
     core::EventTree* _event_tree;
     InitEvent* _init_event;

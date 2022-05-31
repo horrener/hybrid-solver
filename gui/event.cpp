@@ -236,8 +236,11 @@ void Path::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWid
     QPainterPath path;
 
     if (_path->faultTree()) {
-        path.addRect(0, 0, _width, _height);
-        painter->rotate(45);
+        path.moveTo(0, _height / 2);
+        path.lineTo(_width / 2, 0);
+        path.lineTo(_width, _height / 2);
+        path.lineTo(_width / 2, _height);
+        path.lineTo(0, _height / 2);
     } else if (_path->prob() >= 0) {
         path.addEllipse(0, 0, _width, _height);
     }
