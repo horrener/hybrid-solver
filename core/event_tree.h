@@ -18,6 +18,7 @@ public:
 
     [[nodiscard]] InitEvent *initEvent() const { return _init_event; }
     [[nodiscard]] std::string name() const { return _name; }
+    void setName(const std::string& name) { _name = name; }
 
 private:
     std::string _name;

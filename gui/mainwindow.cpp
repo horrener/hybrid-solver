@@ -6,6 +6,7 @@
 #include "event.h"
 #include "graphics_view.h"
 #include "fault_tree.h"
+#include "event_tree.h"
 #include "scene.h"
 
 #include "ui/ui_mainwindow.h"
@@ -52,6 +53,10 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     view->centerOn(scene->sceneRect().toRect().center());
     view->setZoom(80);
     ui->centralwidget->layout()->addWidget(view);
+
+    std::string path = "../examples/AutonomousWarehouseRobotMission.xml";
+    auto core_et = core::Parser::openEventTree(path.c_str());
+    auto et = new EventTree(core_et, scene, QString::fromStdString(path));
 }
 
 MainWindow::~MainWindow() {

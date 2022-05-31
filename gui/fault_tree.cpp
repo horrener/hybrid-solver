@@ -31,8 +31,6 @@ FaultTree::FaultTree(core::FaultTree* fault_tree, FTScene * scene, QString path)
     construct(_root);
 
     render();
-
-    QObject::connect(this, &FaultTree::changed, this, [&]() { _changed = true; });
 }
 
 FaultTree::FaultTree(FTScene *scene)
@@ -331,4 +329,7 @@ void FaultTree::setName(QString name) {
     emit changed();
 }
 
+Tree::Tree(QString path) : _save_path(std::move(path)) {
+    QObject::connect(this, &FaultTree::changed, this, [&]() { _changed = true; });
+}
 }// namespace gui

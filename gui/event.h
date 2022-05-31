@@ -154,13 +154,15 @@ class Path;
 
 class FuncEvent : public NamedEvent {
 public:
-    explicit FuncEvent(core::FuncEvent* funcEvent);
+    explicit FuncEvent(core::FuncEvent* funcEvent, Path* parent);
 
     [[nodiscard]] core::FuncEvent* fork() const { return _funcEvent; }
 
     void addPath(Path* path);
     void removePath(Path* path);
     [[nodiscard]] std::vector<Path*> paths() const { return _paths; }
+    [[nodiscard]] Path* successPath() const;
+    [[nodiscard]] Path* failurePath() const;
 
     [[nodiscard]] QPoint leftConnectingPoint() const { return {0, _rect_height / 2}; }
     [[nodiscard]] QPoint rightConnectingPoint() const { return {_rect_width + _triangle_width, _rect_height / 2}; }
@@ -176,6 +178,8 @@ protected:
 private:
     core::FuncEvent* _funcEvent;
     std::vector<Path*> _paths;
+
+    Path* _parentPath;
 };
 
 class InitEvent : public RectEvent {
@@ -192,20 +196,25 @@ private:
 
 class Sequence : public RectEvent {
 public:
-    explicit Sequence(core::Sequence* sequence);
+    explicit Sequence(core::Sequence* sequence, Path* parent);
 
     [[nodiscard]] core::Sequence* sequence() const { return _sequence; }
+    [[nodiscard]] Path* parentPath() const { return _parentPath; }
+
 private:
     core::Sequence* _sequence;
+
+    Path* _parentPath;
 };
 
 class Path : public Event {
 public:
-    explicit Path(core::Path* path) : Event(), _path(path) {}
+    explicit Path(core::Path* path, FuncEvent* parent) : Event(), _path(path), _parent(parent) {}
 
     [[nodiscard]] core::Path* path() const { return _path; }
     [[nodiscard]] FuncEvent* fork() const { return _fork; }
     [[nodiscard]] Sequence* sequence() const { return _sequence; }
+    [[nodiscard]] FuncEvent* parentFork() const { return _parent; }
 
     void setProb(double prob);
     void setFork(FuncEvent *fork) { _fork = fork; }
@@ -228,6 +237,7 @@ private:
 
     FuncEvent* _fork = nullptr;
     Sequence* _sequence = nullptr;
+    FuncEvent* _parent;
 };
 
 } // gui

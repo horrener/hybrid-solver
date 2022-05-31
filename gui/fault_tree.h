@@ -28,7 +28,7 @@ class Gate;
 class Tree : public QObject {
     Q_OBJECT
 public:
-    explicit Tree(QString path) : _save_path(std::move(path)) {}
+    explicit Tree(QString path);
 
     virtual void setName(QString name) = 0;
     [[nodiscard]] virtual QString name() const = 0;

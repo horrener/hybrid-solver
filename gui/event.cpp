@@ -190,7 +190,9 @@ void FuncEvent::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
     painter->drawPath(path);
 }
 
-FuncEvent::FuncEvent(core::FuncEvent *funcEvent) : _funcEvent(funcEvent), NamedEvent(funcEvent) {
+FuncEvent::FuncEvent(core::FuncEvent *funcEvent, Path* parent)
+    : _funcEvent(funcEvent), NamedEvent(funcEvent), _parentPath(parent)
+{
     _name_label->setFixedWidth(_rect_width + _triangle_width + _triangle_width);
     _name_label->setFixedHeight(_rect_height);
 
@@ -210,6 +212,20 @@ void FuncEvent::removePath(Path *path) {
 
 void FuncEvent::updateLabelPos() {
     _name_proxy.setPos((_rect_width + _triangle_width) / 2 - _name_label->rect().center().x(), _rect_height / 2 - _name_label->rect().center().y());
+}
+
+Path* FuncEvent::successPath() const {
+    for (auto path : paths())
+        if (path->path()->state() == core::Path::Success)
+            return path;
+    return nullptr;
+}
+
+Path* FuncEvent::failurePath() const {
+    for (auto path : paths())
+        if (path->path()->state() == core::Path::Failure)
+            return path;
+    return nullptr;
 }
 
 QRectF Path::boundingRect() const {
@@ -285,7 +301,7 @@ void InitEvent::setFork(FuncEvent* fork) {
    _fork = fork;
 }
 
-Sequence::Sequence(core::Sequence *sequence) : _sequence(sequence), RectEvent(sequence) {
+Sequence::Sequence(core::Sequence *sequence, Path* path) : _sequence(sequence), RectEvent(sequence), _parentPath(path) {
 
 }
 
