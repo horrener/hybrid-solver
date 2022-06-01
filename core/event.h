@@ -10,6 +10,8 @@
 #include <vector>
 #include <algorithm>
 
+#include "fault_tree.h"
+
 namespace core {
 
 class Node {
@@ -114,8 +116,6 @@ public:
     explicit Sequence(std::string name) : Event(std::move(name)) {}
 };
 
-class FaultTree;
-
 class Path {
 public:
     enum State {
@@ -126,7 +126,15 @@ public:
     Path(State state, double prob) : _state(state), _prob(prob) {}
     Path(State state, FaultTree *ft) : _state(state), _ft(ft) {}
 
-    void setProb(double prob) { _prob = prob; }
+    void setFaultTree(FaultTree* ft) {
+        delete _ft;
+        _ft = ft;
+        _prob = -1;
+    }
+    void setProb(double prob) {
+        delete _ft;
+        _prob = prob;
+    }
     void setFork(FuncEvent *fork) { _fork = fork; }
     void setSequence(Sequence *sequence) { _sequence = sequence; }
 

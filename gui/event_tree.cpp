@@ -4,12 +4,15 @@
 
 #include "event_tree.h"
 #include "event.h"
+#include "dialogs.h"
 
 #include "../core/event_tree.h"
 #include "../core/event.h"
 #include "../core/parser.h"
 
 #include <utility>
+
+#include <QMessageBox>
 
 namespace gui {
 
@@ -68,6 +71,8 @@ void EventTree::construct(FuncEvent *event) {
 }
 
 void EventTree::render() {
+    clearLines();
+
     _init_event->setPos(0, 0);
     auto func_event = _init_event->fork();
     func_event->setPos(300, 0);
@@ -235,7 +240,71 @@ void EventTree::moveToSceneCenter() {
         event->moveBy(delta_x, delta_y);
 }
 
+void EventTree::popUpMessageBox(const QString& text) {
+    QMessageBox msg;
+    msg.setText(text);
+    msg.setWindowTitle("Ошибка");
+    msg.setStandardButtons(QMessageBox::Ok);
+    msg.setIcon(QMessageBox::Warning);
+    msg.exec();
+}
+
+Event* EventTree::checkForSelectedNode() {
+    auto selected = _scene->selectedItem();
+    if (!selected)
+        popUpMessageBox("Не выбрана вершина, над которой нужно произвести действие!");
+
+    return selected;
+}
+
 void EventTree::addNode() {
+    auto selected = checkForSelectedNode();
+    if (!selected)
+        return;
+
+    if (auto path = dynamic_cast<Path*>(selected))
+    {
+        std::cout << "asdasd" << std::endl;
+    }
+
+    if (auto funcEvent = dynamic_cast<FuncEvent*>(selected))
+    {
+        if (funcEvent->successPath() && funcEvent->failurePath()) {
+            popUpMessageBox("Нельзя добавить более двух путей для текущего функционального события! Удалите как минимум один!");
+            return;
+        }
+
+        QStringList states_str;
+        if (!funcEvent->successPath())
+            states_str.append("Успех");
+        if (!funcEvent->failurePath())
+            states_str.append("Отказ");
+
+        auto dialog = new AddPathDialog(funcEvent, states_str);
+        if (dialog->exec() == QDialog::Rejected)
+            return;
+
+        auto path = dialog->path();
+        if (!path)
+            return;
+
+        Path* sibling_path;
+        if (path->path()->state() == core::Path::State::Success)
+            sibling_path = funcEvent->failurePath();
+        else
+            sibling_path = funcEvent->successPath();
+
+        if (path->path()->faultTree() && sibling_path)
+            sibling_path->setFaultTree(path->path()->faultTree());
+        else if (path->path()->prob() != -1 && sibling_path)
+            sibling_path->setProb(1 - path->path()->prob());
+
+        funcEvent->addPath(path);
+        _scene->addItem(path);
+
+        render();
+        emit changed();
+    }
 
 }
 

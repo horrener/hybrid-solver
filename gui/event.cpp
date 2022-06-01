@@ -268,6 +268,10 @@ void Path::setProb(double prob) {
     _path->setProb(prob);
 }
 
+void Path::setFaultTree(core::FaultTree *ft) {
+    _path->setFaultTree(ft);
+}
+
 void Path::removeFork(FuncEvent *fork) {
     if (fork != _fork)
         return;

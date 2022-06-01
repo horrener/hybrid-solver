@@ -16,6 +16,8 @@
 #include <algorithm>
 
 namespace core {
+class FaultTree;
+
 class Gate;
 class BasicEvent;
 class Node;
@@ -223,6 +225,7 @@ public:
     [[nodiscard]] Sequence* sequence() const { return _sequence; }
     [[nodiscard]] FuncEvent* parentFork() const { return _parent; }
 
+    void setFaultTree(core::FaultTree*);
     void setProb(double prob);
     void setFork(FuncEvent *fork) { _fork = fork; }
     void setSequence(Sequence *sequence) { _sequence = sequence; }

@@ -13,6 +13,7 @@
 
 #include "../core/parser.h"
 #include "../core/fault_tree.h"
+#include "../core/event_tree.h"
 #include "../core/event.h"
 
 #include "../3rd-party/nlohmann/json.hpp"
@@ -38,27 +39,6 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     connectSignals();
 
     ui->tabWidget->tabBar()->setContextMenuPolicy(Qt::CustomContextMenu);
-
-    auto scene = new ETScene(this);
-    scene->setSceneRect(0, 0, 5000, 5000);
-
-    auto view = new GraphicsView();
-    view->setScene(scene);
-    view->horizontalScrollBar()->setVisible(false);
-    view->verticalScrollBar()->setVisible(false);
-    view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    view->setRenderHint(QPainter::Antialiasing);
-    view->setTransformationAnchor(QGraphicsView::NoAnchor);
-    view->centerOn(scene->sceneRect().toRect().center());
-    view->setZoom(80);
-    ui->centralwidget->layout()->addWidget(view);
-
-    std::string error;
-    std::string path = "../examples/AutonomousWarehouseRobotMission.xml";
-    auto core_et = core::Parser::openEventTree(path.c_str(), error);
-    if (core_et)
-        auto et = new EventTree(core_et, scene, QString::fromStdString(path));
 }
 
 MainWindow::~MainWindow() {
@@ -183,6 +163,7 @@ void MainWindow::openTree() {
     addTree(filepath);
     addToRecent(filepath, true);
 }
+
 void MainWindow::changeTreeNode() {
     auto current_tree_index = ui->tabWidget->currentIndex();
     if (current_tree_index < 0)
@@ -223,6 +204,8 @@ void MainWindow::addTree(QString path)  {
 
     if (tree_pair.first)
         addFaultTree(tree_pair.first, path);
+    else if (tree_pair.second)
+        addEventTree(tree_pair.second, path);
 }
 
 void MainWindow::addFaultTree(core::FaultTree* ft, QString path) {
@@ -268,6 +251,53 @@ void MainWindow::addFaultTree(core::FaultTree* ft, QString path) {
 
         ui->tabWidget->setTabText(static_cast<int>(tabIndex), ft->name() + "*");
     });
+}
+
+void MainWindow::addEventTree(core::EventTree* et, QString path) {
+    auto scene = new ETScene(this);
+    scene->setSceneRect(0, 0, 5000, 5000);
+
+    EventTree* event_tree = nullptr;
+    if (!et)
+        //event_tree = new EventTree(scene);
+        event_tree = nullptr;
+    else {
+        event_tree = new EventTree(et, scene, std::move(path));
+    }
+
+    auto view = new GraphicsView();
+    view->setScene(scene);
+    view->horizontalScrollBar()->setVisible(false);
+    view->verticalScrollBar()->setVisible(false);
+    view->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    view->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    view->setRenderHint(QPainter::Antialiasing);
+    view->setTransformationAnchor(QGraphicsView::NoAnchor);
+    view->centerOn(scene->sceneRect().toRect().center());
+    QObject::connect(view, &GraphicsView::zoomChanged, this, &MainWindow::setZoomLevelText);
+    view->setZoom(80);
+
+    QString tabName = event_tree->name();
+    if (event_tree->hasUnsavedChanges())
+        tabName += "*";
+
+    _trees.push_back(event_tree);
+    int tab_index = ui->tabWidget->addTab(view, tabName);
+    ui->tabWidget->setCurrentIndex(tab_index);
+
+    QObject::connect(event_tree, &EventTree::changed, this, [this]() {
+        auto et = qobject_cast<EventTree*>(sender());
+
+        size_t tabIndex = -1;
+        for (size_t i = 0; i < _trees.size(); i++)
+            if (_trees[i] == et)
+                tabIndex = i;
+        if (tabIndex < 0)
+            return;
+
+        ui->tabWidget->setTabText(static_cast<int>(tabIndex), et->name() + "*");
+    });
+
 }
 
 void MainWindow::saveConfigFile() {

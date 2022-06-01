@@ -46,6 +46,9 @@ private:
     void drawLines(FuncEvent* event);
     void clearLines();
 
+    static void popUpMessageBox(const QString& text);
+    Event* checkForSelectedNode();
+
     core::EventTree* _event_tree;
     InitEvent* _init_event;
     ETScene* _scene;

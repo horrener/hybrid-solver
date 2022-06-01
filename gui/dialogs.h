@@ -6,6 +6,11 @@
 #define HYBRID_SOLVER_GUI_DIALOGS_H
 
 #include <QDialog>
+#include <QVBoxLayout>
+#include <QComboBox>
+#include <QStackedLayout>
+#include <QFormLayout>
+#include <QDoubleSpinBox>
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -18,6 +23,8 @@ namespace gui {
 
 class Gate;
 class BasicEvent;
+class FuncEvent;
+class Path;
 
 class AddGateDialog : public QDialog {
     Q_OBJECT
@@ -39,6 +46,33 @@ public:
 private:
     Ui::AddBasicEventDialog* ui;
     Gate* _src = nullptr;
+};
+
+class AddPathDialog : public QDialog {
+    Q_OBJECT
+public:
+    explicit AddPathDialog(FuncEvent* src, const QStringList& states, QWidget* parent = nullptr);
+    Path* path();
+
+private:
+    QVBoxLayout* _layout;
+    QComboBox* _statesCb;
+    QComboBox* _typeCb;
+    QStackedLayout* _stackedLayout;
+    QFormLayout* _ftPageLayout;
+    QFormLayout* _probPageLayout;
+
+    QLineEdit* _pathLe;
+    QPushButton* _browseBtn;
+    QDoubleSpinBox* _probSb;
+
+    QWidget* _ftPage;
+    QWidget* _probPage;
+
+    QPushButton* _okBtn;
+    QPushButton* _cancelBtn;
+
+    FuncEvent* _src;
 };
 
 }// namespace gui

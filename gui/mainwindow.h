@@ -17,6 +17,7 @@ QT_END_NAMESPACE
 
 namespace core {
 class FaultTree;
+class EventTree;
 }
 
 namespace gui {
@@ -42,6 +43,7 @@ private:
 
     void addTree(QString path = "");
     void addFaultTree(core::FaultTree* ft = nullptr, QString path = "");
+    void addEventTree(core::EventTree* et = nullptr, QString path = "");
 
     void saveConfigFile();
     void loadConfigFile();
