@@ -21,47 +21,47 @@
     <initial-state>
       <fork functional-event="charging">
         <path state="success">
-          <include top-event="Loss_of_charging_capabilities" fault-tree="Charging"/>
+          <include top-event="Loss_of_charging_capabilities" fault-tree="D:\OpenPRA\hybrid-solver\examples\charging.xml"/>
           <fork functional-event="drive_without_item">
             <path state="success">
-              <include top-event="Loss_of_driving_capabilities_without_item" fault-tree="Driving_without_item"/>
+              <include top-event="Loss_of_driving_capabilities_without_item" fault-tree="D:\OpenPRA\hybrid-solver\examples\driving_without_item.xml"/>
               <fork functional-event="pick_item">
                 <path state="success">
-                  <include top-event="Loss_of_picking_item_capabilities" fault-tree="Pick_item"/>
+                  <include top-event="Loss_of_picking_item_capabilities" fault-tree="D:\OpenPRA\hybrid-solver\examples\pick_item.xml"/>
                   <fork functional-event="drive_with_item">
                     <path state="success">
-                      <include top-event="Loss_of_driving_capabilities_with_item" fault-tree="Driving_with_item"/>
+                      <include top-event="Loss_of_driving_capabilities_with_item" fault-tree="D:\OpenPRA\hybrid-solver\examples\driving_with_item.xml"/>
                       <fork functional-event="release_item">
                         <path state="success">
-                          <include top-event="Loss_of_releasing_item_capabilities" fault-tree="Release_item"/>
+                          <include top-event="Loss_of_releasing_item_capabilities" fault-tree="D:\OpenPRA\hybrid-solver\examples\release_item.xml"/>
                           <sequence name="Mission_successfull"/>
                         </path>
                         <path state="failure">
-                          <include top-event="Loss_of_releasing_item_capabilities" fault-tree="Release_item"/>
+                          <include top-event="Loss_of_releasing_item_capabilities" fault-tree="D:\OpenPRA\hybrid-solver\examples\release_item.xml"/>
                           <sequence name="Release_item_failure"/>
                         </path>
                       </fork>
                     </path>
                     <path state="failure">
-                      <include top-event="Loss_of_driving_capabilities_with_item" fault-tree="Driving_with_item"/>
+                      <include top-event="Loss_of_driving_capabilities_with_item" fault-tree="D:\OpenPRA\hybrid-solver\examples\driving_with_item.xml"/>
                       <sequence name="Driving_with_item_failure"/>
                     </path>
                   </fork>
                 </path>
                 <path state="failure">
-                  <include top-event="Loss_of_picking_item_capabilities" fault-tree="Pick_item"/>
+                  <include top-event="Loss_of_picking_item_capabilities" fault-tree="D:\OpenPRA\hybrid-solver\examples\pick_item.xml"/>
                   <sequence name="Pick_item_failure"/>
                 </path>
               </fork>
             </path>
             <path state="failure">
-              <include top-event="Loss_of_driving_capabilities_without_item" fault-tree="Driving_without_item"/>
+              <include top-event="Loss_of_driving_capabilities_without_item" fault-tree="D:\OpenPRA\hybrid-solver\examples\driving_without_item.xml"/>
               <sequence name="Driving_without_item_failure"/>
             </path>
           </fork>
         </path>
         <path state="failure">
-          <include top-event="Loss_of_charging_capabilities" fault-tree="Charging"/>
+          <include top-event="Loss_of_charging_capabilities" fault-tree="D:\OpenPRA\hybrid-solver\examples\charging.xml"/>
           <sequence name="Charging_failure"/>
         </path>
       </fork>

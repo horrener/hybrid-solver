@@ -135,7 +135,7 @@ EventTree *Parser::toEventTree(const pugi::xml_document& doc) {
             auto path_first_child = path_node.first_child();
             std::string path_first_child_name = path_first_child.name();
             if (path_first_child_name == "include") {
-                auto path_to_ft = "../examples/" + std::string(path_first_child.attribute("fault-tree").value()) + ".xml";
+                auto path_to_ft = std::string(path_first_child.attribute("fault-tree").value());
                 auto ft = Parser::openFaultTree(path_to_ft.c_str());
                 if (!ft)
                     return;
