@@ -87,9 +87,15 @@ int parse_arguments(int argc, char* argv[], po::variables_map* vm){
 void analyze(const std::vector<std::string>& fts, const std::vector<std::string>& ets, bool bdd = false){
     for (const auto & i : fts) {
         using namespace core;
-        auto ft = Parser::openFaultTree(i.data());
-        Solver solver;
 
+        std::string error;
+        auto ft = Parser::openFaultTree(i.data(), error);
+        if (!ft) {
+            std::cout << error << std::endl;
+            continue;
+        }
+
+        Solver solver;
         if (bdd) {
             double prob = solver.analyze(ft, Solver::FTSolverType::BDD);
             std::cout << "Probability (BDD method) of " << ft->name() << ": " << 1 - prob << std::endl;
@@ -104,15 +110,19 @@ void analyze(const std::vector<std::string>& fts, const std::vector<std::string>
 
     for (const auto & i : ets) {
         using namespace core;
-        auto et = Parser::openEventTree(i.data());
-        ETSolver solver;
+
+        std::string error;
+        auto et = Parser::openEventTree(i.data(), error);
+        if (!et) {
+            std::cout << error << std::endl;
+            continue;
+        }
+
         auto table = ETSolver::analyze(et);
 
         std::cout << "Probabilities:\n";
         for (const auto& it : table)
             std::cout << it.first << " " << it.second << std::endl;
-
-        core::XMLWriter::write(et, "test.xml");
     }
 }
 

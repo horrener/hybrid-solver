@@ -15,17 +15,17 @@
 
 namespace core {
 
-FaultTree *Parser::toFaultTree(const pugi::xml_document& doc) {
+FaultTree *Parser::toFaultTree(const pugi::xml_document& doc, std::string& error) {
     pugi::xml_node format = doc.child("opsa-mef");
     pugi::xml_node tree = format.first_child();
     if (std::string(tree.name()) != "define-fault-tree") {
-        std::cout << "не fault tree";
+        error = "Не является деревом отказов!";
         return nullptr;
     }
 
     pugi::xml_node root = tree.first_child();
     if (!root or std::string(root.name()) != "define-gate") {
-        std::cout << "Нет корня\n";
+        error = "Отсутствует корень дерева!";
         return nullptr;
     }
     std::string root_name = root.first_attribute().value();
@@ -46,7 +46,7 @@ FaultTree *Parser::toFaultTree(const pugi::xml_document& doc) {
             } else if (gate_type == "and") {
                 op = Gate::Operator::AND;
             } else {
-                std::cout << "undefined gate type\n";
+                error = "Неопределенный тип оператора промежуточного события!";
                 return nullptr;
             }
             gates[gate_name] = new Gate(op, gate_name);
@@ -54,6 +54,10 @@ FaultTree *Parser::toFaultTree(const pugi::xml_document& doc) {
             std::string event_name = node.first_attribute().value();
             std::string probability_string = node.first_child().first_attribute().value();
             double probability = std::stod(probability_string);
+            if (probability < 0 || probability > 1) {
+                error = "Вероятность должна быть в промежутке от 0 до 1";
+                return nullptr;
+            }
             basic_events[event_name] = new BasicEvent(probability, event_name);
         }
     }
@@ -66,6 +70,10 @@ FaultTree *Parser::toFaultTree(const pugi::xml_document& doc) {
                 std::string event_name = node.first_attribute().value();
                 std::string probability_string = node.first_child().first_attribute().value();
                 double probability = std::stod(probability_string);
+                if (probability < 0 || probability > 1) {
+                    error = "Вероятность должна быть в промежутке от 0 до 1";
+                    return nullptr;
+                }
                 basic_events[event_name] = new BasicEvent(probability, event_name);
             }
         }
@@ -94,19 +102,19 @@ FaultTree *Parser::toFaultTree(const pugi::xml_document& doc) {
     return ft;
 }
 
-EventTree *Parser::toEventTree(const pugi::xml_document& doc) {
+EventTree *Parser::toEventTree(const pugi::xml_document& doc, std::string& error) {
     pugi::xml_node format = doc.child("opsa-mef");
 
     pugi::xml_node init_event_xml = format.first_child();
     if (std::string(init_event_xml.name()) != "define-initiating-event") {
-        std::cout << "Неправильно определен initiating event!\n";
+        error = "Отсутствует инициализирующее событие!";
         return nullptr;
     }
     auto init_event = new InitEvent(init_event_xml.first_attribute().value());
 
     pugi::xml_node tree = init_event_xml.next_sibling();
     if (std::string(tree.name()) != "define-event-tree") {
-        std::cout << "не event tree";
+        error = "Не является деревом событий!";
         return nullptr;
     }
 
@@ -114,11 +122,9 @@ EventTree *Parser::toEventTree(const pugi::xml_document& doc) {
     std::unordered_map<std::string, FuncEvent *> func_events;
     std::unordered_map<std::string, Sequence *> sequences;
 
-    std::function<void(FuncEvent *, pugi::xml_node)> parse_fork_recursively;
-    parse_fork_recursively = [&func_events, &parse_fork_recursively, &sequences](FuncEvent *fork, pugi::xml_node fork_node) {
+    std::function<bool(FuncEvent *, pugi::xml_node)> parse_fork_recursively;
+    parse_fork_recursively = [&error, &func_events, &parse_fork_recursively, &sequences](FuncEvent *fork, pugi::xml_node fork_node) {
         for (auto path_node = fork_node.first_child(); path_node; path_node = path_node.next_sibling()) {
-
-
             std::string state_str = path_node.first_attribute().value();
             Path::State state;
             if (state_str == "success")
@@ -126,8 +132,8 @@ EventTree *Parser::toEventTree(const pugi::xml_document& doc) {
             else if (state_str == "failure")
                 state = Path::Failure;
             else {
-                std::cout << "Неправильное состояние!\n";
-                return;
+                error = "Некорректное состояние!";
+                return false;
             }
 
             Path *path = nullptr;
@@ -136,17 +142,17 @@ EventTree *Parser::toEventTree(const pugi::xml_document& doc) {
             std::string path_first_child_name = path_first_child.name();
             if (path_first_child_name == "include") {
                 auto path_to_ft = std::string(path_first_child.attribute("fault-tree").value());
-                auto ft = Parser::openFaultTree(path_to_ft.c_str());
+                auto ft = Parser::openFaultTree(path_to_ft.c_str(), error);
                 if (!ft)
-                    return;
+                    return false;
 
                 path = new Path(state, ft);
             } else if (path_first_child_name == "collect-expression") {
                 double path_prob = std::stod(path_first_child.first_child().first_attribute().value());
                 path = new Path(state, path_prob);
             } else {
-                std::cout << "Неправильный тип!\n";
-                return;
+                error = "Некорректный тип пути!";
+                return false;
             }
 
             fork->addPath(path);
@@ -158,16 +164,18 @@ EventTree *Parser::toEventTree(const pugi::xml_document& doc) {
             if (child_node_type == "fork") {
                 auto child_fork = func_events[child_node_name];
                 path->setFork(child_fork);
-                parse_fork_recursively(child_fork, child_node);
+                if (!parse_fork_recursively(child_fork, child_node))
+                    return false;
             } else if (child_node_type == "sequence") {
                 auto sequence = sequences[child_node_name];
                 path->setSequence(sequence);
                 continue;
             } else {
-                std::cout << "Неправильный тип!\n";
-                return;
+                error = "Тип не является ни функциональным событием, ни конечным событием!";
+                return false;
             }
         }
+        return true;
     };
 
     for (auto node = tree.first_child(); node; node = node.next_sibling()) {
@@ -185,9 +193,10 @@ EventTree *Parser::toEventTree(const pugi::xml_document& doc) {
             std::string func_event_name = fork_node.first_attribute().value();
             auto fork = func_events[func_event_name];
             init_event->setFork(fork);
-            parse_fork_recursively(fork, fork_node);
+            if (!parse_fork_recursively(fork, fork_node))
+                return nullptr;
         } else {
-            std::cout << "Неправильный тип!\n";
+            error = "Некорректный тип вершины дерева!";
             return nullptr;
         }
     }
@@ -195,47 +204,50 @@ EventTree *Parser::toEventTree(const pugi::xml_document& doc) {
     return event_tree;
 }
 
-std::pair<FaultTree *, EventTree *> Parser::openFile(const char* file_name) {
+std::pair<FaultTree *, EventTree *> Parser::openFile(const char* file_name, std::string& error) {
     pugi::xml_document doc;
     pugi::xml_parse_result result = doc.load_file(file_name);
 
     if (!result) {
-        std::cout << "XML [" << file_name << "] parsed with errors\n";
-        std::cout << "Error description: " << result.description() << "\n";
+        error = "Файл не содержит ни дерево отказов, ни дерево событий!";
         return std::make_pair(nullptr, nullptr);
     }
 
-    auto et = Parser::toEventTree(doc);
-    auto ft = Parser::toFaultTree(doc);
+    auto et = Parser::toEventTree(doc, error);
+    if (!et && error != "Отсутствует инициализирующее событие!")
+        return std::make_pair(nullptr, nullptr);
 
+    auto ft = Parser::toFaultTree(doc, error);
+    if (!ft && error != "Не является деревом отказов!")
+        return std::make_pair(nullptr, nullptr);
+
+    error = "Файл не содержит ни дерево отказов, ни дерево событий!";
     return std::make_pair(ft, et);
 }
 
-FaultTree *Parser::openFaultTree(const char *file_name) {
+FaultTree *Parser::openFaultTree(const char *file_name, std::string& error) {
     pugi::xml_document doc;
     pugi::xml_parse_result result = doc.load_file(file_name);
 
     if (!result) {
-        std::cout << "XML [" << file_name << "] parsed with errors\n";
-        std::cout << "Error description: " << result.description() << "\n";
+        error = result.description();
         return nullptr;
     }
 
-    auto ft = Parser::toFaultTree(doc);
+    auto ft = Parser::toFaultTree(doc, error);
     return ft;
 }
 
-EventTree *Parser::openEventTree(const char *file_name) {
+EventTree *Parser::openEventTree(const char *file_name, std::string& error) {
     pugi::xml_document doc;
     pugi::xml_parse_result result = doc.load_file(file_name);
 
     if (!result) {
-        std::cout << "XML [" << file_name << "] parsed with errors\n";
-        std::cout << "Error description: " << result.description() << "\n";
+        error = result.description();
         return nullptr;
     }
 
-    auto et = Parser::toEventTree(doc);
+    auto et = Parser::toEventTree(doc, error);
     return et;
 }
 

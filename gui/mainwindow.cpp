@@ -54,9 +54,11 @@ MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWi
     view->setZoom(80);
     ui->centralwidget->layout()->addWidget(view);
 
+    std::string error;
     std::string path = "../examples/AutonomousWarehouseRobotMission.xml";
-    auto core_et = core::Parser::openEventTree(path.c_str());
-    auto et = new EventTree(core_et, scene, QString::fromStdString(path));
+    auto core_et = core::Parser::openEventTree(path.c_str(), error);
+    if (core_et)
+        auto et = new EventTree(core_et, scene, QString::fromStdString(path));
 }
 
 MainWindow::~MainWindow() {
@@ -207,7 +209,18 @@ void MainWindow::addTree(QString path)  {
         if (path == tree->save_path() && !path.isEmpty())
             return;
 
-    auto tree_pair = core::Parser::openFile(path.toStdString().c_str());
+    std::string error;
+    auto tree_pair = core::Parser::openFile(path.toStdString().c_str(), error);
+    if (!tree_pair.first && !tree_pair.second) {
+        QMessageBox msgBox;
+        msgBox.setIcon(QMessageBox::Critical);
+        msgBox.setStandardButtons(QMessageBox::Ok);
+        msgBox.setWindowTitle("Ошибка при парсинге");
+        msgBox.setText(QString::fromStdString(error));
+        msgBox.exec();
+        return;
+    }
+
     if (tree_pair.first)
         addFaultTree(tree_pair.first, path);
 }

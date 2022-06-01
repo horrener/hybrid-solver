@@ -18,13 +18,13 @@ class EventTree;
 
 class Parser {
 public:
-    static std::pair<FaultTree*, EventTree*> openFile(const char* file_name);
-    static FaultTree* openFaultTree(const char* file_name);
-    static EventTree* openEventTree(const char* file_name);
+    static std::pair<FaultTree*, EventTree*> openFile(const char* file_name, std::string& error);
+    static FaultTree* openFaultTree(const char* file_name, std::string& error);
+    static EventTree* openEventTree(const char* file_name, std::string& error);
 
 private:
-    static FaultTree *toFaultTree(const pugi::xml_document& doc);
-    static EventTree *toEventTree(const pugi::xml_document& doc);
+    static FaultTree *toFaultTree(const pugi::xml_document& doc, std::string& error);
+    static EventTree *toEventTree(const pugi::xml_document& doc, std::string& error);
 };
 
 
