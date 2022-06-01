@@ -277,7 +277,6 @@ void Path::removeFork(FuncEvent *fork) {
         return;
 
     _path->removeFork(fork->fork());
-    delete _fork;
     _fork = nullptr;
 }
 
@@ -286,7 +285,6 @@ void Path::removeSequence(Sequence *sequence) {
         return;
 
     _path->removeSequence(sequence->sequence());
-    delete _sequence;
     _sequence = nullptr;
 }
 

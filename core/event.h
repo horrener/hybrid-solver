@@ -142,7 +142,6 @@ public:
         if (fork != _fork)
             return;
 
-        delete _fork;
         _fork = nullptr;
     }
     void removeSequence(Sequence* sequence) {

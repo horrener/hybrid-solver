@@ -172,6 +172,7 @@ public:
     [[nodiscard]] std::vector<Path*> paths() const { return _paths; }
     [[nodiscard]] Path* successPath() const;
     [[nodiscard]] Path* failurePath() const;
+    [[nodiscard]] Path* parentPath() const { return _parentPath; }
 
     [[nodiscard]] QPoint leftConnectingPoint() const { return {0, _rect_height / 2}; }
     [[nodiscard]] QPoint rightConnectingPoint() const { return {_rect_width + _triangle_width, _rect_height / 2}; }

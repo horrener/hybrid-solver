@@ -46,6 +46,8 @@ private:
     void drawLines(FuncEvent* event);
     void clearLines();
 
+    void remove(Event* event);
+
     static void popUpMessageBox(const QString& text);
     Event* checkForSelectedNode();
 

@@ -258,7 +258,7 @@ Event *AddForkSequenceDialog::event() {
         auto sequence = new Sequence(core_sequence, _src);
         return sequence;
     }
-    else if (_typeCb->currentText() == "Промежуточное событие")
+    else if (_typeCb->currentText() == "Функциональное событие")
     {
         auto core_fork = new core::FuncEvent(_nameLe->text().toStdString());
         auto fork = new FuncEvent(core_fork, _src);

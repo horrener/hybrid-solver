@@ -264,7 +264,7 @@ void EventTree::addNode() {
 
     if (auto path = dynamic_cast<Path*>(selected))
     {
-        if (path->fork() && path->sequence()) {
+        if (path->fork() || path->sequence()) {
             popUpMessageBox("Нельзя добавить вершину, т.к. у вершины уже есть предок! Необходимо удалить его сначала!");
             return;
         }
@@ -283,6 +283,7 @@ void EventTree::addNode() {
             path->setFork(funcEvent);
         }
         _scene->addItem(child);
+        _events.push_back(child);
 
         render();
         emit changed();
@@ -322,6 +323,7 @@ void EventTree::addNode() {
 
         funcEvent->addPath(path);
         _scene->addItem(path);
+        _events.push_back(path);
 
         render();
         emit changed();
@@ -329,11 +331,57 @@ void EventTree::addNode() {
 }
 
 void EventTree::removeNode() {
+    auto selected = checkForSelectedNode();
+    if (!selected || selected == _init_event || selected == _init_event->fork())
+        return;
 
+    QMessageBox msgBox;
+    msgBox.setIcon(QMessageBox::Warning);
+    msgBox.setText("Вы уверены, что хотите удалить вершину?");
+    msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel);
+    msgBox.setWindowTitle("Предупреждение");
+    int ret = msgBox.exec();
+
+    _scene->setSelected(nullptr);
+
+    if (ret == QMessageBox::Cancel || ret == QMessageBox::No)
+        return;
+
+    remove(selected);
+
+    render();
+    emit changed();
 }
 
 void EventTree::changeNode() {
 
+}
+
+void EventTree::remove(Event* event) {
+    _scene->removeItem(qgraphicsitem_cast<QGraphicsItem*>(event));
+    auto iter = std::find(_events.begin(), _events.end(), event);
+    _events.erase(iter);
+
+    if (auto sequence = dynamic_cast<Sequence*>(event))
+        sequence->parentPath()->removeSequence(sequence);
+    else if (auto fork = dynamic_cast<FuncEvent*>(event))
+    {
+        fork->parentPath()->removeFork(fork);
+
+        for (auto path : fork->paths())
+            remove(path);
+    }
+    else if (auto path = dynamic_cast<Path*>(event))
+    {
+        path->parentFork()->removePath(path);
+
+        if (path->fork())
+            remove(path->fork());
+        else if (path->sequence())
+            remove(path->sequence());
+    }
+
+    delete event;
 }
 
 void EventTree::save(const QString &path) {
