@@ -88,7 +88,8 @@ BasicEvent *AddBasicEventDialog::basicEvent() {
     return new BasicEvent(basic_event_core, _src);
 }
 
-AddPathDialog::AddPathDialog(FuncEvent *src, const QStringList& states, QWidget *parent) {
+AddPathDialog::AddPathDialog(FuncEvent *src, const QStringList& states, QWidget *parent)
+    : QDialog(parent), _src(src) {
     this->setWindowTitle("Добавить путь");
     this->setMinimumWidth(500);
 
@@ -208,6 +209,60 @@ Path *AddPathDialog::path() {
         auto core_path = new core::Path(state, _probSb->value());
         auto path = new Path(core_path, _src);
         return path;
+    }
+    return nullptr;
+}
+AddForkSequenceDialog::AddForkSequenceDialog(Path *src, QWidget *parent)
+    : QDialog(parent), _src(src) {
+    this->setWindowTitle("Добавить предка");
+    this->setMinimumWidth(400);
+
+    _layout = new QVBoxLayout();
+    setLayout(_layout);
+
+    _typeCb = new QComboBox();
+    _typeCb->addItems({"Конечное событие", "Функциональное событие"});
+
+    _nameLe = new QLineEdit();
+
+    auto formLayout = new QFormLayout(this);
+    formLayout->addRow("Тип", _typeCb);
+    formLayout->addRow("Имя", _nameLe);
+    _layout->addLayout(formLayout);
+
+    _okBtn = new QPushButton("OK", this);
+    _cancelBtn = new QPushButton("Отменить", this);
+    QObject::connect(_okBtn, &QPushButton::clicked, this, &QDialog::accept);
+    QObject::connect(_cancelBtn, &QPushButton::clicked, this, &QDialog::reject);
+
+    auto btnsLayout = new QHBoxLayout(this);
+    btnsLayout->addSpacerItem(new QSpacerItem(40, 20, QSizePolicy::Expanding, QSizePolicy::Minimum));
+    btnsLayout->addWidget(_okBtn);
+    btnsLayout->addWidget(_cancelBtn);
+    _layout->addItem(btnsLayout);
+}
+
+Event *AddForkSequenceDialog::event() {
+    if (_nameLe->text().isEmpty()) {
+        QMessageBox msg;
+        msg.setText("Имя не может быть пустым!");
+        msg.setWindowTitle("Ошибка");
+        msg.setStandardButtons(QMessageBox::Ok);
+        msg.setIcon(QMessageBox::Warning);
+        msg.exec();
+    }
+
+    if (_typeCb->currentText() == "Конечное событие")
+    {
+        auto core_sequence = new core::Sequence(_nameLe->text().toStdString());
+        auto sequence = new Sequence(core_sequence, _src);
+        return sequence;
+    }
+    else if (_typeCb->currentText() == "Промежуточное событие")
+    {
+        auto core_fork = new core::FuncEvent(_nameLe->text().toStdString());
+        auto fork = new FuncEvent(core_fork, _src);
+        return fork;
     }
     return nullptr;
 }

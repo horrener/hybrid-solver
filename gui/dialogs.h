@@ -25,6 +25,7 @@ class Gate;
 class BasicEvent;
 class FuncEvent;
 class Path;
+class Event;
 
 class AddGateDialog : public QDialog {
     Q_OBJECT
@@ -73,6 +74,23 @@ private:
     QPushButton* _cancelBtn;
 
     FuncEvent* _src;
+};
+
+class AddForkSequenceDialog : public QDialog {
+    Q_OBJECT
+public:
+    explicit AddForkSequenceDialog(Path* src, QWidget* parent = nullptr);
+    Event* event();
+
+private:
+    QVBoxLayout* _layout;
+    QComboBox* _typeCb;
+    QLineEdit* _nameLe;
+
+    QPushButton* _okBtn;
+    QPushButton* _cancelBtn;
+
+    Path* _src;
 };
 
 }// namespace gui

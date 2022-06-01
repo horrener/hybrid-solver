@@ -264,7 +264,28 @@ void EventTree::addNode() {
 
     if (auto path = dynamic_cast<Path*>(selected))
     {
-        std::cout << "asdasd" << std::endl;
+        if (path->fork() && path->sequence()) {
+            popUpMessageBox("Нельзя добавить вершину, т.к. у вершины уже есть предок! Необходимо удалить его сначала!");
+            return;
+        }
+
+        auto dialog = new AddForkSequenceDialog(path);
+        if (dialog->exec() == QDialog::Rejected)
+            return;
+
+        auto child = dialog->event();
+        if (!child)
+            return;
+
+        if (auto sequence = dynamic_cast<Sequence*>(child)) {
+            path->setSequence(sequence);
+        } else if (auto funcEvent = dynamic_cast<FuncEvent*>(child)) {
+            path->setFork(funcEvent);
+        }
+        _scene->addItem(child);
+
+        render();
+        emit changed();
     }
 
     if (auto funcEvent = dynamic_cast<FuncEvent*>(selected))
@@ -305,7 +326,6 @@ void EventTree::addNode() {
         render();
         emit changed();
     }
-
 }
 
 void EventTree::removeNode() {
