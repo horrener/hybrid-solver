@@ -113,7 +113,14 @@ private:
 };
 
 class Event : public QGraphicsItem {
+public:
+    void select() { _selected = true; }
+    void unselect() { _selected = false; }
 
+    [[nodiscard]] bool selected() const { return _selected; }
+
+private:
+    bool _selected = false;
 };
 
 class NamedEvent : public Event {

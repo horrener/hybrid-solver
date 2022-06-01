@@ -155,7 +155,12 @@ void Node::setNameLabel(QString text) {
 }
 
 void RectEvent::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) {
-    painter->setPen(Qt::black);
+    QPen pen;
+    pen.setColor(Qt::black);
+    if (selected())
+        pen.setColor(Qt::red);
+    painter->setPen(pen);
+
     painter->drawRect(boundingRect());
 }
 
@@ -186,7 +191,12 @@ void FuncEvent::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
     path.lineTo(0, _rect_height);
     path.lineTo(0, 0);
 
-    painter->setPen(Qt::black);
+    QPen pen;
+    pen.setColor(Qt::black);
+    if (selected())
+        pen.setColor(Qt::red);
+    painter->setPen(pen);
+
     painter->drawPath(path);
 }
 
@@ -244,6 +254,13 @@ void Path::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWid
     } else if (_path->prob() >= 0) {
         path.addEllipse(0, 0, _width, _height);
     }
+
+    QPen pen;
+    pen.setColor(Qt::black);
+    if (selected())
+        pen.setColor(Qt::red);
+
+    painter->setPen(pen);
     painter->drawPath(path);
 }
 

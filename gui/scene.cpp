@@ -45,4 +45,28 @@ void FTScene::select(Node* node) {
     _selected->select();
     _selected->update();
 }
+
+void ETScene::select(Event *event) {
+    if (_selected) {
+        _selected->unselect();
+        _selected->update();
+    }
+
+    _selected = event;
+    _selected->select();
+    _selected->update();
+}
+
+void ETScene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
+    QGraphicsItem* item = this->itemAt(event->scenePos(), QTransform());
+    if (auto proxy = dynamic_cast<QGraphicsProxyWidget*>(item))
+        item = proxy->parentItem();
+
+    auto node = dynamic_cast<Event*>(item);
+    if (node)
+        this->select(node);
+
+    QGraphicsScene::mousePressEvent(event);
+}
+
 }// namespace gui
