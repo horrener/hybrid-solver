@@ -1,0 +1,35 @@
+<?xml version="1.0"?>
+<opsa-mef>
+	<define-fault-tree name="untitled">
+		<define-gate name="Главное событие">
+			<and>
+				<gate name="g1" />
+				<gate name="g2" />
+			</and>
+		</define-gate>
+		<define-gate name="g1">
+			<or>
+				<basic-event name="b1" />
+				<basic-event name="b2" />
+			</or>
+		</define-gate>
+		<define-gate name="g2">
+			<or>
+				<basic-event name="b3" />
+				<basic-event name="b4" />
+			</or>
+		</define-gate>
+		<define-basic-event name="b1">
+			<float value="0.02" />
+		</define-basic-event>
+		<define-basic-event name="b2">
+			<float value="0.07" />
+		</define-basic-event>
+		<define-basic-event name="b3">
+			<float value="0.03" />
+		</define-basic-event>
+		<define-basic-event name="b4">
+			<float value="0.1" />
+		</define-basic-event>
+	</define-fault-tree>
+</opsa-mef>

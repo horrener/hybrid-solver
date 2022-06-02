@@ -37,6 +37,7 @@ public:
     };
 
     double analyze(FaultTree *, FTSolverType);
+    std::vector<std::vector<BasicEvent*>> findMCS(FaultTree* ft);
 
 private:
     static double analyzeBottomUp(FaultTree *);
@@ -45,6 +46,10 @@ private:
     BDDNode *analyzeBDD(FaultTree *);
     BDDNode *analyzeBDDRecursive(Node *);
     void calc_prob(BDDNode *, double &, double);
+    //TODO: ACCRODING TO THIS PAPER: Fault Tree Analysis using Sylvan (multi-core BDDs)
+    //MCSs FOUND PROPERLY AND THE RESULTS ALMOST THE SAME AS IN THE PAPER FOR ONE EXAMPLE
+    //HOWEVER SCRAM GIVES BETTER RESULTS, FIND NEW ALGORITHM TO DETERMINE ALL MCSs
+    void findMCS(BDDNode*, std::vector<std::vector<BasicEvent*>>&, std::vector<BasicEvent*>&);
 
     BDDNode *bdd_makenode(std::size_t var, BDDNode *high, BDDNode *low);
     BDDNode *bdd_restrict(BDDNode *subtree, std::size_t var, bool val);

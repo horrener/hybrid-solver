@@ -88,6 +88,31 @@ void Solver::calc_prob(BDDNode *node, double &overall_prob, double prev_prob) {
     calc_prob(node->low, overall_prob, prev_prob * (1 - current_prob));
 }
 
+std::vector<std::vector<BasicEvent*>> Solver::findMCS(FaultTree* ft) {
+    auto bdd_root = analyzeBDD(ft);
+    std::vector<std::vector<BasicEvent*>> MCSs;
+    std::vector<BasicEvent*> current;
+    findMCS(bdd_root, MCSs, current);
+    return MCSs;
+}
+
+void Solver::findMCS(BDDNode *node, std::vector<std::vector<BasicEvent*>>& all_mcs, std::vector<BasicEvent*>& current_mcs) {
+    if (node == &bdd_true) {
+        all_mcs.push_back(current_mcs);
+        return;
+    }
+
+    if (node == &bdd_false)
+        return;
+    auto low_mcs(current_mcs);
+
+    auto basic_event = var_order[node->var - 1];
+    current_mcs.push_back(basic_event);
+
+    findMCS(node->high, all_mcs, current_mcs);
+    findMCS(node->low, all_mcs, low_mcs);
+}
+
 BDDNode *Solver::analyzeBDD(FaultTree *ft) {
     Gate *root = ft->root();
 
