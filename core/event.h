@@ -126,15 +126,22 @@ public:
     Path(State state, double prob) : _state(state), _prob(prob) {}
     Path(State state, FaultTree *ft) : _state(state), _ft(ft) {}
 
+    void setState(State state) {
+        _state = state;
+    }
+
     void setFaultTree(FaultTree* ft) {
         delete _ft;
         _ft = ft;
         _prob = -1;
     }
+
     void setProb(double prob) {
         delete _ft;
+        _ft = nullptr;
         _prob = prob;
     }
+
     void setFork(FuncEvent *fork) { _fork = fork; }
     void setSequence(Sequence *sequence) { _sequence = sequence; }
 

@@ -13,6 +13,7 @@
 #include <utility>
 
 #include <QMessageBox>
+#include <QInputDialog>
 
 namespace gui {
 
@@ -354,7 +355,64 @@ void EventTree::removeNode() {
 }
 
 void EventTree::changeNode() {
+    auto selected = checkForSelectedNode();
+    if (!selected)
+        return;
 
+    if (auto named_event = dynamic_cast<NamedEvent*>(selected))
+    {
+        bool ok;
+        QString new_name = QInputDialog::getText(nullptr, "Ввод", "Введите новое имя:", QLineEdit::Normal, nullptr, &ok);
+        if (ok && !new_name.isEmpty()) {
+            named_event->setName(new_name);
+
+            emit changed();
+        }
+    }
+
+    if (auto path = dynamic_cast<Path*>(selected))
+    {
+        auto parentFuncEvent = path->parentFork();
+        if (!parentFuncEvent)
+            return;
+
+        QStringList states_str;
+        if (parentFuncEvent->paths().size() == 1)
+            states_str.append({"Успех", "Отказ"});
+        else if (path->path()->state() == core::Path::State::Success)
+            states_str.append("Успех");
+        else if (path->path()->state() == core::Path::State::Failure)
+            states_str.append("Отказ");
+
+        auto dialog = new AddPathDialog(parentFuncEvent, states_str);
+        if (dialog->exec() == QDialog::Rejected)
+            return;
+
+        auto new_path = dialog->path();
+        if (!new_path)
+            return;
+
+        if (new_path->path()->faultTree())
+            path->setFaultTree(new_path->path()->faultTree());
+        else if (new_path->path()->prob() != -1)
+            path->setProb(new_path->path()->prob());
+        path->path()->setState(new_path->path()->state());
+
+        Path* sibling_path;
+        if (path->path()->state() == core::Path::State::Success)
+            sibling_path = parentFuncEvent->failurePath();
+        else
+            sibling_path = parentFuncEvent->successPath();
+
+        if (path->path()->faultTree() && sibling_path)
+            sibling_path->setFaultTree(path->path()->faultTree());
+        else if (path->path()->prob() != -1 && sibling_path)
+            sibling_path->setProb(1 - path->path()->prob());
+
+        emit changed();
+
+        render();
+    }
 }
 
 void EventTree::remove(Event* event) {

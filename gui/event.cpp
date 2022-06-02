@@ -294,6 +294,7 @@ QString NamedEvent::name() const {
 
 void NamedEvent::setName(const QString& name) {
     _event->setName(name.toStdString());
+    this->setNameText(name);
 }
 
 NamedEvent::NamedEvent(core::Event *event) : Event(), _event(event) {
