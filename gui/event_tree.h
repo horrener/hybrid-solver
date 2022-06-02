@@ -24,6 +24,7 @@ class EventTree : public Tree {
     Q_OBJECT
 public:
     explicit EventTree(core::EventTree* event_tree, ETScene * scene, QString path);
+    explicit EventTree(ETScene* scene);
 
     void setName(QString name) override;
     [[nodiscard]] QString name() const override;

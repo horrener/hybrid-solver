@@ -209,9 +209,11 @@ FuncEvent::FuncEvent(core::FuncEvent *funcEvent, Path* parent)
     setNameText(QString::fromStdString(funcEvent->name()));
 }
 
-void FuncEvent::addPath(Path *path) {
-    _funcEvent->addPath(path->path());
+void FuncEvent::addPath(Path *path, bool newly) {
     _paths.push_back(path);
+
+    if (newly)
+        _funcEvent->addPath(path->path());
 }
 
 void FuncEvent::removePath(Path *path) {
@@ -286,6 +288,16 @@ void Path::removeSequence(Sequence *sequence) {
 
     _path->removeSequence(sequence->sequence());
     _sequence = nullptr;
+}
+
+void Path::setFork(FuncEvent *fork) {
+    _fork = fork;
+    _path->setFork(fork->fork());
+}
+
+void Path::setSequence(Sequence *sequence) {
+    _sequence = sequence;
+    _path->setSequence(sequence->sequence());
 }
 
 QString NamedEvent::name() const {

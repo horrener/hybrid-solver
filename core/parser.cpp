@@ -143,10 +143,13 @@ EventTree *Parser::toEventTree(const pugi::xml_document& doc, std::string& error
             if (path_first_child_name == "include") {
                 auto path_to_ft = std::string(path_first_child.attribute("fault-tree").value());
                 auto ft = Parser::openFaultTree(path_to_ft.c_str(), error);
-                if (!ft)
+                if (!ft) {
+                    error = "Во время парсинга ссылочного дерева произошла ошибка: " + error;
                     return false;
+                }
 
                 path = new Path(state, ft);
+                path->setFaultTreeSavePath(path_to_ft);
             } else if (path_first_child_name == "collect-expression") {
                 double path_prob = std::stod(path_first_child.first_child().first_attribute().value());
                 path = new Path(state, path_prob);
@@ -158,6 +161,10 @@ EventTree *Parser::toEventTree(const pugi::xml_document& doc, std::string& error
             fork->addPath(path);
 
             auto child_node = path_node.first_child().next_sibling();
+            if (child_node.empty()) {
+                continue;
+            }
+
             std::string child_node_type = child_node.name();
             std::string child_node_name = child_node.first_attribute().value();
 
@@ -390,7 +397,7 @@ void XMLWriter::write(EventTree *event_tree, const char *file_path) {
                 floatNode.append_attribute("value") = streamObj.str().c_str();
             } else if (path->faultTree()) {
                 auto includeNode = pathNode.append_child("include");
-                includeNode.append_attribute("fault-tree") = path->faultTree()->name().c_str();
+                includeNode.append_attribute("fault-tree") = path->faultTreeSavePath().c_str();
             }
 
             if (path->sequence()) {

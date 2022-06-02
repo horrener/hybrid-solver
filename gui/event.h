@@ -167,7 +167,7 @@ public:
 
     [[nodiscard]] core::FuncEvent* fork() const { return _funcEvent; }
 
-    void addPath(Path* path);
+    void addPath(Path* path, bool newly = false);
     void removePath(Path* path);
     [[nodiscard]] std::vector<Path*> paths() const { return _paths; }
     [[nodiscard]] Path* successPath() const;
@@ -228,8 +228,8 @@ public:
 
     void setFaultTree(core::FaultTree*);
     void setProb(double prob);
-    void setFork(FuncEvent *fork) { _fork = fork; }
-    void setSequence(Sequence *sequence) { _sequence = sequence; }
+    void setFork(FuncEvent *fork);
+    void setSequence(Sequence *sequence);
 
     void removeFork(FuncEvent* fork);
     void removeSequence(Sequence* sequence);

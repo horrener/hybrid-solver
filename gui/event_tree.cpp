@@ -36,6 +36,28 @@ EventTree::EventTree(core::EventTree *event_tree, ETScene *scene, QString path)
     render();
 }
 
+EventTree::EventTree(ETScene *scene)
+    : Tree(""), _scene(scene),
+      _min(_scene->sceneRect().width() + 100, _scene->sceneRect().height() + 100), _max(-1, -1)
+{
+    auto coreInitEvent = new core::InitEvent("Инициирующее событие");
+    _init_event = new InitEvent(coreInitEvent);
+    _scene->addItem(_init_event);
+    _events.push_back(_init_event);
+
+    auto coreFuncEvent = new core::FuncEvent("Фукциональное событие");
+    auto funcEvent = new FuncEvent(coreFuncEvent, nullptr);
+    _scene->addItem(funcEvent);
+    _events.push_back(funcEvent);
+
+    _event_tree = new core::EventTree("untitled", coreInitEvent);
+    _init_event->setFork(funcEvent);
+
+    render();
+
+    _changed = true;
+}
+
 void EventTree::setName(QString name) {
     _event_tree->setName(name.toStdString());
 }
@@ -322,7 +344,7 @@ void EventTree::addNode() {
         else if (path->path()->prob() != -1 && sibling_path)
             sibling_path->setProb(1 - path->path()->prob());
 
-        funcEvent->addPath(path);
+        funcEvent->addPath(path, true);
         _scene->addItem(path);
         _events.push_back(path);
 

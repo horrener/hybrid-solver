@@ -193,6 +193,7 @@ Path *AddPathDialog::path() {
 
         auto core_path = new core::Path(state, ft);
         auto path = new Path(core_path, _src);
+        core_path->setFaultTreeSavePath(_pathLe->text().toStdString());
         return path;
     }
     else if (_typeCb->currentText() == "Вероятность")

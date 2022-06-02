@@ -126,6 +126,10 @@ public:
     Path(State state, double prob) : _state(state), _prob(prob) {}
     Path(State state, FaultTree *ft) : _state(state), _ft(ft) {}
 
+    void setFaultTreeSavePath(std::string path)  {
+        _ft_save_path = path;
+    }
+
     void setState(State state) {
         _state = state;
     }
@@ -164,6 +168,7 @@ public:
     [[nodiscard]] double prob() const { return _prob; }
     [[nodiscard]] FaultTree *faultTree() const { return _ft; }
     [[nodiscard]] State state() const { return _state; }
+    [[nodiscard]] std::string faultTreeSavePath() const { return _ft_save_path; }
 
 private:
     State _state;
@@ -171,6 +176,7 @@ private:
     Sequence *_sequence = nullptr;
     double _prob = -1;
     FaultTree *_ft = nullptr;
+    std::string _ft_save_path = "";
 };
 
 } // core

@@ -150,7 +150,8 @@ void MainWindow::newTree() {
 
     if (item == "Дерево отказов")
         addFaultTree();
-
+    else if (item == "Дерево событий")
+        addEventTree();
 }
 
 void MainWindow::openTree() {
@@ -259,8 +260,7 @@ void MainWindow::addEventTree(core::EventTree* et, QString path) {
 
     EventTree* event_tree = nullptr;
     if (!et)
-        //event_tree = new EventTree(scene);
-        event_tree = nullptr;
+        event_tree = new EventTree(scene);
     else {
         event_tree = new EventTree(et, scene, std::move(path));
     }
