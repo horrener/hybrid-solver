@@ -112,6 +112,10 @@ private:
     core::BasicEvent* _basic_event;
 
     int _event_width = 100, _event_height = 100;
+
+    QFont _prob_font{"Lato Light", 18};
+    QLabel* _prob_label;
+    QGraphicsProxyWidget _prob_proxy{this};
 };
 
 class Event : public QGraphicsItem {

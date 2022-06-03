@@ -9,7 +9,9 @@
 #include <QPainter>
 #include <QPainterPath>
 #include <QString>
+
 #include <utility>
+#include <sstream>
 
 namespace gui {
 
@@ -97,7 +99,14 @@ void Gate::addChild(Node *child, bool newly) {
 }
 
 BasicEvent::BasicEvent(core::BasicEvent* basic_event, Gate* parent) : _basic_event(basic_event), Node(basic_event, parent) {
+    _prob_label = new QLabel();
+    _prob_label->setFont(_prob_font);
+    _prob_label->setFixedWidth(_box_width);
+    _prob_label->setAttribute(Qt::WA_TranslucentBackground);
+    _prob_label->setAlignment(Qt::AlignVCenter | Qt::AlignHCenter);
 
+    _prob_proxy.setWidget(_prob_label);
+    setProb(basic_event->prob());
 }
 
 void BasicEvent::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) {
@@ -121,10 +130,16 @@ QRectF BasicEvent::boundingRect() const {
 
 void BasicEvent::setProb(double prob) {
     _basic_event->setProb(prob);
+
+    std::ostringstream streamObj;
+    streamObj << prob;
+    setProbText(QString::fromStdString(streamObj.str()));
 }
 
 void BasicEvent::setProbText(const QString &text) {
-    // TODO: DRAW AND CHANGE PROB
+    _prob_label->setText(text);
+    _prob_label->adjustSize();
+    _prob_proxy.setPos(_box_width / 2 - _prob_label->rect().center().x(), _box_height + _event_height + _prob_label->rect().center().y());
 }
 
 Node::Node(core::Node* node, Gate* parent) : _selected(false), _node(node), _parent(parent) {
