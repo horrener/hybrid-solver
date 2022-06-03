@@ -25,35 +25,42 @@ Gate::Gate(core::Gate* gate, Gate* parent_, QObject *parent) : Node(gate, parent
 }
 
 void Gate::paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWidget* widget) {
-    QPainterPath path;
-    path.addRect(0, 0, _box_width, _box_height);
+    QPainterPath rect_path, operator_path;
+    rect_path.addRect(0, 0, _box_width, _box_height);
 
+    QColor operator_color;
     switch (_gate->operator_()) {
         case core::Gate::AND:
-            path.moveTo(_box_width / 2 + 0, _box_height + 100);
-            path.arcTo(_box_width / 2 + (-_gate_width / 2), _box_height + 0, _gate_width, _gate_height, 0, 180);
-            path.closeSubpath();
+            operator_path.moveTo(_box_width / 2 + 0, _box_height + 100);
+            operator_path.arcTo(_box_width / 2 + (-_gate_width / 2), _box_height + 0, _gate_width, _gate_height, 0, 180);
+            operator_path.closeSubpath();
+            operator_color.setRgb(88, 214, 141);
             break;
         case core::Gate::OR:
             QRectF rectangle(_box_width / 2 + (-_gate_width / 2), _box_height, _gate_width, _gate_height);
-            path.arcMoveTo(rectangle, 0);
-            path.arcTo(rectangle, 0, 180);
+            operator_path.arcMoveTo(rectangle, 0);
+            operator_path.arcTo(rectangle, 0, 180);
             double lowerArc = 0.25;
             rectangle.setHeight(rectangle.height() * lowerArc);
             rectangle.moveTop(100 * (1 - lowerArc) + _gate_height / 2);
-            path.arcMoveTo(rectangle, 0);
-            path.arcTo(rectangle, 0, 180);
-            path.arcMoveTo(rectangle, 90);
-            path.lineTo(_box_width / 2, _gate_height);
+            operator_path.arcMoveTo(rectangle, 0);
+            operator_path.arcTo(rectangle, 0, 180);
+            operator_path.arcMoveTo(rectangle, 90);
+            operator_path.closeSubpath();
+            operator_path.lineTo(_box_width / 2, _gate_height);
+            operator_color.setRgb(245, 183, 177);
             break;
     }
 
     painter->setPen(Qt::black);
     if (this->selected())
-        painter->setPen(Qt::red);
+        painter->setPen(QPen(Qt::red, 2));
 
-    painter->fillPath(path, QBrush(Qt::white));
-    painter->drawPath(path);
+    painter->fillPath(rect_path, QBrush(QColor::fromRgb(133, 193, 233)));
+    painter->fillPath(operator_path, QBrush(operator_color));
+
+    painter->drawPath(rect_path);
+    painter->drawPath(operator_path);
 }
 
 QRectF Gate::boundingRect() const {
@@ -111,19 +118,24 @@ BasicEvent::BasicEvent(core::BasicEvent* basic_event, Gate* parent) : _basic_eve
 }
 
 void BasicEvent::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) {
-    QPainterPath path;
-    path.addRect(0, 0, _box_width, _box_height);
-    path.addEllipse(QRectF(_box_width / 2 - _event_width / 2, _box_height, _event_width, _event_height));
+    QPainterPath rect_path, ellipse_path;
+    rect_path.addRect(0, 0, _box_width, _box_height);
+    ellipse_path.addEllipse(QRectF(_box_width / 2 - _event_width / 2, _box_height, _event_width, _event_height));
 
     QPen pen;
-    if (this->selected())
+    if (this->selected()){
         pen.setColor(Qt::red);
+        pen.setWidth(2);
+    }
     else
         pen.setColor(Qt::black);
 
     painter->setPen(pen);
-    painter->fillPath(path, QBrush(Qt::white));
-    painter->drawPath(path);
+    painter->fillPath(rect_path, QBrush(QColor::fromRgb(133, 193, 233)));
+    painter->fillPath(ellipse_path, QBrush(QColor::fromRgb(247, 157, 103)));
+
+    painter->drawPath(rect_path);
+    painter->drawPath(ellipse_path);
 }
 
 QRectF BasicEvent::boundingRect() const {
@@ -174,11 +186,20 @@ void Node::setNameLabel(QString text) {
 void RectEvent::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWidget *widget) {
     QPen pen;
     pen.setColor(Qt::black);
-    if (selected())
+    if (selected()) {
         pen.setColor(Qt::red);
+        pen.setWidth(2);
+    }
+
     painter->setPen(pen);
 
-    painter->fillRect(boundingRect(), QBrush(Qt::white));
+    QColor color;
+    if (auto initEvent = dynamic_cast<InitEvent*>(this))
+        color.setRgb(210, 180, 222);
+    if (auto sequence = dynamic_cast<Sequence*>(this))
+        color.setRgb(125, 206, 160);
+
+    painter->fillRect(boundingRect(), QBrush(color));
     painter->drawRect(boundingRect());
 }
 
@@ -211,11 +232,13 @@ void FuncEvent::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
 
     QPen pen;
     pen.setColor(Qt::black);
-    if (selected())
+    if (selected()) {
         pen.setColor(Qt::red);
+        pen.setWidth(2);
+    }
     painter->setPen(pen);
 
-    painter->fillPath(path, QBrush(Qt::white));
+    painter->fillPath(path, QBrush(QColor::fromRgb(69, 179, 157)));
     painter->drawPath(path);
 }
 
@@ -293,11 +316,13 @@ void Path::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWid
 
     QPen pen;
     pen.setColor(Qt::black);
-    if (selected())
+    if (selected()) {
         pen.setColor(Qt::red);
+        pen.setWidth(2);
+    }
 
     painter->setPen(pen);
-    painter->fillPath(path, QBrush(Qt::white));
+    painter->fillPath(path, QBrush(QColor::fromRgb(174, 214, 241)));
     painter->drawPath(path);
 }
 

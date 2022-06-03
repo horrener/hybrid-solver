@@ -56,7 +56,7 @@ void FTScene::drawBackground(QPainter *painter, const QRectF &rect) {
     int ymin = r.top() - r.top()%_gridSize - _gridSize;
     int xmax = r.right() - r.right()%_gridSize + _gridSize;
     int ymax = r.bottom() - r.bottom()%_gridSize + _gridSize;
-    for(int x=xmin ; x <= xmax; x += _gridSize ){
+    for (int x = xmin ; x <= xmax; x += _gridSize ) {
         painter->drawLine(x, r.top(), x, r.bottom());
     }
 
