@@ -8,6 +8,7 @@
 #include "fault_tree.h"
 #include "event_tree.h"
 #include "scene.h"
+#include "computewindow.h"
 
 #include "ui/ui_mainwindow.h"
 
@@ -130,6 +131,7 @@ void MainWindow::createMenus() {
 
 
     auto calcAct = new QAction("Расчет", this);
+    QObject::connect(calcAct, &QAction::triggered, this, &MainWindow::compute);
     menuBar()->addAction(calcAct);
 
 
@@ -631,6 +633,7 @@ void MainWindow::connectSignals() {
     QObject::connect(addBtn, &QToolButton::clicked, this, &MainWindow::addNodeToTree);
     QObject::connect(changeBtn, &QToolButton::clicked, this, &MainWindow::changeTreeNode);
     QObject::connect(removeBtn, &QToolButton::clicked, this, &MainWindow::removeTreeNode);
+    QObject::connect(runBtn, &QToolButton::clicked, this, &MainWindow::compute);
     QObject::connect(zoomInBtn, &QToolButton::clicked, this, [&]() { zoomIn(); });
     QObject::connect(zoomOutBtn, &QToolButton::clicked, this, [&]() { zoomOut(); });
     QObject::connect(zoomSb, &QSpinBox::editingFinished, this, [&]() { setZoom(zoomSb->value()); });
@@ -638,6 +641,27 @@ void MainWindow::connectSignals() {
     QObject::connect(ui->tabWidget->tabBar(), &QTabBar::customContextMenuRequested, this, &MainWindow::showTabBarContextMenu);
     QObject::connect(ui->tabWidget, &QTabWidget::tabCloseRequested, this, &MainWindow::closeTree);
     QObject::connect(ui->tabWidget, &QTabWidget::currentChanged, this, &MainWindow::currentTabChanged);
+}
+
+void MainWindow::compute() {
+    auto current_tree_index = ui->tabWidget->currentIndex();
+    if (current_tree_index < 0)
+        return;
+
+    auto tree = _trees[current_tree_index];
+    if (!tree->readyToBeSolved())
+        return;
+
+    if (auto ft = dynamic_cast<FaultTree*>(tree))
+    {
+        auto dialog = new ComputeFTWindow(ft->faultTree());
+        dialog->exec();
+    }
+
+    if (auto et = dynamic_cast<EventTree*>(tree))
+    {
+
+    }
 }
 
 

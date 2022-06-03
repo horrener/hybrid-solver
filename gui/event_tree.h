@@ -26,10 +26,14 @@ public:
     explicit EventTree(core::EventTree* event_tree, ETScene * scene, QString path);
     explicit EventTree(ETScene* scene);
 
+    core::EventTree* eventTree() const { return _event_tree; }
+
     void setName(QString name) override;
     [[nodiscard]] QString name() const override;
 
     void save(const QString& path) override;
+
+    bool readyToBeSolved() override;
 
     [[nodiscard]] QGraphicsScene* scene() const override { return _scene; }
 

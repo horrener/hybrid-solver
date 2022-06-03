@@ -46,7 +46,8 @@ set(gui gui/main.cpp
         gui/fault_tree.cpp
         gui/scene.cpp
         gui/dialogs.cpp
-        gui/event_tree.cpp)
+        gui/event_tree.cpp
+        gui/computewindow.cpp)
 
 add_executable(${PROJECT_NAME}-gui ${gui})
 

@@ -475,4 +475,24 @@ void EventTree::save(const QString &path) {
     _changed = false;
 }
 
+bool EventTree::readyToBeSolved() {
+    for (auto event : _events)
+    {
+        if (auto fork = dynamic_cast<FuncEvent*>(event))
+            if (fork->paths().size() != 2) {
+                popUpMessageBox("Фукциональное событие " + fork->name() +
+                                " имеет меньше двух путей! Расчет невозможен!");
+                return false;
+            }
+
+        if (auto path = dynamic_cast<Path*>(event))
+            if (!path->sequence() && !path->fork()) {
+                popUpMessageBox("У пути отсутствует потомок! Расчет невозможен!");
+                return false;
+            }
+    }
+
+    return true;
+}
+
 }// namespace gui

@@ -68,6 +68,8 @@ private slots:
     inline void changeTreeNode();
     inline void removeTreeNode();
 
+    inline void compute();
+
 private:
     Ui::MainWindow *ui;
 

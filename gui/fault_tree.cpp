@@ -329,6 +329,30 @@ void FaultTree::setName(QString name) {
     emit changed();
 }
 
+bool FaultTree::readyToBeSolved() {
+    return readyToBeSolved(_root);
+}
+
+bool FaultTree::readyToBeSolved(Gate *gate) {
+    if (gate->children().size() < 2) {
+        QMessageBox msg;
+        msg.setText("Промежуточное событие " +
+                    QString::fromStdString(gate->gate()->name()) +
+                    " имеет меньше двух потомков! Расчет невозможен!");
+        msg.setWindowTitle("Ошибка");
+        msg.setStandardButtons(QMessageBox::Ok);
+        msg.setIcon(QMessageBox::Warning);
+        msg.exec();
+        return false;
+    }
+
+    for (auto child : gate->children())
+        if (auto gate_ = dynamic_cast<Gate*>(child))
+            if (!readyToBeSolved(gate_))
+                return false;
+    return true;
+}
+
 Tree::Tree(QString path) : _save_path(std::move(path)) {
     QObject::connect(this, &FaultTree::changed, this, [&]() { _changed = true; });
 }

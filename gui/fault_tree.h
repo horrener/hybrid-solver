@@ -39,6 +39,8 @@ public:
     virtual void save(const QString& path) = 0;
     [[nodiscard]] virtual QGraphicsScene* scene() const = 0;
 
+    virtual bool readyToBeSolved() = 0;
+
 public slots:
     virtual void addNode() = 0;
     virtual void removeNode() = 0;
@@ -58,6 +60,8 @@ public:
     explicit FaultTree(core::FaultTree* fault_tree, FTScene * scene, QString path);
     explicit FaultTree(FTScene * scene);
 
+    core::FaultTree* faultTree() const { return _fault_tree; }
+
     void setName(QString name) override;
     QString name() const override;
 
@@ -65,12 +69,16 @@ public:
 
     void save(const QString& path) override;
 
+    bool readyToBeSolved() override;
+
 public slots:
     void addNode() override;
     void removeNode() override;
     void changeNode() override;
 
 private:
+    bool readyToBeSolved(Gate* gate);
+
     void construct(Gate* gate);
     void add(Gate* src, Node* node, bool newly = false);
     void remove(Node* node);
