@@ -52,6 +52,7 @@ void Gate::paint(QPainter* painter, const QStyleOptionGraphicsItem* option, QWid
     if (this->selected())
         painter->setPen(Qt::red);
 
+    painter->fillPath(path, QBrush(Qt::white));
     painter->drawPath(path);
 }
 
@@ -121,6 +122,7 @@ void BasicEvent::paint(QPainter *painter, const QStyleOptionGraphicsItem *option
         pen.setColor(Qt::black);
 
     painter->setPen(pen);
+    painter->fillPath(path, QBrush(Qt::white));
     painter->drawPath(path);
 }
 
@@ -176,6 +178,7 @@ void RectEvent::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
         pen.setColor(Qt::red);
     painter->setPen(pen);
 
+    painter->fillRect(boundingRect(), QBrush(Qt::white));
     painter->drawRect(boundingRect());
 }
 
@@ -212,6 +215,7 @@ void FuncEvent::paint(QPainter *painter, const QStyleOptionGraphicsItem *option,
         pen.setColor(Qt::red);
     painter->setPen(pen);
 
+    painter->fillPath(path, QBrush(Qt::white));
     painter->drawPath(path);
 }
 
@@ -293,6 +297,7 @@ void Path::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWid
         pen.setColor(Qt::red);
 
     painter->setPen(pen);
+    painter->fillPath(path, QBrush(Qt::white));
     painter->drawPath(path);
 }
 

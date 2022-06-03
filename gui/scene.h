@@ -21,11 +21,13 @@ public:
 
 protected:
     void mousePressEvent(QGraphicsSceneMouseEvent* event) override;
+    void drawBackground(QPainter* painter, const QRectF& rect) override;
 
 private:
     void select(Node*);
 
     Node* _selected;
+    int _gridSize = 60;
 };
 
 class ETScene : public QGraphicsScene {
@@ -36,11 +38,13 @@ public:
 
 protected:
     void mousePressEvent(QGraphicsSceneMouseEvent* event) override;
+    void drawBackground(QPainter* painter, const QRectF& rect) override;
 
 private:
     void select(Event*);
 
     Event* _selected;
+    int _gridSize = 60;
 
 };
 

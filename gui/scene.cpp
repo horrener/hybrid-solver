@@ -10,6 +10,7 @@
 #include <QGraphicsItem>
 #include <QMenu>
 #include <QGraphicsProxyWidget>
+#include <QPainter>
 
 #include <iostream>
 
@@ -46,6 +47,24 @@ void FTScene::select(Node* node) {
     _selected->update();
 }
 
+void FTScene::drawBackground(QPainter *painter, const QRectF &rect) {
+    painter->fillRect(rect, QBrush(QColor::fromRgb(227,230,185)));
+    painter->setPen(QPen(Qt::white));
+
+    QRect r = rect.toRect();
+    int xmin  =r.left() - r.left()%_gridSize - _gridSize;
+    int ymin = r.top() - r.top()%_gridSize - _gridSize;
+    int xmax = r.right() - r.right()%_gridSize + _gridSize;
+    int ymax = r.bottom() - r.bottom()%_gridSize + _gridSize;
+    for(int x=xmin ; x <= xmax; x += _gridSize ){
+        painter->drawLine(x, r.top(), x, r.bottom());
+    }
+
+    for(int y=ymin ; y <= ymax; y+= _gridSize){
+        painter->drawLine(r.left(), y, r.right(), y);
+    }
+}
+
 void ETScene::select(Event *event) {
     if (_selected) {
         _selected->unselect();
@@ -67,6 +86,24 @@ void ETScene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
         this->select(node);
 
     QGraphicsScene::mousePressEvent(event);
+}
+
+void ETScene::drawBackground(QPainter *painter, const QRectF &rect) {
+    painter->fillRect(rect, QBrush(QColor::fromRgb(227,230,185)));
+    painter->setPen(QPen(Qt::white));
+
+    QRect r = rect.toRect();
+    int xmin  =r.left() - r.left()%_gridSize - _gridSize;
+    int ymin = r.top() - r.top()%_gridSize - _gridSize;
+    int xmax = r.right() - r.right()%_gridSize + _gridSize;
+    int ymax = r.bottom() - r.bottom()%_gridSize + _gridSize;
+    for(int x=xmin ; x <= xmax; x += _gridSize ){
+        painter->drawLine(x, r.top(), x, r.bottom());
+    }
+
+    for(int y=ymin ; y <= ymax; y+= _gridSize){
+        painter->drawLine(r.left(), y, r.right(), y);
+    }
 }
 
 }// namespace gui
