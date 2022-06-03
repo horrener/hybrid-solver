@@ -50,7 +50,7 @@ public:
 protected:
     int _box_width = 200, _box_height = 100;
 
-    QFont _name_font{"Times New Roman", 22};
+    QFont _name_font{"Lato Light", 18};
     QLabel* _name_label;
     QGraphicsProxyWidget _name_proxy{this};
 
