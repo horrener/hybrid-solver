@@ -223,7 +223,7 @@ private:
 
 class Path : public Event {
 public:
-    explicit Path(core::Path* path, FuncEvent* parent) : Event(), _path(path), _parent(parent) {}
+    explicit Path(core::Path* path, FuncEvent* parent);
 
     [[nodiscard]] core::Path* path() const { return _path; }
     [[nodiscard]] FuncEvent* fork() const { return _fork; }
@@ -248,11 +248,17 @@ protected:
     int _width = 100, _height = 100;
 
 private:
+    void setInfoText(QString text);
+
     core::Path* _path;
 
     FuncEvent* _fork = nullptr;
     Sequence* _sequence = nullptr;
     FuncEvent* _parent;
+
+    QFont _info_font{"Lato Light", 18};
+    QLabel* _info_label;
+    QGraphicsProxyWidget _info_proxy{this};
 };
 
 } // gui

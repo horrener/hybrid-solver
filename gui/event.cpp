@@ -255,6 +255,21 @@ Path* FuncEvent::failurePath() const {
     return nullptr;
 }
 
+Path::Path(core::Path* path, FuncEvent* parent) : Event(), _path(path), _parent(parent) {
+    _info_label = new QLabel();
+    _info_label->setFont(_info_font);
+    _info_label->setFixedWidth(300);
+    _info_label->setAttribute(Qt::WA_TranslucentBackground);
+    _info_label->setAlignment(Qt::AlignVCenter | Qt::AlignHCenter);
+
+    _info_proxy.setWidget(_info_label);
+
+    if (path->prob() != -1)
+        this->setProb(path->prob());
+    else if (path->faultTree())
+        this->setFaultTree(path->faultTree());
+}
+
 QRectF Path::boundingRect() const {
     return {0, 0, static_cast<qreal>(_width), static_cast<qreal>(_height) };
 }
@@ -283,10 +298,16 @@ void Path::paint(QPainter *painter, const QStyleOptionGraphicsItem *option, QWid
 
 void Path::setProb(double prob) {
     _path->setProb(prob);
+
+    std::ostringstream streamObj;
+    streamObj << prob;
+    setInfoText(QString::fromStdString(streamObj.str()));
 }
 
 void Path::setFaultTree(core::FaultTree *ft) {
     _path->setFaultTree(ft);
+
+    setInfoText(QString::fromStdString(ft->name()));
 }
 
 void Path::removeFork(FuncEvent *fork) {
@@ -313,6 +334,13 @@ void Path::setFork(FuncEvent *fork) {
 void Path::setSequence(Sequence *sequence) {
     _sequence = sequence;
     _path->setSequence(sequence->sequence());
+}
+
+void Path::setInfoText(QString text) {
+    text.replace('_', ' ');
+    _info_label->setText(text);
+    _info_label->adjustSize();
+    _info_proxy.setPos(_width / 2 - _info_label->rect().center().x(), -_info_label->rect().height() - 20);
 }
 
 QString NamedEvent::name() const {
