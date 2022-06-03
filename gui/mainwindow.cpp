@@ -660,7 +660,8 @@ void MainWindow::compute() {
 
     if (auto et = dynamic_cast<EventTree*>(tree))
     {
-
+        auto dialog = new ComputeETWindow(et->eventTree());
+        dialog->exec();
     }
 }
 

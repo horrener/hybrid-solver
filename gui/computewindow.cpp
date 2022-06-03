@@ -5,6 +5,7 @@
 #include "computewindow.h"
 
 #include "ui/ui_computeftwindow.h"
+#include "ui/ui_computeetwindow.h"
 
 #include "../core/solver.h"
 
@@ -37,4 +38,28 @@ void ComputeFTWindow::compute() {
     ui->probLabel->setText(QString::number(prob));
 }
 
+ComputeETWindow::ComputeETWindow(core::EventTree *et, QWidget *parent)
+            : _et(et), QDialog(parent), ui(new Ui::ComputeETWindow) {
+    ui->setupUi(this);
+
+    QObject::connect(ui->closeBtn, &QPushButton::clicked, this, &ComputeETWindow::reject);
+    QObject::connect(ui->computeBtn, &QPushButton::clicked, this, &ComputeETWindow::compute);
+
+    ui->table->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeMode::Stretch);
+    ui->table->setHorizontalHeaderLabels({"Название события", "Вероятность"});
+}
+
+void ComputeETWindow::compute() {
+    auto table = core::ETSolver::analyze(_et);
+
+    ui->table->setRowCount(table.size());
+    int i = 0;
+    for (const auto& it : table) {
+        ui->table->setItem(i, 0, new QTableWidgetItem(QString::fromStdString(it.first)));
+        ui->table->setItem(i, 1, new QTableWidgetItem(QString::number(it.second)));
+
+        i++;
+    }
+
+}
 }// namespace gui

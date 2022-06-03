@@ -10,11 +10,13 @@
 QT_BEGIN_NAMESPACE
 namespace Ui {
 class ComputeFTWindow;
+class ComputeETWindow;
 }
 QT_END_NAMESPACE
 
 namespace core {
 class FaultTree;
+class EventTree;
 }
 
 namespace gui {
@@ -29,6 +31,18 @@ private:
 
     Ui::ComputeFTWindow* ui;
     core::FaultTree* _ft;
+};
+
+class ComputeETWindow : public QDialog {
+    Q_OBJECT
+public:
+    explicit ComputeETWindow(core::EventTree* et, QWidget* parent = nullptr);
+
+private:
+    void compute();
+
+    Ui::ComputeETWindow* ui;
+    core::EventTree* _et;
 };
 
 }// namespace gui
