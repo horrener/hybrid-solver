@@ -136,7 +136,7 @@ protected:
     void setNameText(QString text);
     virtual void updateLabelPos() = 0;
 
-    QFont _name_font{"Times New Roman", 22};
+    QFont _name_font{"Lato Light", 18};
     QLabel* _name_label;
     QGraphicsProxyWidget _name_proxy{this};
 

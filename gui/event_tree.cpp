@@ -102,6 +102,7 @@ void EventTree::render() {
     updatePos(func_event);
 
     moveToSceneCenter();
+    moveSequencesToMostRight();
     drawLines();
 }
 
@@ -111,17 +112,17 @@ int EventTree::updatePos(FuncEvent *event) {
     auto successPath = event->successPath();
     if (successPath)
     {
-        successPath->setPos(event->x() + 300, event->y());
+        successPath->setPos(event->x() + 370, event->y());
 
         auto successPathFork = successPath->fork();
         if (successPathFork)
         {
-            successPathFork->setPos(successPath->x() + 300, successPath->y());
+            successPathFork->setPos(successPath->x() + 200, successPath->y());
             levelsNum = updatePos(successPathFork);
         }
         else if (auto successPathSequence = successPath->sequence())
         {
-            successPathSequence->setPos(successPath->x() + 300, successPath->y());
+            successPathSequence->setPos(successPath->x() + 200, successPath->y());
             levelsNum = 1;
         }
         else
@@ -131,16 +132,16 @@ int EventTree::updatePos(FuncEvent *event) {
     auto failurePath = event->failurePath();
     if (failurePath)
     {
-        failurePath->setPos(event->x() + 300, event->y() + levelsNum * 200);
+        failurePath->setPos(event->x() + 370, event->y() + levelsNum * 230);
 
         if (auto failurePathFork = failurePath->fork())
         {
-            failurePathFork->setPos(failurePath->x() + 300, failurePath->y());
+            failurePathFork->setPos(failurePath->x() + 200, failurePath->y());
             levelsNum += updatePos(failurePathFork);
         }
         else if (auto failurePathSequence = failurePath->sequence())
         {
-            failurePathSequence->setPos(failurePath->x() + 300, failurePath->y());
+            failurePathSequence->setPos(failurePath->x() + 200, failurePath->y());
             levelsNum += 1;
         }
         else
@@ -256,11 +257,17 @@ void EventTree::moveToSceneCenter() {
     }
 
     QPointF current_tree_center((_max.x() + _min.x()) / 2, (_max.y() + _min.y()) / 2);
-    double delta_x = _scene->sceneRect().center().x() - current_tree_center.x();
-    double delta_y = _scene->sceneRect().center().y() - current_tree_center.y();
+    _deltaX = _scene->sceneRect().center().x() - current_tree_center.x();
+    _deltaY = _scene->sceneRect().center().y() - current_tree_center.y();
 
     for (auto event : _events)
-        event->moveBy(delta_x, delta_y);
+        event->moveBy(_deltaX, _deltaY);
+}
+
+void EventTree::moveSequencesToMostRight() {
+    for (auto event : _events)
+        if (auto sequence = dynamic_cast<Sequence*>(event))
+            sequence->setX(_max.x() + _deltaX);
 }
 
 void EventTree::popUpMessageBox(const QString& text) {

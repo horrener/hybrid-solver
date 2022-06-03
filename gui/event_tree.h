@@ -47,6 +47,7 @@ private:
     void render();
     int updatePos(FuncEvent* event);
     void moveToSceneCenter();
+    void moveSequencesToMostRight();
     void drawLines();
     void drawLines(FuncEvent* event);
     void clearLines();
@@ -61,6 +62,7 @@ private:
     ETScene* _scene;
 
     QPointF _min, _max;
+    double _deltaX, _deltaY;
 
     std::vector<Event*> _events;
 };
