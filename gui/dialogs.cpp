@@ -181,7 +181,6 @@ Path *AddPathDialog::path() {
 
         std::string error;
         auto ft = core::Parser::openFaultTree(_pathLe->text().toStdString().c_str(), error);
-        std::cout << error << std::endl;
         if (!ft) {
             QMessageBox msg;
             msg.setText(QString::fromStdString(error));

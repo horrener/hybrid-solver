@@ -35,7 +35,7 @@ namespace gui {
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWindow) {
     ui->setupUi(this);
-    setWindowIcon(QIcon("../gui/icons/tree.png"));
+    setWindowIcon(QIcon(":/icons/tree.png"));
 
     createMenus();
     createToolButtons();
@@ -106,15 +106,15 @@ void MainWindow::createMenus() {
 
 
     auto editMenu = ui->menubar->addMenu("Редактировать");
-    auto addAct = new QAction(QIcon("../gui/icons/add_action.svg"),"Добавить", this);
+    auto addAct = new QAction(QIcon(":/icons/add_action.svg"),"Добавить", this);
     QObject::connect(addAct, &QAction::triggered, this, &MainWindow::addNodeToTree);
     editMenu->addAction(addAct);
 
-    auto changeAct = new QAction(QIcon("../gui/icons/edit_action.svg"),"Изменить", this);
+    auto changeAct = new QAction(QIcon(":/icons/edit_action.svg"),"Изменить", this);
     QObject::connect(changeAct, &QAction::triggered, this, &MainWindow::changeTreeNode);
     editMenu->addAction(changeAct);
 
-    auto removeAct = new QAction(QIcon("../gui/icons/remove_action.svg"), "Удалить", this);
+    auto removeAct = new QAction(QIcon(":/icons/remove_action.svg"), "Удалить", this);
     removeAct->setShortcut(QKeySequence::Delete);
     QObject::connect(removeAct, &QAction::triggered, this, &MainWindow::removeTreeNode);
     editMenu->addAction(removeAct);
@@ -138,7 +138,7 @@ void MainWindow::createMenus() {
 
 
     auto aboutMenu = ui->menubar->addMenu("Справка");
-    auto aboutProgramAct = new QAction(QIcon("../gui/icons/about_action.svg"), "О программе", this);
+    auto aboutProgramAct = new QAction(QIcon(":/icons/about_action.svg"), "О программе", this);
     aboutMenu->addAction(aboutProgramAct);
     aboutMenu->addSeparator();
 
@@ -520,35 +520,35 @@ void MainWindow::createToolButtons() {
 
     newBtn = new QToolButton(this);
     newBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-    newBtn->setIcon(QIcon("../gui/icons/new.svg"));
+    newBtn->setIcon(QIcon(":/icons/new.svg"));
     newBtn->setIconSize(btnSize);
     newBtn->setText("Новый");
     ui->buttonsLayout->addWidget(newBtn);
 
     openBtn = new QToolButton(this);
     openBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-    openBtn->setIcon(QIcon("../gui/icons/open.svg"));
+    openBtn->setIcon(QIcon(":/icons/open.svg"));
     openBtn->setIconSize(btnSize);
     openBtn->setText("Открыть");
     ui->buttonsLayout->addWidget(openBtn);
 
     saveBtn = new QToolButton(this);
     saveBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-    saveBtn->setIcon(QIcon("../gui/icons/save.svg"));
+    saveBtn->setIcon(QIcon(":/icons/save.svg"));
     saveBtn->setIconSize(btnSize);
     saveBtn->setText("Сохранить");
     ui->buttonsLayout->addWidget(saveBtn);
 
     saveAsBtn = new QToolButton(this);
     saveAsBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-    saveAsBtn->setIcon(QIcon("../gui/icons/save-as.svg"));
+    saveAsBtn->setIcon(QIcon(":/icons/save-as.svg"));
     saveAsBtn->setIconSize(btnSize);
     saveAsBtn->setText("Сохранить как");
     ui->buttonsLayout->addWidget(saveAsBtn);
 
     closeBtn = new QToolButton(this);
     closeBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-    closeBtn->setIcon(QIcon("../gui/icons/close.svg"));
+    closeBtn->setIcon(QIcon(":/icons/close.svg"));
     closeBtn->setIconSize(btnSize);
     closeBtn->setText("Закрыть");
     ui->buttonsLayout->addWidget(closeBtn);
@@ -560,21 +560,21 @@ void MainWindow::createToolButtons() {
 
     addBtn = new QToolButton(this);
     addBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-    addBtn->setIcon(QIcon("../gui/icons/add.svg"));
+    addBtn->setIcon(QIcon(":/icons/add.svg"));
     addBtn->setIconSize(btnSize);
     addBtn->setText("Добавить");
     ui->buttonsLayout->addWidget(addBtn);
 
     changeBtn = new QToolButton(this);
     changeBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-    changeBtn->setIcon(QIcon("../gui/icons/edit.svg"));
+    changeBtn->setIcon(QIcon(":/icons/edit.svg"));
     changeBtn->setIconSize(btnSize);
     changeBtn->setText("Редактировать");
     ui->buttonsLayout->addWidget(changeBtn);
 
     removeBtn = new QToolButton(this);
     removeBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-    removeBtn->setIcon(QIcon("../gui/icons/remove.svg"));
+    removeBtn->setIcon(QIcon(":/icons/remove.svg"));
     removeBtn->setIconSize(btnSize);
     removeBtn->setText("Удалить");
     ui->buttonsLayout->addWidget(removeBtn);
@@ -586,7 +586,7 @@ void MainWindow::createToolButtons() {
 
     runBtn = new QToolButton(this);
     runBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-    runBtn->setIcon(QIcon("../gui/icons/run.svg"));
+    runBtn->setIcon(QIcon(":/icons/run.svg"));
     runBtn->setIconSize(btnSize);
     runBtn->setText("Расчет");
     ui->buttonsLayout->addWidget(runBtn);
@@ -598,7 +598,7 @@ void MainWindow::createToolButtons() {
 
     zoomInBtn = new QToolButton(this);
     zoomInBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-    zoomInBtn->setIcon(QIcon("../gui/icons/zoom-in.svg"));
+    zoomInBtn->setIcon(QIcon(":/icons/zoom-in.svg"));
     zoomInBtn->setIconSize(btnSize);
     zoomInBtn->setText("Приблизить");
     ui->buttonsLayout->addWidget(zoomInBtn);
@@ -612,7 +612,7 @@ void MainWindow::createToolButtons() {
 
     zoomOutBtn = new QToolButton(this);
     zoomOutBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
-    zoomOutBtn->setIcon(QIcon("../gui/icons/zoom-out.svg"));
+    zoomOutBtn->setIcon(QIcon(":/icons/zoom-out.svg"));
     zoomOutBtn->setIconSize(btnSize);
     zoomOutBtn->setText("Отдалить");
     ui->buttonsLayout->addWidget(zoomOutBtn);

@@ -47,9 +47,10 @@ set(gui gui/main.cpp
         gui/scene.cpp
         gui/dialogs.cpp
         gui/event_tree.cpp
-        gui/computewindow.cpp)
+        gui/computewindow.cpp
+        gui/icons/resources.qrc)
 
-add_executable(${PROJECT_NAME}-gui ${gui})
+add_executable(${PROJECT_NAME}-gui WIN32 ${gui})
 
 set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake/ ${CMAKE_MODULE_PATH})
 
