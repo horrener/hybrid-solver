@@ -160,7 +160,7 @@ void EventTree::drawLines() {
     auto initEvent_funcEvent_line = new QGraphicsLineItem(
             initEventRightPoint.x(), initEventRightPoint.y(), funcEventLeftPoint.x(), funcEventLeftPoint.y()
             );
-    initEvent_funcEvent_line->setPen(QPen(Qt::green));
+    initEvent_funcEvent_line->setPen(QPen(Qt::green, 2));
     _scene->addItem(initEvent_funcEvent_line);
 
     for (auto event : _events) {
@@ -173,7 +173,7 @@ void EventTree::drawLines(FuncEvent* event) {
     auto funcEventRightPoint = event->mapToScene(event->rightConnectingPoint());
     auto forkPoint = funcEventRightPoint + QPoint(50, 0);
     auto funcEvent_fork_line = new QGraphicsLineItem(funcEventRightPoint.x(), funcEventRightPoint.y(), forkPoint.x(), forkPoint.y());
-    funcEvent_fork_line->setPen(QPen(Qt::green));
+    funcEvent_fork_line->setPen(QPen(Qt::green, 2));
     _scene->addItem(funcEvent_fork_line);
 
     if (auto successPath = event->successPath())
@@ -181,7 +181,7 @@ void EventTree::drawLines(FuncEvent* event) {
         auto successPathLeftPoint = successPath->mapToScene(successPath->leftConnectingPoint());
         auto successPathRightPoint = successPath->mapToScene(successPath->rightConnectingPoint());
         auto fork_successPath_line = new QGraphicsLineItem(forkPoint.x(), forkPoint.y(), successPathLeftPoint.x(), successPathRightPoint.y());
-        fork_successPath_line->setPen(QPen(Qt::green));
+        fork_successPath_line->setPen(QPen(Qt::green, 2));
         _scene->addItem(fork_successPath_line);
 
         QPointF childLeftPoint;
@@ -194,7 +194,7 @@ void EventTree::drawLines(FuncEvent* event) {
             auto successPath_child_line = new QGraphicsLineItem(
                     successPathRightPoint.x(), successPathRightPoint.y(), childLeftPoint.x(), childLeftPoint.y()
             );
-            successPath_child_line->setPen(QPen(Qt::green));
+            successPath_child_line->setPen(QPen(Qt::green, 2));
             _scene->addItem(successPath_child_line);
         }
     }
@@ -206,11 +206,11 @@ void EventTree::drawLines(FuncEvent* event) {
 
         QPointF turnPoint(forkPoint.x(), failurePathLeftPoint.y());
         auto forkPoint_turnPoint_line = new QGraphicsLineItem(forkPoint.x(), forkPoint.y(), turnPoint.x(), turnPoint.y());
-        forkPoint_turnPoint_line->setPen(QPen(Qt::red));
+        forkPoint_turnPoint_line->setPen(QPen(Qt::red, 2));
         _scene->addItem(forkPoint_turnPoint_line);
 
         auto turnPoint_failurePath_line = new QGraphicsLineItem(turnPoint.x(), turnPoint.y(), failurePathLeftPoint.x(), failurePathLeftPoint.y());
-        turnPoint_failurePath_line->setPen(QPen(Qt::red));
+        turnPoint_failurePath_line->setPen(QPen(Qt::red, 2));
         _scene->addItem(turnPoint_failurePath_line);
 
         QPointF childLeftPoint;
@@ -223,7 +223,7 @@ void EventTree::drawLines(FuncEvent* event) {
             auto failurePath_child_line = new QGraphicsLineItem(
                     failurePathRightPoint.x(), failurePathRightPoint.y(), childLeftPoint.x(), childLeftPoint.y()
             );
-            failurePath_child_line->setPen(QPen(Qt::red));
+            failurePath_child_line->setPen(QPen(Qt::red, 2));
             _scene->addItem(failurePath_child_line);
         }
     }

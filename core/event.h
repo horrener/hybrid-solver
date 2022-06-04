@@ -135,13 +135,11 @@ public:
     }
 
     void setFaultTree(FaultTree* ft) {
-        delete _ft;
         _ft = ft;
         _prob = -1;
     }
 
     void setProb(double prob) {
-        delete _ft;
         _ft = nullptr;
         _prob = prob;
     }

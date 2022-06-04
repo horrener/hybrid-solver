@@ -229,7 +229,10 @@ void FaultTree::changeNode() {
 
         auto new_gate = dialog->gate();
         gate->setOperator(new_gate->gate()->operator_());
+        auto pair = _nodes.extract(gate->gate()->name());
         gate->setName(new_gate->gate()->name());
+        pair.key() = gate->gate()->name();
+        _nodes.insert(std::move(pair));
         delete new_gate;
         gate->update();
 
