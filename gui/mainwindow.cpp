@@ -15,12 +15,12 @@
 #include "../core/parser.h"
 #include "../core/fault_tree.h"
 #include "../core/event_tree.h"
-#include "../core/event.h"
 
 #include "../3rd-party/nlohmann/json.hpp"
 
 #include <iostream>
 #include <fstream>
+#include <utility>
 
 #include <QScrollBar>
 #include <QMouseEvent>
@@ -28,12 +28,14 @@
 #include <QInputDialog>
 #include <QTabBar>
 #include <QMessageBox>
-#include <utility>
+#include <QStyle>
+
 
 namespace gui {
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWindow) {
     ui->setupUi(this);
+    setWindowIcon(QIcon("../gui/icons/tree.png"));
 
     createMenus();
     createToolButtons();
@@ -48,12 +50,12 @@ MainWindow::~MainWindow() {
 
 void MainWindow::createMenus() {
     auto fileMenu = ui->menubar->addMenu("&Файл");
-    auto newAct = new QAction("Новый", this);
+    auto newAct = new QAction(style()->standardIcon(QStyle::SP_FileDialogNewFolder), "Новый", this);
     newAct->setShortcut(QKeySequence::New);
     QObject::connect(newAct, &QAction::triggered, this, &MainWindow::newTree);
     fileMenu->addAction(newAct);
 
-    auto openAct = new QAction("Открыть", this);
+    auto openAct = new QAction(style()->standardIcon(QStyle::SP_DialogOpenButton), "Открыть", this);
     openAct->setShortcut(QKeySequence::Open);
     QObject::connect(openAct, &QAction::triggered, this, &MainWindow::openTree);
     fileMenu->addAction(openAct);
@@ -68,7 +70,7 @@ void MainWindow::createMenus() {
     _recent_trees_menu->addAction(clearAct);
     fileMenu->addSeparator();
 
-    auto saveAct = new QAction("Сохранить", this);
+    auto saveAct = new QAction(style()->standardIcon(QStyle::SP_DialogSaveButton), "Сохранить", this);
     saveAct->setShortcut(QKeySequence::Save);
     QObject::connect(saveAct, &QAction::triggered, this, [&]() {
         saveTree(ui->tabWidget->currentIndex());
@@ -82,7 +84,7 @@ void MainWindow::createMenus() {
     });
     fileMenu->addAction(saveAsAct);
 
-    auto saveAllAct = new QAction("Сохранить все", this);
+    auto saveAllAct = new QAction(style()->standardIcon(QStyle::SP_DialogSaveAllButton), "Сохранить все", this);
     saveAllAct->setShortcut(QKeySequence("Ctrl+Shift+S"));
     QObject::connect(saveAllAct, &QAction::triggered, this, [&]() {
         for (int i = 0; i < _trees.size(); i++)
@@ -91,7 +93,7 @@ void MainWindow::createMenus() {
     fileMenu->addAction(saveAllAct);
     fileMenu->addSeparator();
 
-    auto closeAct = new QAction("Закрыть", this);
+    auto closeAct = new QAction(style()->standardIcon(QStyle::SP_DialogCloseButton), "Закрыть", this);
     closeAct->setShortcut(QKeySequence("Ctrl+W"));
     QObject::connect(closeAct, &QAction::triggered, this, [&]() { closeTree(ui->tabWidget->currentIndex()); });
     fileMenu->addAction(closeAct);
@@ -104,15 +106,15 @@ void MainWindow::createMenus() {
 
 
     auto editMenu = ui->menubar->addMenu("Редактировать");
-    auto addAct = new QAction("Добавить", this);
+    auto addAct = new QAction(QIcon("../gui/icons/add_action.svg"),"Добавить", this);
     QObject::connect(addAct, &QAction::triggered, this, &MainWindow::addNodeToTree);
     editMenu->addAction(addAct);
 
-    auto changeAct = new QAction("Изменить", this);
+    auto changeAct = new QAction(QIcon("../gui/icons/edit_action.svg"),"Изменить", this);
     QObject::connect(changeAct, &QAction::triggered, this, &MainWindow::changeTreeNode);
     editMenu->addAction(changeAct);
 
-    auto removeAct = new QAction("Удалить", this);
+    auto removeAct = new QAction(QIcon("../gui/icons/remove_action.svg"), "Удалить", this);
     removeAct->setShortcut(QKeySequence::Delete);
     QObject::connect(removeAct, &QAction::triggered, this, &MainWindow::removeTreeNode);
     editMenu->addAction(removeAct);
@@ -136,7 +138,7 @@ void MainWindow::createMenus() {
 
 
     auto aboutMenu = ui->menubar->addMenu("Справка");
-    auto aboutProgramAct = new QAction("О программе", this);
+    auto aboutProgramAct = new QAction(QIcon("../gui/icons/about_action.svg"), "О программе", this);
     aboutMenu->addAction(aboutProgramAct);
     aboutMenu->addSeparator();
 
