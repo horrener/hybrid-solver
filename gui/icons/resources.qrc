@@ -16,5 +16,6 @@
 	<file>zoom-in.svg</file>
 	<file>zoom-out.svg</file>
 	<file>tree.png</file>
+	<file>tree.ico</file>
   </qresource>
 </RCC>

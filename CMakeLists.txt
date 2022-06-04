@@ -50,7 +50,9 @@ set(gui gui/main.cpp
         gui/computewindow.cpp
         gui/icons/resources.qrc)
 
-add_executable(${PROJECT_NAME}-gui WIN32 ${gui})
+set(APP_ICON ${CMAKE_CURRENT_SOURCE_DIR}/gui/icons/appicon.rc)
+
+add_executable(${PROJECT_NAME}-gui WIN32 ${APP_ICON} ${gui})
 
 set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake/ ${CMAKE_MODULE_PATH})
 

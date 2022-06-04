@@ -35,7 +35,6 @@ namespace gui {
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWindow) {
     ui->setupUi(this);
-    setWindowIcon(QIcon(":/icons/tree.png"));
 
     createMenus();
     createToolButtons();
