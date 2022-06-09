@@ -29,6 +29,10 @@ FaultTree *Parser::toFaultTree(const pugi::xml_document& doc, std::string& error
         return nullptr;
     }
     std::string root_name = root.first_attribute().value();
+    if (root_name.empty()) {
+        error = "Атрибут имени не может быть пустым!";
+        return nullptr;
+    }
 
     std::unordered_map<std::string, Gate *> gates;
     std::unordered_map<std::string, BasicEvent *> basic_events;
@@ -39,6 +43,11 @@ FaultTree *Parser::toFaultTree(const pugi::xml_document& doc, std::string& error
         std::string node_type = node.name();
         if (node_type == "define-gate") {
             std::string gate_name = node.first_attribute().value();
+            if (gate_name.empty()) {
+                error = "Атрибут имени не может быть пустым!";
+                return nullptr;
+            }
+
             std::string gate_type = node.first_child().name();
             Gate::Operator op;
             if (gate_type == "or") {
@@ -52,7 +61,17 @@ FaultTree *Parser::toFaultTree(const pugi::xml_document& doc, std::string& error
             gates[gate_name] = new Gate(op, gate_name);
         } else if (node_type == "define-basic-event") {
             std::string event_name = node.first_attribute().value();
+            if (event_name.empty()) {
+                error = "Атрибут имени не может быть пустым!";
+                return nullptr;
+            }
+
             std::string probability_string = node.first_child().first_attribute().value();
+            if (probability_string.empty()) {
+                error = "Значение вероятности не может быть пустым!";
+                return nullptr;
+            }
+
             double probability = std::stod(probability_string);
             if (probability < 0 || probability > 1) {
                 error = "Вероятность должна быть в промежутке от 0 до 1";
@@ -68,7 +87,17 @@ FaultTree *Parser::toFaultTree(const pugi::xml_document& doc, std::string& error
             std::string node_type = node.name();
             if (node_type == "define-basic-event") {
                 std::string event_name = node.first_attribute().value();
+                if (event_name.empty()) {
+                    error = "Атрибут имени не может быть пустым!";
+                    return nullptr;
+                }
+
                 std::string probability_string = node.first_child().first_attribute().value();
+                if (probability_string.empty()) {
+                    error = "Значение вероятности не может быть пустым!";
+                    return nullptr;
+                }
+
                 double probability = std::stod(probability_string);
                 if (probability < 0 || probability > 1) {
                     error = "Вероятность должна быть в промежутке от 0 до 1";
@@ -87,6 +116,11 @@ FaultTree *Parser::toFaultTree(const pugi::xml_document& doc, std::string& error
             std::string gate_name = node.first_attribute().value();
             for (pugi::xml_node child = node.first_child().first_child(); child; child = child.next_sibling()) {
                 std::string child_name = child.first_attribute().value();
+                if (child_name.empty()) {
+                    error = "Атрибут имени не может быть пустым!";
+                    return nullptr;
+                }
+
                 auto found = gates.find(child_name);
                 Node *end = nullptr;
                 if (found == gates.end()) {
@@ -151,7 +185,18 @@ EventTree *Parser::toEventTree(const pugi::xml_document& doc, std::string& error
                 path = new Path(state, ft);
                 path->setFaultTreeSavePath(path_to_ft);
             } else if (path_first_child_name == "collect-expression") {
-                double path_prob = std::stod(path_first_child.first_child().first_attribute().value());
+                std::string prob_str = path_first_child.first_child().first_attribute().value();
+                if (prob_str.empty()) {
+                    error = "Значение вероятности не может быть пустым!";
+                    return false;
+                }
+
+                double path_prob = std::stod(prob_str);
+                if (path_prob < 0 || path_prob > 1) {
+                    error = "Вероятность должна быть в промежутке от 0 до 1";
+                    return false;
+                }
+
                 path = new Path(state, path_prob);
             } else {
                 error = "Некорректный тип пути!";
@@ -167,6 +212,10 @@ EventTree *Parser::toEventTree(const pugi::xml_document& doc, std::string& error
 
             std::string child_node_type = child_node.name();
             std::string child_node_name = child_node.first_attribute().value();
+            if (child_node_name.empty()) {
+                error = "Атрибут имени не может быть пустым!";
+                return false;
+            }
 
             if (child_node_type == "fork") {
                 auto child_fork = func_events[child_node_name];
@@ -189,15 +238,30 @@ EventTree *Parser::toEventTree(const pugi::xml_document& doc, std::string& error
         std::string node_type = node.name();
         if (node_type == "define-functional-event") {
             std::string name = node.first_attribute().value();
+            if (name.empty()) {
+                error = "Атрибут имени не может быть пустым!";
+                return nullptr;
+            }
+
             auto func_event = new FuncEvent(name);
             func_events[name] = func_event;
         } else if (node_type == "define-sequence") {
             std::string name = node.first_attribute().value();
+            if (name.empty()) {
+                error = "Атрибут имени не может быть пустым!";
+                return nullptr;
+            }
+
             auto sequence = new Sequence(name);
             sequences[name] = sequence;
         } else if (node_type == "initial-state") {
             auto fork_node = node.first_child();
             std::string func_event_name = fork_node.first_attribute().value();
+            if (func_event_name.empty()) {
+                error = "Атрибут имени не может быть пустым!";
+                return nullptr;
+            }
+
             auto fork = func_events[func_event_name];
             init_event->setFork(fork);
             if (!parse_fork_recursively(fork, fork_node))

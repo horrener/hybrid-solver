@@ -60,6 +60,8 @@ EventTree::EventTree(ETScene *scene)
 
 void EventTree::setName(QString name) {
     _event_tree->setName(name.toStdString());
+
+    emit changed();
 }
 
 QString EventTree::name() const {

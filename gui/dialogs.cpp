@@ -198,13 +198,14 @@ Path *AddPathDialog::path() {
     }
     else if (_typeCb->currentText() == "Вероятность")
     {
-        if (_probSb->value() == 0 || _probSb->value() == 1) {
+        if (_probSb->value() < 0 || _probSb->value() > 1) {
             QMessageBox msg;
             msg.setText("Значение вероятности должно быть в промежутке между 0 и 1!");
             msg.setWindowTitle("Ошибка");
             msg.setStandardButtons(QMessageBox::Ok);
             msg.setIcon(QMessageBox::Warning);
             msg.exec();
+            return nullptr;
         }
 
         auto core_path = new core::Path(state, _probSb->value());
@@ -251,6 +252,7 @@ Event *AddForkSequenceDialog::event() {
         msg.setStandardButtons(QMessageBox::Ok);
         msg.setIcon(QMessageBox::Warning);
         msg.exec();
+        return nullptr;
     }
 
     if (_typeCb->currentText() == "Конечное событие")

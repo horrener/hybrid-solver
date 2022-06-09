@@ -176,6 +176,16 @@ void FaultTree::addNode() {
             return;
 
         auto gate = dialog->gate();
+        if (gate->gate()->name().empty()) {
+            QMessageBox msg;
+            msg.setText("Поле имени не может быть пустым!");
+            msg.setWindowTitle("Ошибка");
+            msg.setStandardButtons(QMessageBox::Ok);
+            msg.setIcon(QMessageBox::Warning);
+            msg.exec();
+            return;
+        }
+
         this->add(parent_gate, gate, true);
         render();
 
@@ -186,6 +196,16 @@ void FaultTree::addNode() {
             return;
 
         auto basic_event = dialog->basicEvent();
+        if (basic_event->basicEvent()->name().empty()) {
+            QMessageBox msg;
+            msg.setText("Поле имени не может быть пустым!");
+            msg.setWindowTitle("Ошибка");
+            msg.setStandardButtons(QMessageBox::Ok);
+            msg.setIcon(QMessageBox::Warning);
+            msg.exec();
+            return;
+        }
+
         this->add(parent_gate, basic_event, true);
         render();
 
@@ -228,6 +248,16 @@ void FaultTree::changeNode() {
             return;
 
         auto new_gate = dialog->gate();
+        if (new_gate->gate()->name().empty()) {
+            QMessageBox msg;
+            msg.setText("Поле имени не может быть пустым!");
+            msg.setWindowTitle("Ошибка");
+            msg.setStandardButtons(QMessageBox::Ok);
+            msg.setIcon(QMessageBox::Warning);
+            msg.exec();
+            return;
+        }
+
         gate->setOperator(new_gate->gate()->operator_());
         auto pair = _nodes.extract(gate->gate()->name());
         gate->setName(new_gate->gate()->name());
@@ -237,14 +267,29 @@ void FaultTree::changeNode() {
         gate->update();
 
         emit changed();
-    } else if (auto basic_event = dynamic_cast<BasicEvent*>(selected)) {
+    }
+
+    if (auto basic_event = dynamic_cast<BasicEvent*>(selected)) {
         auto dialog = new AddBasicEventDialog(nullptr, basic_event, true);
         if (dialog->exec() == QDialog::Rejected)
             return;
 
         auto new_basic_event = dialog->basicEvent();
+        if (new_basic_event->basicEvent()->name().empty()) {
+            QMessageBox msg;
+            msg.setText("Поле имени не может быть пустым!");
+            msg.setWindowTitle("Ошибка");
+            msg.setStandardButtons(QMessageBox::Ok);
+            msg.setIcon(QMessageBox::Warning);
+            msg.exec();
+            return;
+        }
+
         basic_event->setProb(new_basic_event->basicEvent()->prob());
+        auto pair = _nodes.extract(basic_event->basicEvent()->name());
         basic_event->setName(new_basic_event->basicEvent()->name());
+        pair.key() = basic_event->basicEvent()->name();
+        _nodes.insert(std::move(pair));
         delete new_basic_event;
         basic_event->update();
 
