@@ -24,7 +24,8 @@ add_library(core SHARED ${core_src})
 target_link_libraries(core PUBLIC pugixml)
 
 set(Boost_DEBUG ON)
-set(Boost_USE_STATIC_LIBS ON)
+set(Boost_ARCHITECTURE "-x64")
+# set(Boost_USE_STATIC_LIBS ON)
 find_package(Boost COMPONENTS program_options REQUIRED)
 include_directories(${Boost_INCLUDE_DIR})
 
@@ -33,7 +34,7 @@ target_link_libraries(${PROJECT_NAME} PUBLIC core
         PUBLIC ${Boost_LIBRARIES})
 message(${Boost_LIBRARIES})
 
-find_package(Qt5 COMPONENTS Widgets Core REQUIRED)
+find_package(Qt6 COMPONENTS Widgets Core REQUIRED)
 
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
@@ -63,7 +64,7 @@ include_directories(${_GRAPHVIZ_INCLUDE_DIR})
 add_library(json SHARED 3rd-party/nlohmann/json.hpp)
 
 target_link_libraries(${PROJECT_NAME}-gui
-        PUBLIC Qt5::Widgets Qt5::Core
+        PUBLIC Qt6::Widgets Qt6::Core
         PUBLIC ${_GRAPHVIZ_LIBRARY_DIR}/cgraph.lib ${_GRAPHVIZ_LIBRARY_DIR}/gvc.lib
         PUBLIC core
         PUBLIC json)
