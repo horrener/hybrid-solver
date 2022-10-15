@@ -141,7 +141,7 @@ AddPathDialog::AddPathDialog(FuncEvent *src, const QStringList& states, QWidget 
     _stackedLayout->addWidget(_probPage);
     _layout->addItem(_stackedLayout);
 
-    QObject::connect(_typeCb, QOverload<const QString&>::of(&QComboBox::activated), this, [&](const QString& type_) {
+    QObject::connect(_typeCb, QOverload<const QString&>::of(&QComboBox::textActivated), this, [&](const QString& type_) {
          if (type_ == "Дерево отказов")
              _stackedLayout->setCurrentIndex(0);
          else if (type_ == "Вероятность")

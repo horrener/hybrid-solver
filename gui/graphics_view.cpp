@@ -40,8 +40,8 @@ void GraphicsView::setZoom(int level) {
 void GraphicsView::mousePressEvent(QMouseEvent *event) {
     if (event->button() == Qt::LeftButton) {
         // Store original position.
-        _originX = event->x();
-        _originY = event->y();
+        _originX = event->position().x();
+        _originY = event->position().y();
     }
     QGraphicsView::mousePressEvent(event);
 }
@@ -54,8 +54,8 @@ void GraphicsView::mouseMoveEvent(QMouseEvent *event) {
 
         translate(translation.x(), translation.y());
 
-        _originX = event->x();
-        _originY = event->y();
+        _originX = event->position().x();
+        _originY = event->position().y();
     }
     QGraphicsView::mouseMoveEvent(event);
 }

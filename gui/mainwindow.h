@@ -64,11 +64,11 @@ private slots:
     void zoomIn(int deltaLevel = 5);
     void zoomOut(int deltaLevel = 5);
 
-    inline void addNodeToTree();
-    inline void changeTreeNode();
-    inline void removeTreeNode();
+    void addNodeToTree();
+    void changeTreeNode();
+    void removeTreeNode();
 
-    inline void compute();
+    void compute();
 
 private:
     Ui::MainWindow *ui;
