@@ -1,58 +1,55 @@
 <?xml version="1.0"?>
 <opsa-mef>
-  <define-initiating-event name="X" event-tree="Test1"/>
-  <define-event-tree name="Test">
-    <define-functional-event name="G">
-    </define-functional-event>
-    <define-functional-event name="B">
-    </define-functional-event>
-    <define-functional-event name="C">
-    </define-functional-event>
-    <define-sequence name="EndState1"/>
-    <define-sequence name="EndState2"/>
-    <define-sequence name="EndState3"/>
-    <define-sequence name="EndState4"/>
-    <initial-state>
-      <fork functional-event="G">
-        <path state="success">
-          <collect-expression>
-            <float value="0.9"/>
-          </collect-expression>
-          <fork functional-event="B">
-              <path state="success">
-                <collect-expression>
-                    <float value="0.7"/>
-                </collect-expression>
-                <sequence name="EndState1"/>
-              </path>
-              <path state="failure">
-                <collect-expression>
-                  <float value="0.3"/>
-                </collect-expression>
-                <sequence name="EndState4"/>
-              </path>
-          </fork>
-        </path>
-        <path state="failure">
-          <collect-expression>
-            <float value="0.1"/>
-          </collect-expression>
-          <fork functional-event="C">
-              <path state="success">
-                <collect-expression>
-                  <float value="0.8"/>
-                </collect-expression>
-                <sequence name="EndState2"/>
-              </path>
-              <path state="failure">
-                <collect-expression>
-                  <float value="0.2"/>
-                </collect-expression>
-                <sequence name="EndState3"/>
-              </path>
-          </fork>
-        </path>
-      </fork>
-    </initial-state>
-  </define-event-tree>
+	<define-initiating-event name="X" />
+	<define-event-tree name="Test">
+		<define-functional-event name="G" />
+		<define-functional-event name="B" />
+		<define-functional-event name="C" />
+		<define-sequence name="EndState1" />
+		<define-sequence name="EndState4" />
+		<define-sequence name="EndState2" />
+		<define-sequence name="EndState3" />
+		<initial-state>
+			<fork functional-event="G">
+				<path state="success">
+					<collect-expression>
+						<float value="0.9" />
+					</collect-expression>
+					<fork functional-event="B">
+						<path state="success">
+							<collect-expression>
+								<float value="0.7" />
+							</collect-expression>
+							<sequence name="EndState1" />
+						</path>
+						<path state="failure">
+							<collect-expression>
+								<float value="0.3" />
+							</collect-expression>
+							<sequence name="EndState4" />
+						</path>
+					</fork>
+				</path>
+				<path state="failure">
+					<collect-expression>
+						<float value="0.1" />
+					</collect-expression>
+					<fork functional-event="C">
+						<path state="success">
+							<collect-expression>
+								<float value="0.8" />
+							</collect-expression>
+							<sequence name="EndState2" />
+						</path>
+						<path state="failure">
+							<collect-expression>
+								<float value="0.2" />
+							</collect-expression>
+							<sequence name="EndState3" />
+						</path>
+					</fork>
+				</path>
+			</fork>
+		</initial-state>
+	</define-event-tree>
 </opsa-mef>
