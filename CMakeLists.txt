@@ -14,6 +14,7 @@ set (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 add_subdirectory(core)
 add_subdirectory(gui)
 add_subdirectory(3rd-party)
+pybind11_add_module(example example.cpp)
 
 install(TARGETS ${PROJECT_NAME}
         RUNTIME
@@ -27,7 +28,7 @@ install(TARGETS ${PROJECT_NAME}-gui
 
 include(GetPrerequisites)
 get_prerequisites(${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${PROJECT_NAME}-gui.exe DEPENDENCIES 0 0 "" "")
-message(${DEPENDENCIES})
+
 foreach(DEPENDENCY_FILE ${DEPENDENCIES})
     gp_resolve_item("${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${PROJECT_NAME}-gui.exe" "${DEPENDENCY_FILE}" "" "" resolved_file)
     list(APPEND _output ${resolved_file})
