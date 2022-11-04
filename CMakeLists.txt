@@ -14,7 +14,7 @@ set (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 add_subdirectory(core)
 add_subdirectory(gui)
 add_subdirectory(3rd-party)
-pybind11_add_module(example example.cpp)
+add_subdirectory(python)
 
 install(TARGETS ${PROJECT_NAME}
         RUNTIME
