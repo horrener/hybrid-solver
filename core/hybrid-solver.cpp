@@ -3,14 +3,9 @@
 //
 
 #include <boost/program_options.hpp>
-#include <fstream>
 #include <iostream>
-#include <chrono>
 
-#include "parser.h"
-#include "solver.h"
-#include "fault_tree.h"
-#include "event_tree.h"
+#include "analyze.cpp"
 
 namespace po = boost::program_options;
 
@@ -84,58 +79,6 @@ int parse_arguments(int argc, char* argv[], po::variables_map* vm){
     return 0;
 }
 
-void analyze(const std::vector<std::string>& fts, const std::vector<std::string>& ets, bool bdd = false){
-    for (const auto & i : fts) {
-        using namespace core;
-
-        std::string error;
-        auto ft = Parser::openFaultTree(i.data(), error);
-        if (!ft) {
-            std::cout << error << std::endl;
-            continue;
-        }
-
-        Solver solver;
-        if (bdd) {
-            double prob = solver.analyze(ft, Solver::FTSolverType::BDD);
-            std::cout << "Probability (BDD method) of " << ft->name() << ": " << 1 - prob << std::endl;
-
-            /*auto MCSs = solver.findMCS(ft);
-            double prob_ = 0;
-            for (const auto& mcs : MCSs) {
-                double tmp = 1;
-                for (auto basic_event : mcs) {
-                    tmp *= basic_event->prob();
-                }
-                std::cout << tmp << std::endl;
-                prob_ += tmp;
-            }
-            std::cout << prob_ << std::endl;*/
-        } else {
-            double prob = solver.analyze(ft, Solver::FTSolverType::BottomUp);
-            std::cout << "Probability (BottomUp method) of " << ft->name() << ": " << prob << std::endl;
-        }
-        std::cout << std::endl;
-    }
-
-    for (const auto & i : ets) {
-        using namespace core;
-
-        std::string error;
-        auto et = Parser::openEventTree(i.data(), error);
-        if (!et) {
-            std::cout << error << std::endl;
-            continue;
-        }
-
-        auto table = ETSolver::analyze(et);
-
-        std::cout << "Probabilities:\n";
-        for (const auto& it : table)
-            std::cout << it.first << " " << it.second << std::endl;
-    }
-}
-
 void run_ftsolver(const po::variables_map& vm){
     std::vector<std::string> fts, ets;
 
@@ -151,7 +94,8 @@ void run_ftsolver(const po::variables_map& vm){
     if (vm.count("BDD"))
         bdd = true;
 
-    analyze(fts, ets, bdd);
+    core::analyze_ft(fts, bdd);
+    core::analyze_et(ets);
 }
 
 int main(int argc, char* argv[]) {
