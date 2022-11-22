@@ -197,7 +197,7 @@ BDDNode *Solver::bdd_makenode(std::size_t var, BDDNode *high, BDDNode *low) {
 }
 
 BDDNode *Solver::bdd_restrict(BDDNode *subtree, std::size_t var, bool val) {
-    if (subtree == &bdd_false or subtree == &bdd_true)
+    if (subtree == &bdd_false || subtree == &bdd_true)
         return subtree;
 
     if (subtree->var > var)
@@ -222,17 +222,17 @@ BDDNode *Solver::bdd_ite(BDDNode *I, BDDNode *T, BDDNode *E) {
         return E;
     if (T == E)
         return T;
-    if (T == &bdd_true and E == &bdd_false)
+    if (T == &bdd_true && E == &bdd_false)
         return I;
 
     // general cases
     // splitting variable must be the topmost root
     std::size_t split_var;
-    if (I != &bdd_true and I != &bdd_false)
+    if (I != &bdd_true && I != &bdd_false)
         split_var = I->var;
-    if (T != &bdd_true and T != &bdd_false and split_var > T->var)
+    if (T != &bdd_true && T != &bdd_false && split_var > T->var)
         split_var = T->var;
-    if (E != &bdd_true and E != &bdd_false and split_var > E->var)
+    if (E != &bdd_true && E != &bdd_false && split_var > E->var)
         split_var = E->var;
 
     BDDNode *Ixt = bdd_restrict(I, split_var, true);

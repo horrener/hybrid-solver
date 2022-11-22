@@ -24,7 +24,7 @@ FaultTree *Parser::toFaultTree(const pugi::xml_document& doc, std::string& error
     }
 
     pugi::xml_node root = tree.first_child();
-    if (!root or std::string(root.name()) != "define-gate") {
+    if (!root || std::string(root.name()) != "define-gate") {
         error = "Отсутствует корень дерева!";
         return nullptr;
     }
@@ -82,7 +82,7 @@ FaultTree *Parser::toFaultTree(const pugi::xml_document& doc, std::string& error
     }
 
     pugi::xml_node model_data = tree.next_sibling();
-    if (model_data and std::string(model_data.name()) == "model-data") {
+    if (model_data && std::string(model_data.name()) == "model-data") {
         for (pugi::xml_node node = model_data.first_child(); node; node = node.next_sibling()) {
             std::string node_type = node.name();
             if (node_type == "define-basic-event") {
