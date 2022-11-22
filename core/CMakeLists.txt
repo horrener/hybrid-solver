@@ -7,12 +7,13 @@ add_library(pugixml SHARED ${pugixml_src})
 
 set(core_src parser.cpp
         fault_tree.cpp
+        analyze.cpp
         event.h
         solver.cpp
         event_tree.h)
 
 add_library(core SHARED ${core_src})
-target_link_libraries(core PRIVATE pugixml)
+target_link_libraries(core PUBLIC pugixml)
 
 set(Boost_DEBUG ON)
 set(Boost_ARCHITECTURE "-x64")
