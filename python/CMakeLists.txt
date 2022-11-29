@@ -20,5 +20,5 @@ if (UNIX)
     set_target_properties(core_static PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
 endif()
 
-pybind11_add_module(example example.cpp)
-target_link_libraries(example PUBLIC core_static)
+pybind11_add_module(py_hybrid_solver hybrid_solver.cpp)
+target_link_libraries(py_hybrid_solver PUBLIC core_static)

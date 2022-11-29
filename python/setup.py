@@ -126,18 +126,18 @@ class CMakeBuild(build_ext):
             ["cmake", ext.sourcedir] + cmake_args, cwd=build_temp, check=True
         )
         subprocess.run(
-            ["cmake", "--build", ".", '--target', 'example'] + build_args, cwd=build_temp, check=True
+            ["cmake", "--build", ".", '--target', 'py_hybrid_solver'] + build_args, cwd=build_temp, check=True
         )
 
 
 kwargs = dict(
-    name='example',
+    name='py_hybrid_solver',
     version='0.0.1',
     author='Artour Karimov',
     author_email='',
-    description='A test project using pybind11 and CMake',
+    description='Just a proof of concept',
     long_description='',
-    ext_modules=[CMakeExtension('example')],
+    ext_modules=[CMakeExtension('py_hybrid_solver')],
     cmdclass=dict(build_ext=CMakeBuild),
     zip_safe=False,
 )

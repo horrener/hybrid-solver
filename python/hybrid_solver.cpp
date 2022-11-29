@@ -8,7 +8,7 @@
 
 namespace py = pybind11;
 
-PYBIND11_MODULE(example, m) {
+PYBIND11_MODULE(py_hybrid_solver, m) {
     m.def("analyze_ft", &core::analyze_ft);
     m.def("analyze_et", &core::analyze_et);
 }
