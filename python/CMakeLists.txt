@@ -15,5 +15,10 @@ set(core_src ../core/parser.cpp
 add_library(core_static STATIC ${core_src})
 target_link_libraries(core_static PUBLIC pugixml_static)
 
+if (UNIX)
+    set_target_properties(pugixml_static PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
+    set_target_properties(core_static PROPERTIES POSITION_INDEPENDENT_CODE TRUE)
+endif()
+
 pybind11_add_module(example example.cpp)
 target_link_libraries(example PUBLIC core_static)
