@@ -9,6 +9,7 @@
 #include "event_tree.h"
 #include "scene.h"
 #include "computewindow.h"
+#include "dialogs.h"
 
 #include "ui/ui_mainwindow.h"
 
@@ -138,6 +139,16 @@ void MainWindow::createMenus() {
     QObject::connect(calcAct, &QAction::triggered, this, &MainWindow::compute);
     menuBar()->addAction(calcAct);
 
+    auto settingsMenu = ui->menubar->addMenu(tr("Settings"));
+    auto languageAct = new QAction(tr("Language"), this);
+    QObject::connect(languageAct, &QAction::triggered, this, [&]() {
+            auto dialog = new LangDialog(_lang);
+            if (dialog->exec() == QDialog::Rejected)
+                return;
+            _lang = dialog->language();
+            saveConfigFile();
+    });
+    settingsMenu->addAction(languageAct);
 
     auto aboutMenu = ui->menubar->addMenu(tr("Help"));
     auto aboutProgramAct = new QAction(QIcon(":/icons/about_action.svg"), tr("About"), this);

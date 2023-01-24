@@ -10,9 +10,11 @@
 
 #include "ui/ui_addgatedialog.h"
 #include "ui/ui_addbasiceventdialog.h"
+#include "ui/ui_langdialog.h"
 
 #include <QFileDialog>
 #include <QMessageBox>
+#include <utility>
 
 namespace gui {
 
@@ -269,4 +271,40 @@ Event *AddForkSequenceDialog::event() {
     }
     return nullptr;
 }
+
+LangDialog::LangDialog(QString current_language, QWidget *parent)
+    : QDialog(parent), _current_lang(std::move(current_language)), ui(new Ui::LangDialog) {
+    ui->setupUi(this);
+
+    if (_current_lang == "en")
+        ui->englishRb->setChecked(true);
+    else
+        ui->russianRb->setChecked(true);
+
+    QObject::connect(ui->okBtn, &QPushButton::clicked, this, [&]() {
+        _chosen_lang = ui->englishRb->isChecked() ? "en" : "ru";
+
+        if (_current_lang == _chosen_lang) {
+            reject();
+            return;
+        }
+
+        QMessageBox msg;
+        QString text = _chosen_lang == "en" ? "Restart required to complete changes" : "Необходима перезагрузка чтобы изменения вступили в силу";
+        msg.setText(text);
+        msg.setWindowTitle(_chosen_lang == "en" ? "Warning" : "Предупреждение");
+        msg.setStandardButtons(QMessageBox::Ok);
+        msg.setIcon(QMessageBox::Warning);
+        msg.exec();
+        accept();
+    });
+    QObject::connect(ui->cancelBtn, &QPushButton::clicked, this, &QDialog::reject);
+
+
+}
+
+QString LangDialog::language() const {
+    return _chosen_lang;
+}
+
 }// namespace gui

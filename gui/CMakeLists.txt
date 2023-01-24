@@ -19,7 +19,8 @@ set(ui_files ui/addbasiceventdialog.ui
         ui/addgatedialog.ui
         ui/computeetwindow.ui
         ui/computeftwindow.ui
-        ui/mainwindow.ui)
+        ui/mainwindow.ui
+        ui/langdialog.ui)
 
 set(APP_ICON ${CMAKE_CURRENT_SOURCE_DIR}/icons/appicon.rc)
 

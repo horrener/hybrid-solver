@@ -17,9 +17,12 @@
    <item>
     <widget class="QGroupBox" name="groupBox">
      <property name="title">
-      <string>Метод</string>
+      <string>Method</string>
      </property>
      <layout class="QVBoxLayout" name="verticalLayout_2">
+      <property name="leftMargin">
+       <number>20</number>
+      </property>
       <item alignment="Qt::AlignLeft">
        <widget class="QRadioButton" name="bddRb">
         <property name="layoutDirection">

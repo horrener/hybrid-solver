@@ -16,6 +16,7 @@ QT_BEGIN_NAMESPACE
 namespace Ui {
 class AddGateDialog;
 class AddBasicEventDialog;
+class LangDialog;
 }
 QT_END_NAMESPACE
 
@@ -91,6 +92,20 @@ private:
     QPushButton* _cancelBtn;
 
     Path* _src;
+};
+
+class LangDialog : public QDialog {
+    Q_OBJECT
+public:
+    explicit LangDialog(QString current_language, QWidget* parent = nullptr);
+
+    [[nodiscard]] QString language() const;
+
+    Ui::LangDialog* ui;
+
+private:
+    QString _chosen_lang;
+    QString _current_lang;
 };
 
 }// namespace gui
