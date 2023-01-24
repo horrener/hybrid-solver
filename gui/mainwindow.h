@@ -10,6 +10,7 @@
 #include <QMenu>
 #include <QToolButton>
 #include <QSpinBox>
+#include <QTranslator>
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -47,6 +48,7 @@ private:
 
     void saveConfigFile();
     void loadConfigFile();
+    void loadTranslation();
     void addToRecent(QString path, bool save = false, bool newly = true);
     void clearRecent();
 
@@ -92,8 +94,11 @@ private:
     std::unordered_map<QAction*, QString> _recent_trees_actions_paths;
     QMenu* _recent_trees_menu;
 
+    QTranslator _translator;
+
     QString _configFilePath = "config.json";
     QString _fileDialogDir = "";
+    QString _lang = "";
 };
 
 } // gui

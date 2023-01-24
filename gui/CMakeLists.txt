@@ -15,9 +15,20 @@ set(gui main.cpp
         computewindow.cpp
         icons/resources.qrc)
 
+set(ui_files ui/addbasiceventdialog.ui
+        ui/addgatedialog.ui
+        ui/computeetwindow.ui
+        ui/computeftwindow.ui
+        ui/mainwindow.ui)
+
 set(APP_ICON ${CMAKE_CURRENT_SOURCE_DIR}/icons/appicon.rc)
 
-add_executable(${PROJECT_NAME}-gui WIN32 ${APP_ICON} ${gui})
+find_package(Qt6 REQUIRED COMPONENTS LinguistTools)
+
+qt_create_translation(QM_FILES ru_RU.ts ${gui} ${ui_files})
+install(FILES ${QM_FILES} DESTINATION translations COMPONENT gui)
+
+add_executable(${PROJECT_NAME}-gui WIN32 ${APP_ICON} ${gui} ${QM_FILES})
 
 # https://github.com/rajeevdev/KDStateMachineEditorEx/blob/29decec6b2f1acfe4c335fe2b0ef16185b512d35/cmake/FindGraphviz.cmake
 find_package(Graphviz REQUIRED)

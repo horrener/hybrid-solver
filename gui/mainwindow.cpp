@@ -29,12 +29,16 @@
 #include <QTabBar>
 #include <QMessageBox>
 #include <QStyle>
+#include <QDebug>
 
 
 namespace gui {
 
 MainWindow::MainWindow(QWidget *parent) : QMainWindow(parent), ui(new Ui::MainWindow) {
     ui->setupUi(this);
+
+    loadConfigFile();
+    loadTranslation();
 
     createMenus();
     createToolButtons();
@@ -48,7 +52,7 @@ MainWindow::~MainWindow() {
 }
 
 void MainWindow::createMenus() {
-    auto fileMenu = ui->menubar->addMenu("&Файл");
+    auto fileMenu = ui->menubar->addMenu(tr("&Файл"));
     auto newAct = new QAction(style()->standardIcon(QStyle::SP_FileDialogNewFolder), "Новый", this);
     newAct->setShortcut(QKeySequence::New);
     QObject::connect(newAct, &QAction::triggered, this, &MainWindow::newTree);
@@ -60,7 +64,6 @@ void MainWindow::createMenus() {
     fileMenu->addAction(openAct);
 
     _recent_trees_menu = fileMenu->addMenu("Последние");
-    loadConfigFile();
     for (auto path: _recent_trees_paths)
         addToRecent(path, false, false);
     _recent_trees_menu->addSeparator();
@@ -313,9 +316,28 @@ void MainWindow::saveConfigFile() {
         paths.push_back(path.toStdString());
     j["recent_trees"] = paths;
 
+    j["lang"] = _lang.toStdString();
+
     std::ofstream stream(_configFilePath.toStdString());
     stream << j;
     stream.close();
+}
+
+void MainWindow::loadTranslation() {
+    // TODO: preferably make it on main.cpp level
+
+    if (_lang.isEmpty()) {
+        auto lang = QLocale::system().name();
+        if (lang.startsWith("ru"))
+            _lang = lang;
+        else
+            _lang = "en";
+    }
+    if (_lang == "en")
+        return;
+
+    _translator.load("../gui/ru_RU.ts");
+    QApplication::installTranslator(&_translator);
 }
 
 void MainWindow::loadConfigFile() {
@@ -334,6 +356,9 @@ void MainWindow::loadConfigFile() {
 
     auto file_dialog_dir = j["file_dialog_dir"].get<std::string>();
     _fileDialogDir = QString::fromStdString(file_dialog_dir);
+
+    auto lang = j["lang"].get<std::string>();
+    _lang = QString::fromStdString(lang);
 }
 
 void MainWindow::addToRecent(QString path, bool save, bool newly) {
@@ -521,7 +546,7 @@ void MainWindow::createToolButtons() {
     newBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     newBtn->setIcon(QIcon(":/icons/new.svg"));
     newBtn->setIconSize(btnSize);
-    newBtn->setText("Новый");
+    newBtn->setText(tr("Новый"));
     ui->buttonsLayout->addWidget(newBtn);
 
     openBtn = new QToolButton(this);
