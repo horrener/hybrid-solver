@@ -7,11 +7,11 @@
     <x>0</x>
     <y>0</y>
     <width>333</width>
-    <height>149</height>
+    <height>156</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string>Окно расчета</string>
+   <string>Compute Window</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
    <item>
@@ -48,7 +48,7 @@
      <item>
       <widget class="QLabel" name="label_2">
        <property name="text">
-        <string>Вероятность</string>
+        <string>Probability</string>
        </property>
       </widget>
      </item>
@@ -79,14 +79,14 @@
      <item>
       <widget class="QPushButton" name="computeBtn">
        <property name="text">
-        <string>Рассчитать</string>
+        <string>Compute</string>
        </property>
       </widget>
      </item>
      <item>
       <widget class="QPushButton" name="closeBtn">
        <property name="text">
-        <string>Закрыть</string>
+        <string>Close</string>
        </property>
       </widget>
      </item>

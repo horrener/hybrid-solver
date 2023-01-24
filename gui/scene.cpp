@@ -29,8 +29,7 @@ void FTScene::mousePressEvent(QGraphicsSceneMouseEvent *event) {
         if (event->button() == Qt::RightButton) {
             QMenu menu;
             if (node->type_() == "Gate")
-                menu.addAction("Добавить");
-            menu.addAction("42");
+                menu.addAction(tr("Add"));
             menu.exec(QCursor::pos());
         }
     }

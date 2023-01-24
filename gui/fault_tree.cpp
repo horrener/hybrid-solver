@@ -38,7 +38,7 @@ FaultTree::FaultTree(FTScene *scene)
       _graph(agopen((char*)"untitled", Agdirected, nullptr)),
       _min(_scene->sceneRect().width() + 100, _scene->sceneRect().height() + 100), _max(-1, -1)
 {
-    auto root = new core::Gate(core::Gate::OR, "Главное событие");
+    auto root = new core::Gate(core::Gate::OR, tr("Top event").toStdString());
     _fault_tree = new core::FaultTree("untitled", root);
 
     _root = new Gate(root, nullptr);
@@ -165,12 +165,12 @@ void FaultTree::addNode() {
         return;
 
     bool ok;
-    auto item = QInputDialog::getItem(nullptr, "Вид", "Укажите вид вершины", types, 0, false, &ok);
+    auto item = QInputDialog::getItem(nullptr, tr("type"), tr("Specify type of the node"), types, 0, false, &ok);
     if (!ok or item.isEmpty())
         return;
 
     auto parent_gate = dynamic_cast<Gate*>(selected);
-    if (item == "Промежуточное событие") {
+    if (item == tr("Intermediate event")) {
         auto dialog = new AddGateDialog(parent_gate, operators);
         if (dialog->exec() == QDialog::Rejected)
             return;
@@ -178,8 +178,8 @@ void FaultTree::addNode() {
         auto gate = dialog->gate();
         if (gate->gate()->name().empty()) {
             QMessageBox msg;
-            msg.setText("Поле имени не может быть пустым!");
-            msg.setWindowTitle("Ошибка");
+            msg.setText(tr("Name field cannot be empty"));
+            msg.setWindowTitle(tr("Error"));
             msg.setStandardButtons(QMessageBox::Ok);
             msg.setIcon(QMessageBox::Warning);
             msg.exec();
@@ -190,7 +190,7 @@ void FaultTree::addNode() {
         render();
 
         emit changed();
-    } else if (item == "Базовое событие") {
+    } else if (item == tr("Basic event")) {
         auto dialog = new AddBasicEventDialog(parent_gate);
         if (dialog->exec() == QDialog::Rejected)
             return;
@@ -198,8 +198,8 @@ void FaultTree::addNode() {
         auto basic_event = dialog->basicEvent();
         if (basic_event->basicEvent()->name().empty()) {
             QMessageBox msg;
-            msg.setText("Поле имени не может быть пустым!");
-            msg.setWindowTitle("Ошибка");
+            msg.setText(tr("Name field cannot be empty"));
+            msg.setWindowTitle(tr("Error"));
             msg.setStandardButtons(QMessageBox::Ok);
             msg.setIcon(QMessageBox::Warning);
             msg.exec();
@@ -221,9 +221,9 @@ void FaultTree::removeNode() {
     auto name = QString::fromStdString(selected->node()->name());
     QMessageBox msgBox;
     msgBox.setIcon(QMessageBox::Warning);
-    msgBox.setText("Вы уверены, что хотите удалить вершину \"" + name + "\"?");
+    msgBox.setText(tr("Are you sure you want to remove the node \"") + name + "\"?");
     msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel);
-    msgBox.setWindowTitle("Предупреждение");
+    msgBox.setWindowTitle(tr("Warning"));
     int ret = msgBox.exec();
 
     if (ret == QMessageBox::Cancel || ret == QMessageBox::No)
@@ -250,8 +250,8 @@ void FaultTree::changeNode() {
         auto new_gate = dialog->gate();
         if (new_gate->gate()->name().empty()) {
             QMessageBox msg;
-            msg.setText("Поле имени не может быть пустым!");
-            msg.setWindowTitle("Ошибка");
+            msg.setText(tr("Name field cannot be empty"));
+            msg.setWindowTitle(tr("Error"));
             msg.setStandardButtons(QMessageBox::Ok);
             msg.setIcon(QMessageBox::Warning);
             msg.exec();
@@ -277,8 +277,8 @@ void FaultTree::changeNode() {
         auto new_basic_event = dialog->basicEvent();
         if (new_basic_event->basicEvent()->name().empty()) {
             QMessageBox msg;
-            msg.setText("Поле имени не может быть пустым!");
-            msg.setWindowTitle("Ошибка");
+            msg.setText(tr("Name field cannot be empty"));
+            msg.setWindowTitle(tr("Error"));
             msg.setStandardButtons(QMessageBox::Ok);
             msg.setIcon(QMessageBox::Warning);
             msg.exec();
@@ -299,8 +299,8 @@ void FaultTree::changeNode() {
 
 void FaultTree::popupNoSelectedNodeMsg() {
     QMessageBox msg;
-    msg.setText("Не выбрана вершина, над которой нужно произвести действие!");
-    msg.setWindowTitle("Ошибка");
+    msg.setText(tr("You must choose node first before applying action"));
+    msg.setWindowTitle(tr("Error"));
     msg.setStandardButtons(QMessageBox::Ok);
     msg.setIcon(QMessageBox::Warning);
     msg.exec();
@@ -384,10 +384,10 @@ bool FaultTree::readyToBeSolved() {
 bool FaultTree::readyToBeSolved(Gate *gate) {
     if (gate->children().size() < 2) {
         QMessageBox msg;
-        msg.setText("Промежуточное событие " +
+        msg.setText(tr("Intermediate event ") +
                     QString::fromStdString(gate->gate()->name()) +
-                    " имеет меньше двух потомков! Расчет невозможен!");
-        msg.setWindowTitle("Ошибка");
+                    tr(" has less than 2 children! Calculation aborted."));
+        msg.setWindowTitle(tr("Error"));
         msg.setStandardButtons(QMessageBox::Ok);
         msg.setIcon(QMessageBox::Warning);
         msg.exec();

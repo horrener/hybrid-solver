@@ -47,14 +47,14 @@
      <item>
       <widget class="QPushButton" name="computeBtn">
        <property name="text">
-        <string>Рассчитать</string>
+        <string>Compute</string>
        </property>
       </widget>
      </item>
      <item>
       <widget class="QPushButton" name="closeBtn">
        <property name="text">
-        <string>Закрыть</string>
+        <string>Close</string>
        </property>
       </widget>
      </item>

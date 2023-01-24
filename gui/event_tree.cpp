@@ -40,12 +40,12 @@ EventTree::EventTree(ETScene *scene)
     : Tree(""), _scene(scene),
       _min(_scene->sceneRect().width() + 100, _scene->sceneRect().height() + 100), _max(-1, -1)
 {
-    auto coreInitEvent = new core::InitEvent("Инициирующее событие");
+    auto coreInitEvent = new core::InitEvent(QObject::tr("Initial event").toStdString());
     _init_event = new InitEvent(coreInitEvent);
     _scene->addItem(_init_event);
     _events.push_back(_init_event);
 
-    auto coreFuncEvent = new core::FuncEvent("Фукциональное событие");
+    auto coreFuncEvent = new core::FuncEvent(QObject::tr("Functional event").toStdString());
     auto funcEvent = new FuncEvent(coreFuncEvent, nullptr);
     _scene->addItem(funcEvent);
     _events.push_back(funcEvent);
@@ -275,7 +275,7 @@ void EventTree::moveSequencesToMostRight() {
 void EventTree::popUpMessageBox(const QString& text) {
     QMessageBox msg;
     msg.setText(text);
-    msg.setWindowTitle("Ошибка");
+    msg.setWindowTitle(tr("Error"));
     msg.setStandardButtons(QMessageBox::Ok);
     msg.setIcon(QMessageBox::Warning);
     msg.exec();
@@ -284,7 +284,7 @@ void EventTree::popUpMessageBox(const QString& text) {
 Event* EventTree::checkForSelectedNode() {
     auto selected = _scene->selectedItem();
     if (!selected)
-        popUpMessageBox("Не выбрана вершина, над которой нужно произвести действие!");
+        popUpMessageBox(tr("You must choose node first before applying action"));
 
     return selected;
 }
@@ -297,7 +297,7 @@ void EventTree::addNode() {
     if (auto path = dynamic_cast<Path*>(selected))
     {
         if (path->fork() || path->sequence()) {
-            popUpMessageBox("Нельзя добавить вершину, т.к. у вершины уже есть предок! Необходимо удалить его сначала!");
+            popUpMessageBox(tr("It's forbade for this kind of node to have two or more parents! First you have to delete the existing one!"));
             return;
         }
 
@@ -324,15 +324,15 @@ void EventTree::addNode() {
     if (auto funcEvent = dynamic_cast<FuncEvent*>(selected))
     {
         if (funcEvent->successPath() && funcEvent->failurePath()) {
-            popUpMessageBox("Нельзя добавить более двух путей для текущего функционального события! Удалите как минимум один!");
+            popUpMessageBox(tr("It's forbade to add more than two paths for the functional event! First delete at least one!"));
             return;
         }
 
         QStringList states_str;
         if (!funcEvent->successPath())
-            states_str.append("Успех");
+            states_str.append(tr("Success"));
         if (!funcEvent->failurePath())
-            states_str.append("Отказ");
+            states_str.append(tr("Failure"));
 
         auto dialog = new AddPathDialog(funcEvent, states_str);
         if (dialog->exec() == QDialog::Rejected)
@@ -369,9 +369,9 @@ void EventTree::removeNode() {
 
     QMessageBox msgBox;
     msgBox.setIcon(QMessageBox::Warning);
-    msgBox.setText("Вы уверены, что хотите удалить вершину?");
+    msgBox.setText(tr("Are you sure you want to remove the node?"));
     msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel);
-    msgBox.setWindowTitle("Предупреждение");
+    msgBox.setWindowTitle(tr("Warning"));
     int ret = msgBox.exec();
 
     _scene->setSelected(nullptr);
@@ -393,7 +393,7 @@ void EventTree::changeNode() {
     if (auto named_event = dynamic_cast<NamedEvent*>(selected))
     {
         bool ok;
-        QString new_name = QInputDialog::getText(nullptr, "Ввод", "Введите новое имя:", QLineEdit::Normal, nullptr, &ok);
+        QString new_name = QInputDialog::getText(nullptr, tr("Input"), tr("Enter new name:"), QLineEdit::Normal, nullptr, &ok);
         if (ok && !new_name.isEmpty()) {
             named_event->setName(new_name);
 
@@ -409,11 +409,11 @@ void EventTree::changeNode() {
 
         QStringList states_str;
         if (parentFuncEvent->paths().size() == 1)
-            states_str.append({"Успех", "Отказ"});
+            states_str.append({tr("Success"), tr("Failure")});
         else if (path->path()->state() == core::Path::State::Success)
-            states_str.append("Успех");
+            states_str.append(tr("Success"));
         else if (path->path()->state() == core::Path::State::Failure)
-            states_str.append("Отказ");
+            states_str.append(tr("Failure"));
 
         auto dialog = new AddPathDialog(parentFuncEvent, states_str);
         if (dialog->exec() == QDialog::Rejected)
@@ -489,14 +489,14 @@ bool EventTree::readyToBeSolved() {
     {
         if (auto fork = dynamic_cast<FuncEvent*>(event))
             if (fork->paths().size() != 2) {
-                popUpMessageBox("Фукциональное событие " + fork->name() +
-                                " имеет меньше двух путей! Расчет невозможен!");
+                popUpMessageBox(tr("Functional event ") + fork->name() +
+                                tr("has less than 2 paths! Calculation aborted."));
                 return false;
             }
 
         if (auto path = dynamic_cast<Path*>(event))
             if (!path->sequence() && !path->fork()) {
-                popUpMessageBox("У пути отсутствует потомок! Расчет невозможен!");
+                popUpMessageBox(tr("Path does not have a child! Calculation aborted."));
                 return false;
             }
     }

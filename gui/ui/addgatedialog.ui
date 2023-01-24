@@ -31,7 +31,7 @@
         </font>
        </property>
        <property name="text">
-        <string>Родитель</string>
+        <string>Parent</string>
        </property>
       </widget>
      </item>
@@ -63,7 +63,7 @@
         </font>
        </property>
        <property name="text">
-        <string>Оператор</string>
+        <string>Operator</string>
        </property>
       </widget>
      </item>
@@ -102,7 +102,7 @@
         </font>
        </property>
        <property name="text">
-        <string>Имя</string>
+        <string>Name</string>
        </property>
       </widget>
      </item>
@@ -136,7 +136,7 @@
      <item>
       <widget class="QPushButton" name="cancelBtn">
        <property name="text">
-        <string>Отменить</string>
+        <string>Cancel</string>
        </property>
       </widget>
      </item>

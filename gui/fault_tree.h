@@ -103,8 +103,8 @@ private:
 
     std::unordered_map<std::string, std::pair<Agnode_s*, QGraphicsItem*>> _nodes;
 
-    const QStringList types = { "Промежуточное событие", "Базовое событие" };
-    const QStringList operators = { "И", "ИЛИ" };
+    const QStringList types = { tr("Intermediate event"), tr("Basic event") };
+    const QStringList operators = { tr("AND"), tr("OR") };
 };
 
 }// namespace gui

@@ -25,7 +25,7 @@ AddGateDialog::AddGateDialog(Gate* src, const QStringList& operators, bool chang
     if (!change)
         ui->parentLe->setText(QString::fromStdString(src->node()->name()));
     else {
-        this->setWindowTitle("Изменить");
+        this->setWindowTitle(tr("Alter"));
 
         if (src->parent())
             ui->parentLe->setText(QString::fromStdString(src->parent()->node()->name()));
@@ -48,9 +48,9 @@ AddGateDialog::AddGateDialog(Gate* src, const QStringList& operators, bool chang
 Gate *AddGateDialog::gate() {
     std::string operator_str = ui->operatorCb->currentText().toStdString();
     core::Gate::Operator operator_;
-    if (operator_str == "И")
+    if (operator_str == tr("AND").toStdString())
         operator_ = core::Gate::AND;
-    else if (operator_str == "ИЛИ")
+    else if (operator_str == tr("OR").toStdString())
         operator_ = core::Gate::OR;
     else
         throw std::bad_exception();
@@ -68,7 +68,7 @@ AddBasicEventDialog::AddBasicEventDialog(Gate *src, BasicEvent* basic_event, boo
     if (!change)
         ui->parentLe->setText(QString::fromStdString(src->node()->name()));
     else {
-        this->setWindowTitle("Изменить");
+        this->setWindowTitle(tr("Alter"));
         ui->parentLe->setText(QString::fromStdString(basic_event->parent()->node()->name()));
         ui->nameLe->setText(QString::fromStdString(basic_event->node()->name()));
         ui->probSb->setValue(basic_event->basicEvent()->prob());
@@ -90,7 +90,7 @@ BasicEvent *AddBasicEventDialog::basicEvent() {
 
 AddPathDialog::AddPathDialog(FuncEvent *src, const QStringList& states, QWidget *parent)
     : QDialog(parent), _src(src) {
-    this->setWindowTitle("Добавить путь");
+    this->setWindowTitle(tr("Add path"));
     this->setMinimumWidth(500);
 
     _layout = new QVBoxLayout();
@@ -101,7 +101,7 @@ AddPathDialog::AddPathDialog(FuncEvent *src, const QStringList& states, QWidget 
     _layout->addWidget(_statesCb);
 
     _typeCb = new QComboBox();
-    _typeCb->addItems({"Дерево отказов", "Вероятность"});
+    _typeCb->addItems({tr("Fault tree"), tr("Probability")});
     _layout->addWidget(_typeCb);
 
     _ftPage = new QWidget(this);
@@ -112,7 +112,7 @@ AddPathDialog::AddPathDialog(FuncEvent *src, const QStringList& states, QWidget 
     _browseBtn = new QPushButton();
     _browseBtn->setText("...");
     QObject::connect(_browseBtn, &QPushButton::clicked, this, [&]() {
-        auto path = QFileDialog::getOpenFileName(this, "Выберите файл", "", "XML files (*.xml *.txt)");
+        auto path = QFileDialog::getOpenFileName(this, tr("Choose file"), "", "XML files (*.xml *.txt)");
         if (path == "")
             return;
 
@@ -122,7 +122,7 @@ AddPathDialog::AddPathDialog(FuncEvent *src, const QStringList& states, QWidget 
     pathLayout->addWidget(_pathLe);
     pathLayout->addWidget(_browseBtn);
 
-    _ftPageLayout->addRow("Расположение", pathLayout);
+    _ftPageLayout->addRow(tr("Location"), pathLayout);
     _ftPage->setLayout(_ftPageLayout);
 
     _probPage = new QWidget(this);
@@ -133,7 +133,7 @@ AddPathDialog::AddPathDialog(FuncEvent *src, const QStringList& states, QWidget 
     _probSb->setDecimals(5);
     _probSb->setSingleStep(0.0001);
     _probSb->setValue(0.1);
-    _probPageLayout->addRow("Вероятность", _probSb);
+    _probPageLayout->addRow(tr("Probability"), _probSb);
     _probPage->setLayout(_probPageLayout);
 
     _stackedLayout = new QStackedLayout();
@@ -142,14 +142,14 @@ AddPathDialog::AddPathDialog(FuncEvent *src, const QStringList& states, QWidget 
     _layout->addItem(_stackedLayout);
 
     QObject::connect(_typeCb, QOverload<const QString&>::of(&QComboBox::textActivated), this, [&](const QString& type_) {
-         if (type_ == "Дерево отказов")
+         if (type_ == tr("Fault tree"))
              _stackedLayout->setCurrentIndex(0);
-         else if (type_ == "Вероятность")
+         else if (type_ == tr("Probability"))
              _stackedLayout->setCurrentIndex(1);
     });
 
     _okBtn = new QPushButton("OK", this);
-    _cancelBtn = new QPushButton("Отменить", this);
+    _cancelBtn = new QPushButton(tr("Cancel"), this);
     QObject::connect(_okBtn, &QPushButton::clicked, this, &QDialog::accept);
     QObject::connect(_cancelBtn, &QPushButton::clicked, this, &QDialog::reject);
 
@@ -162,17 +162,17 @@ AddPathDialog::AddPathDialog(FuncEvent *src, const QStringList& states, QWidget 
 
 Path *AddPathDialog::path() {
     core::Path::State state;
-    if (_statesCb->currentText() == "Успех")
+    if (_statesCb->currentText() == tr("Success"))
         state = core::Path::State::Success;
-    else if (_statesCb->currentText() == "Отказ")
+    else if (_statesCb->currentText() == tr("Failure"))
         state = core::Path::State::Failure;
 
-    if (_typeCb->currentText() == "Дерево отказов")
+    if (_typeCb->currentText() == tr("Fault tree"))
     {
         if (_pathLe->text().isEmpty()) {
             QMessageBox msg;
-            msg.setText("Путь к дереву отказов не можеть быть пустым!");
-            msg.setWindowTitle("Ошибка");
+            msg.setText(tr("Path to fault tree location cannot be empty"));
+            msg.setWindowTitle(tr("Error"));
             msg.setStandardButtons(QMessageBox::Ok);
             msg.setIcon(QMessageBox::Warning);
             msg.exec();
@@ -184,7 +184,7 @@ Path *AddPathDialog::path() {
         if (!ft) {
             QMessageBox msg;
             msg.setText(QString::fromStdString(error));
-            msg.setWindowTitle("Ошибка");
+            msg.setWindowTitle(tr("Error"));
             msg.setStandardButtons(QMessageBox::Ok);
             msg.setIcon(QMessageBox::Warning);
             msg.exec();
@@ -196,12 +196,12 @@ Path *AddPathDialog::path() {
         core_path->setFaultTreeSavePath(_pathLe->text().toStdString());
         return path;
     }
-    else if (_typeCb->currentText() == "Вероятность")
+    else if (_typeCb->currentText() == tr("Probability"))
     {
         if (_probSb->value() < 0 || _probSb->value() > 1) {
             QMessageBox msg;
-            msg.setText("Значение вероятности должно быть в промежутке между 0 и 1!");
-            msg.setWindowTitle("Ошибка");
+            msg.setText(tr("The probability value must be between 0 and 1 range!"));
+            msg.setWindowTitle(tr("Error"));
             msg.setStandardButtons(QMessageBox::Ok);
             msg.setIcon(QMessageBox::Warning);
             msg.exec();
@@ -216,24 +216,24 @@ Path *AddPathDialog::path() {
 }
 AddForkSequenceDialog::AddForkSequenceDialog(Path *src, QWidget *parent)
     : QDialog(parent), _src(src) {
-    this->setWindowTitle("Добавить предка");
+    this->setWindowTitle(tr("Add child"));
     this->setMinimumWidth(400);
 
     _layout = new QVBoxLayout();
     setLayout(_layout);
 
     _typeCb = new QComboBox();
-    _typeCb->addItems({"Конечное событие", "Функциональное событие"});
+    _typeCb->addItems({tr("Outcome event"), tr("Functional event")});
 
     _nameLe = new QLineEdit();
 
     auto formLayout = new QFormLayout(this);
-    formLayout->addRow("Тип", _typeCb);
-    formLayout->addRow("Имя", _nameLe);
+    formLayout->addRow(tr("Type"), _typeCb);
+    formLayout->addRow(tr("Name"), _nameLe);
     _layout->addLayout(formLayout);
 
     _okBtn = new QPushButton("OK", this);
-    _cancelBtn = new QPushButton("Отменить", this);
+    _cancelBtn = new QPushButton(tr("Cancel"), this);
     QObject::connect(_okBtn, &QPushButton::clicked, this, &QDialog::accept);
     QObject::connect(_cancelBtn, &QPushButton::clicked, this, &QDialog::reject);
 
@@ -247,21 +247,21 @@ AddForkSequenceDialog::AddForkSequenceDialog(Path *src, QWidget *parent)
 Event *AddForkSequenceDialog::event() {
     if (_nameLe->text().isEmpty()) {
         QMessageBox msg;
-        msg.setText("Имя не может быть пустым!");
-        msg.setWindowTitle("Ошибка");
+        msg.setText(tr("Name field cannot be empty!"));
+        msg.setWindowTitle(tr("Error"));
         msg.setStandardButtons(QMessageBox::Ok);
         msg.setIcon(QMessageBox::Warning);
         msg.exec();
         return nullptr;
     }
 
-    if (_typeCb->currentText() == "Конечное событие")
+    if (_typeCb->currentText() == tr("Outcome event"))
     {
         auto core_sequence = new core::Sequence(_nameLe->text().toStdString());
         auto sequence = new Sequence(core_sequence, _src);
         return sequence;
     }
-    else if (_typeCb->currentText() == "Функциональное событие")
+    else if (_typeCb->currentText() == tr("Functional event"))
     {
         auto core_fork = new core::FuncEvent(_nameLe->text().toStdString());
         auto fork = new FuncEvent(core_fork, _src);

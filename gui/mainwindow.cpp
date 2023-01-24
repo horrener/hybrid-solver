@@ -52,41 +52,41 @@ MainWindow::~MainWindow() {
 }
 
 void MainWindow::createMenus() {
-    auto fileMenu = ui->menubar->addMenu(tr("&Файл"));
-    auto newAct = new QAction(style()->standardIcon(QStyle::SP_FileDialogNewFolder), "Новый", this);
+    auto fileMenu = ui->menubar->addMenu(tr("File"));
+    auto newAct = new QAction(style()->standardIcon(QStyle::SP_FileDialogNewFolder), tr("New"), this);
     newAct->setShortcut(QKeySequence::New);
     QObject::connect(newAct, &QAction::triggered, this, &MainWindow::newTree);
     fileMenu->addAction(newAct);
 
-    auto openAct = new QAction(style()->standardIcon(QStyle::SP_DialogOpenButton), "Открыть", this);
+    auto openAct = new QAction(style()->standardIcon(QStyle::SP_DialogOpenButton), tr("Open"), this);
     openAct->setShortcut(QKeySequence::Open);
     QObject::connect(openAct, &QAction::triggered, this, &MainWindow::openTree);
     fileMenu->addAction(openAct);
 
-    _recent_trees_menu = fileMenu->addMenu("Последние");
+    _recent_trees_menu = fileMenu->addMenu(tr("Recent"));
     for (auto path: _recent_trees_paths)
         addToRecent(path, false, false);
     _recent_trees_menu->addSeparator();
-    auto clearAct = new QAction("Очистить", this);
+    auto clearAct = new QAction(tr("Clear"), this);
     QObject::connect(clearAct, &QAction::triggered, this, &MainWindow::clearRecent);
     _recent_trees_menu->addAction(clearAct);
     fileMenu->addSeparator();
 
-    auto saveAct = new QAction(style()->standardIcon(QStyle::SP_DialogSaveButton), "Сохранить", this);
+    auto saveAct = new QAction(style()->standardIcon(QStyle::SP_DialogSaveButton), tr("Save"), this);
     saveAct->setShortcut(QKeySequence::Save);
     QObject::connect(saveAct, &QAction::triggered, this, [&]() {
         saveTree(ui->tabWidget->currentIndex());
     });
     fileMenu->addAction(saveAct);
 
-    auto saveAsAct = new QAction("Сохранить как", this);
+    auto saveAsAct = new QAction(tr("Save as"), this);
     saveAsAct->setShortcut(QKeySequence::SaveAs);
     QObject::connect(saveAsAct, &QAction::triggered, this, [&]() {
         saveTree(ui->tabWidget->currentIndex(), true);
     });
     fileMenu->addAction(saveAsAct);
 
-    auto saveAllAct = new QAction(style()->standardIcon(QStyle::SP_DialogSaveAllButton), "Сохранить все", this);
+    auto saveAllAct = new QAction(style()->standardIcon(QStyle::SP_DialogSaveAllButton), tr("Save all"), this);
     saveAllAct->setShortcut(QKeySequence("Ctrl+Shift+S"));
     QObject::connect(saveAllAct, &QAction::triggered, this, [&]() {
         for (int i = 0; i < _trees.size(); i++)
@@ -95,73 +95,73 @@ void MainWindow::createMenus() {
     fileMenu->addAction(saveAllAct);
     fileMenu->addSeparator();
 
-    auto closeAct = new QAction(style()->standardIcon(QStyle::SP_DialogCloseButton), "Закрыть", this);
+    auto closeAct = new QAction(style()->standardIcon(QStyle::SP_DialogCloseButton), tr("Close"), this);
     closeAct->setShortcut(QKeySequence("Ctrl+W"));
     QObject::connect(closeAct, &QAction::triggered, this, [&]() { closeTree(ui->tabWidget->currentIndex()); });
     fileMenu->addAction(closeAct);
     fileMenu->addSeparator();
 
-    auto quitAct = new QAction("Выход", this);
+    auto quitAct = new QAction(tr("Quit"), this);
     quitAct->setShortcut(QKeySequence::Quit);
     QObject::connect(quitAct, &QAction::triggered, this, &MainWindow::close);
     fileMenu->addAction(quitAct);
 
 
-    auto editMenu = ui->menubar->addMenu("Редактировать");
-    auto addAct = new QAction(QIcon(":/icons/add_action.svg"),"Добавить", this);
+    auto editMenu = ui->menubar->addMenu(tr("Edit"));
+    auto addAct = new QAction(QIcon(":/icons/add_action.svg"),tr("Add"), this);
     QObject::connect(addAct, &QAction::triggered, this, &MainWindow::addNodeToTree);
     editMenu->addAction(addAct);
 
-    auto changeAct = new QAction(QIcon(":/icons/edit_action.svg"),"Изменить", this);
+    auto changeAct = new QAction(QIcon(":/icons/edit_action.svg"),tr("Alter"), this);
     QObject::connect(changeAct, &QAction::triggered, this, &MainWindow::changeTreeNode);
     editMenu->addAction(changeAct);
 
-    auto removeAct = new QAction(QIcon(":/icons/remove_action.svg"), "Удалить", this);
+    auto removeAct = new QAction(QIcon(":/icons/remove_action.svg"), tr("Delete"), this);
     removeAct->setShortcut(QKeySequence::Delete);
     QObject::connect(removeAct, &QAction::triggered, this, &MainWindow::removeTreeNode);
     editMenu->addAction(removeAct);
 
 
-    auto viewMenu = ui->menubar->addMenu("&Вид");
-    auto zoomInAct = new QAction("Приблизить", this);
+    auto viewMenu = ui->menubar->addMenu(tr("View"));
+    auto zoomInAct = new QAction(tr("Zoom in"), this);
     zoomInAct->setShortcut(QKeySequence::ZoomIn);
     QObject::connect(zoomInAct, &QAction::triggered, this, [&]() { zoomIn(); });
     viewMenu->addAction(zoomInAct);
 
-    auto zoomOutAct = new QAction("Отдалить", this);
+    auto zoomOutAct = new QAction(tr("Zoom out"), this);
     zoomOutAct->setShortcut(QKeySequence::ZoomOut);
     QObject::connect(zoomOutAct, &QAction::triggered, this, [&]() { zoomOut(); });
     viewMenu->addAction(zoomOutAct);
 
 
-    auto calcAct = new QAction("Расчет", this);
+    auto calcAct = new QAction(tr("Compute"), this);
     QObject::connect(calcAct, &QAction::triggered, this, &MainWindow::compute);
     menuBar()->addAction(calcAct);
 
 
-    auto aboutMenu = ui->menubar->addMenu("Справка");
-    auto aboutProgramAct = new QAction(QIcon(":/icons/about_action.svg"), "О программе", this);
+    auto aboutMenu = ui->menubar->addMenu(tr("Help"));
+    auto aboutProgramAct = new QAction(QIcon(":/icons/about_action.svg"), tr("About"), this);
     aboutMenu->addAction(aboutProgramAct);
     aboutMenu->addSeparator();
 
-    auto aboutQtAct = new QAction("О Qt", this);
+    auto aboutQtAct = new QAction(tr("About Qt"), this);
     aboutMenu->addAction(aboutQtAct);
 }
 
 void MainWindow::newTree() {
     bool ok;
-    auto item = QInputDialog::getItem(nullptr, "Вид", "Укажите вид дерева", {"Дерево отказов", "Дерево событий"}, 0, false, &ok);
+    auto item = QInputDialog::getItem(nullptr, tr("Type"), tr("Specify type of the tree"), {tr("Fault tree"), tr("Event tree")}, 0, false, &ok);
     if (!ok or item.isEmpty())
         return;
 
-    if (item == "Дерево отказов")
+    if (item == tr("Fault tree"))
         addFaultTree();
-    else if (item == "Дерево событий")
+    else if (item == tr("Event tree"))
         addEventTree();
 }
 
 void MainWindow::openTree() {
-    auto filepath = QFileDialog::getOpenFileName(this, "Открыть файл", _fileDialogDir, "XML files (*.xml)");
+    auto filepath = QFileDialog::getOpenFileName(this, tr("Open file"), _fileDialogDir, "XML files (*.xml)");
     if (filepath == "")
         return;
     auto info = new QFileInfo(filepath);
@@ -203,7 +203,7 @@ void MainWindow::addTree(QString path)  {
         QMessageBox msgBox;
         msgBox.setIcon(QMessageBox::Critical);
         msgBox.setStandardButtons(QMessageBox::Ok);
-        msgBox.setWindowTitle("Ошибка при парсинге");
+        msgBox.setWindowTitle(tr("Parsing error"));
         msgBox.setText(QString::fromStdString(error));
         msgBox.exec();
         return;
@@ -391,7 +391,7 @@ void MainWindow::clearRecent() {
     _recent_trees_menu->clear();
     _recent_trees_menu->addSeparator();
 
-    auto clearAct = new QAction("Очистить", this);
+    auto clearAct = new QAction(tr("Clear"), this);
     QObject::connect(clearAct, &QAction::triggered, this, &MainWindow::clearRecent);
     _recent_trees_menu->addAction(clearAct);
 }
@@ -400,8 +400,8 @@ void MainWindow::closeEvent(QCloseEvent *event) {
     for (auto tree : _trees)
         if (tree->hasUnsavedChanges()) {
             QMessageBox msgBox;
-            msgBox.setWindowTitle("Предупреждение");
-            msgBox.setText("Имеются несохраненные изменения! Всё равно закрыть?");
+            msgBox.setWindowTitle(tr("Warning"));
+            msgBox.setText(tr("There are unsaved changes. Do you still want to close?"));
             msgBox.setIcon(QMessageBox::Warning);
             msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
             int ret = msgBox.exec();
@@ -424,7 +424,7 @@ void MainWindow::saveTree(int tabIndex, bool ask_path) {
 
     QString path = "";
     if (ask_path || tree->save_path().isEmpty()) {
-        path = QFileDialog::getOpenFileName(this, "Выберите файл", _fileDialogDir, "XML files (*.xml *.txt)");
+        path = QFileDialog::getOpenFileName(this, tr("Choose file"), _fileDialogDir, "XML files (*.xml *.txt)");
         if (path == "")
             return;
         auto info = new QFileInfo(path);
@@ -455,17 +455,17 @@ void MainWindow::showTabBarContextMenu(const QPoint& point) {
     auto tree = _trees[tabIndex];
 
     QMenu menu;
-    auto renameAct = menu.addAction("Переименовать");
+    auto renameAct = menu.addAction(tr("Rename"));
     QObject::connect(renameAct, &QAction::triggered, this, [&tree, this]() {
         bool ok;
-        QString new_name = QInputDialog::getText(this, "Ввод", "Введите новое имя:", QLineEdit::Normal, nullptr, &ok);
+        QString new_name = QInputDialog::getText(this, tr("Input"), tr("Enter new name:"), QLineEdit::Normal, nullptr, &ok);
         if (ok && !new_name.isEmpty()) {
             tree->setName(new_name);
         }
     });
 
     menu.addSeparator();
-    auto saveAct = menu.addAction("Сохранить");
+    auto saveAct = menu.addAction(tr("Save"));
     QObject::connect(saveAct, &QAction::triggered, this, [this, &tabIndex]() {
         saveTree(tabIndex);
     });
@@ -480,8 +480,8 @@ void MainWindow::closeTree(int tabIndex) {
     auto tree = _trees[tabIndex];
     if (tree->hasUnsavedChanges()) {
         QMessageBox msgBox;
-        msgBox.setWindowTitle("Предупреждение");
-        msgBox.setText("Имеются несохраненные изменения! Всё равно закрыть?");
+        msgBox.setWindowTitle(tr("Warning"));
+        msgBox.setText(tr("There are unsaved changes. Do you still want to close?"));
         msgBox.setIcon(QMessageBox::Warning);
         msgBox.setStandardButtons(QMessageBox::Yes | QMessageBox::No);
         int ret = msgBox.exec();
@@ -546,35 +546,35 @@ void MainWindow::createToolButtons() {
     newBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     newBtn->setIcon(QIcon(":/icons/new.svg"));
     newBtn->setIconSize(btnSize);
-    newBtn->setText(tr("Новый"));
+    newBtn->setText(tr("New"));
     ui->buttonsLayout->addWidget(newBtn);
 
     openBtn = new QToolButton(this);
     openBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     openBtn->setIcon(QIcon(":/icons/open.svg"));
     openBtn->setIconSize(btnSize);
-    openBtn->setText("Открыть");
+    openBtn->setText(tr("Open"));
     ui->buttonsLayout->addWidget(openBtn);
 
     saveBtn = new QToolButton(this);
     saveBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     saveBtn->setIcon(QIcon(":/icons/save.svg"));
     saveBtn->setIconSize(btnSize);
-    saveBtn->setText("Сохранить");
+    saveBtn->setText(tr("Save"));
     ui->buttonsLayout->addWidget(saveBtn);
 
     saveAsBtn = new QToolButton(this);
     saveAsBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     saveAsBtn->setIcon(QIcon(":/icons/save-as.svg"));
     saveAsBtn->setIconSize(btnSize);
-    saveAsBtn->setText("Сохранить как");
+    saveAsBtn->setText(tr("Save as"));
     ui->buttonsLayout->addWidget(saveAsBtn);
 
     closeBtn = new QToolButton(this);
     closeBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     closeBtn->setIcon(QIcon(":/icons/close.svg"));
     closeBtn->setIconSize(btnSize);
-    closeBtn->setText("Закрыть");
+    closeBtn->setText(tr("Close"));
     ui->buttonsLayout->addWidget(closeBtn);
 
     auto line = new QFrame(this);
@@ -586,21 +586,21 @@ void MainWindow::createToolButtons() {
     addBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     addBtn->setIcon(QIcon(":/icons/add.svg"));
     addBtn->setIconSize(btnSize);
-    addBtn->setText("Добавить");
+    addBtn->setText(tr("Add"));
     ui->buttonsLayout->addWidget(addBtn);
 
     changeBtn = new QToolButton(this);
     changeBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     changeBtn->setIcon(QIcon(":/icons/edit.svg"));
     changeBtn->setIconSize(btnSize);
-    changeBtn->setText("Редактировать");
+    changeBtn->setText(tr("Edit"));
     ui->buttonsLayout->addWidget(changeBtn);
 
     removeBtn = new QToolButton(this);
     removeBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     removeBtn->setIcon(QIcon(":/icons/remove.svg"));
     removeBtn->setIconSize(btnSize);
-    removeBtn->setText("Удалить");
+    removeBtn->setText(tr("Delete"));
     ui->buttonsLayout->addWidget(removeBtn);
 
     line = new QFrame(this);
@@ -612,7 +612,7 @@ void MainWindow::createToolButtons() {
     runBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     runBtn->setIcon(QIcon(":/icons/run.svg"));
     runBtn->setIconSize(btnSize);
-    runBtn->setText("Расчет");
+    runBtn->setText(tr("Compute"));
     ui->buttonsLayout->addWidget(runBtn);
 
     line = new QFrame(this);
@@ -624,7 +624,7 @@ void MainWindow::createToolButtons() {
     zoomInBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     zoomInBtn->setIcon(QIcon(":/icons/zoom-in.svg"));
     zoomInBtn->setIconSize(btnSize);
-    zoomInBtn->setText("Приблизить");
+    zoomInBtn->setText(tr("Zoom in"));
     ui->buttonsLayout->addWidget(zoomInBtn);
 
     zoomSb = new QSpinBox(this);
@@ -638,7 +638,7 @@ void MainWindow::createToolButtons() {
     zoomOutBtn->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
     zoomOutBtn->setIcon(QIcon(":/icons/zoom-out.svg"));
     zoomOutBtn->setIconSize(btnSize);
-    zoomOutBtn->setText("Отдалить");
+    zoomOutBtn->setText(tr("Zoom out"));
     ui->buttonsLayout->addWidget(zoomOutBtn);
 
     ui->buttonsLayout->addSpacerItem(new QSpacerItem(40, 20, QSizePolicy::Expanding, QSizePolicy::Minimum));

@@ -70,9 +70,9 @@ QRectF Gate::boundingRect() const {
 std::string Gate::operatorStr(core::Gate* gate) {
     auto operator_ = gate->operator_();
     if (operator_ == core::Gate::OR)
-        return "OR";
+    return QObject::tr("OR").toStdString();
     else if (operator_ == core::Gate::AND)
-        return "AND";
+        return QObject::tr("AND").toStdString();
     return "";
 }
 

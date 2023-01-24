@@ -46,7 +46,7 @@ ComputeETWindow::ComputeETWindow(core::EventTree *et, QWidget *parent)
     QObject::connect(ui->computeBtn, &QPushButton::clicked, this, &ComputeETWindow::compute);
 
     ui->table->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeMode::Stretch);
-    ui->table->setHorizontalHeaderLabels({"Название события", "Вероятность"});
+    ui->table->setHorizontalHeaderLabels({tr("Event name"), tr("Probability")});
 }
 
 void ComputeETWindow::compute() {
