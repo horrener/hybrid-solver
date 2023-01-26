@@ -18,8 +18,9 @@ target_link_libraries(core PUBLIC pugixml)
 set(Boost_DEBUG ON)
 set(Boost_ARCHITECTURE "-x64")
 set(Boost_USE_STATIC_LIBS OFF)
-set(Boost_USE_MULTITHREADED ON)
 set(Boost_USE_STATIC_RUNTIME OFF)
+set(Boost_USE_MULTITHREADED ON)
+
 find_package(Boost COMPONENTS program_options REQUIRED)
 
 add_executable(${PROJECT_NAME} hybrid-solver.cpp)
