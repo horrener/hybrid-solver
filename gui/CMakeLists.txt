@@ -42,3 +42,20 @@ target_link_libraries(${PROJECT_NAME}-gui
         PRIVATE ${_GRAPHVIZ_LIBRARY_DIR}/cgraph.lib ${_GRAPHVIZ_LIBRARY_DIR}/gvc.lib
         PRIVATE core
         PRIVATE json)
+
+install(TARGETS ${PROJECT_NAME}-gui
+        RUNTIME
+        DESTINATION bin
+        COMPONENT gui)
+
+include(GetPrerequisites)
+get_prerequisites(${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${PROJECT_NAME}-gui.exe DEPENDENCIES 0 0 "" "")
+
+foreach(DEPENDENCY_FILE ${DEPENDENCIES})
+    gp_resolve_item("${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${PROJECT_NAME}-gui.exe" "${DEPENDENCY_FILE}" "" "" resolved_file)
+    list(APPEND _output ${resolved_file})
+endforeach()
+
+install(FILES ${_output}
+        DESTINATION bin
+        COMPONENT gui)

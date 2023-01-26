@@ -19,7 +19,9 @@ endif()
 set (CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 set (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
-add_subdirectory(gui)
+if (NOT CORE_ONLY)
+    add_subdirectory(gui)
+endif()
 add_subdirectory(core)
 
 install(TARGETS ${PROJECT_NAME}
@@ -27,22 +29,6 @@ install(TARGETS ${PROJECT_NAME}
         DESTINATION bin
         COMPONENT core)
 
-install(TARGETS ${PROJECT_NAME}-gui
-        RUNTIME
-        DESTINATION bin
-        COMPONENT gui)
-
-include(GetPrerequisites)
-get_prerequisites(${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${PROJECT_NAME}-gui.exe DEPENDENCIES 0 0 "" "")
-
-foreach(DEPENDENCY_FILE ${DEPENDENCIES})
-    gp_resolve_item("${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${PROJECT_NAME}-gui.exe" "${DEPENDENCY_FILE}" "" "" resolved_file)
-    list(APPEND _output ${resolved_file})
-endforeach()
-
-install(FILES ${_output}
-        DESTINATION bin
-        COMPONENT gui)
 set(CPACK_COMPONENTS_ALL core gui)
 
 include(CPack)
