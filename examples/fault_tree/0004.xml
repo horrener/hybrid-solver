@@ -42,6 +42,7 @@
 		</define-gate>
 		<define-gate name="T">
 			<and>
+				<basic-event name="O" />
 				<basic-event name="R" />
 				<basic-event name="P" />
 			</and>

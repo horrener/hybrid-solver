@@ -28,6 +28,7 @@
 		</define-gate>
 		<define-gate name="A4">
 			<and>
+				<basic-event name="B5" />
 				<basic-event name="B6" />
 				<basic-event name="B7" />
 			</and>

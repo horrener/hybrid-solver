@@ -15,6 +15,7 @@
 		</define-gate>
 		<define-gate name="B">
 			<or>
+				<basic-event name="D" />
 				<basic-event name="E" />
 				<gate name="F" />
 			</or>

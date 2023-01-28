@@ -33,6 +33,7 @@
 		</define-gate>
 		<define-gate name="A2">
 			<and>
+				<basic-event name="B1" />
 				<gate name="A4" />
 				<basic-event name="B2" />
 			</and>

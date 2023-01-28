@@ -16,6 +16,7 @@
 		</define-gate>
 		<define-gate name="E">
 			<and>
+				<basic-event name="T" />
 				<gate name="M" />
 				<basic-event name="A" />
 			</and>
