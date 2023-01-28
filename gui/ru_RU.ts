@@ -452,7 +452,7 @@
         <location filename="fault_tree.cpp" line="254"/>
         <location filename="fault_tree.cpp" line="281"/>
         <location filename="fault_tree.cpp" line="303"/>
-        <location filename="fault_tree.cpp" line="390"/>
+        <location filename="fault_tree.cpp" line="393"/>
         <source>Error</source>
         <translation>Ошибка</translation>
     </message>
@@ -477,12 +477,12 @@
         <translation>Не выбрана вершина, над которой нужно произвести действие</translation>
     </message>
     <message>
-        <location filename="fault_tree.cpp" line="387"/>
+        <location filename="fault_tree.cpp" line="390"/>
         <source>Intermediate event </source>
         <translation>Промежуточное событие </translation>
     </message>
     <message>
-        <location filename="fault_tree.cpp" line="389"/>
+        <location filename="fault_tree.cpp" line="392"/>
         <source> has less than 2 children! Calculation aborted.</source>
         <translation> имеет меньше двух потомков! Расчет невозможен.</translation>
     </message>

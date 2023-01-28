@@ -329,15 +329,18 @@ void FaultTree::render() {
 
 void FaultTree::add(Gate* src, Node* node, bool newly) {
     auto name = node->node()->name();
-    _scene->addItem(node);
-    _nodes[name] = std::make_pair(agnode(_graph, name.data(), 1), node);
-    agsafeset(_nodes[name].first, (char*)"width", (char*)"5", (char*)"");
-    agsafeset(_nodes[name].first, (char*)"height", (char*)"5", (char*)"");
+    // if node with this name already exists
+    if (_nodes.find(name) == _nodes.end()) {
+        _scene->addItem(node);
+        _nodes[name] = std::make_pair(agnode(_graph, name.data(), 1), node);
+        agsafeset(_nodes[name].first, (char*)"width", (char*)"5", (char*)"");
+        agsafeset(_nodes[name].first, (char*)"height", (char*)"5", (char*)"");
+    }
 
     if (!src)
         return;
 
-    src->addChild(node, newly);
+    src->addChild(dynamic_cast<Node*>(_nodes[name].second), newly);
     agedge(_graph, _nodes[src->node()->name()].first, _nodes[name].first, (char*)"xd", 1);
 }
 
