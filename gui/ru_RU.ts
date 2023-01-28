@@ -393,17 +393,17 @@
         <translation>Введите новое имя:</translation>
     </message>
     <message>
-        <location filename="event_tree.cpp" line="492"/>
+        <location filename="event_tree.cpp" line="496"/>
         <source>Functional event </source>
         <translation>Функциональное событие </translation>
     </message>
     <message>
-        <location filename="event_tree.cpp" line="493"/>
+        <location filename="event_tree.cpp" line="497"/>
         <source>has less than 2 paths! Calculation aborted.</source>
         <translation>имеет меньше двух путей! Расчет невозможен.</translation>
     </message>
     <message>
-        <location filename="event_tree.cpp" line="499"/>
+        <location filename="event_tree.cpp" line="503"/>
         <source>Path does not have a child! Calculation aborted.</source>
         <translation>У пути отсутствует потомок! Расчет невозможен.</translation>
     </message>

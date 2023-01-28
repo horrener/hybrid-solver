@@ -423,8 +423,10 @@ void EventTree::changeNode() {
         if (!new_path)
             return;
 
-        if (new_path->path()->faultTree())
+        if (new_path->path()->faultTree()) {
             path->setFaultTree(new_path->path()->faultTree());
+            path->path()->setFaultTreeSavePath(new_path->path()->faultTreeSavePath());
+        }
         else if (new_path->path()->prob() != -1)
             path->setProb(new_path->path()->prob());
         path->path()->setState(new_path->path()->state());
@@ -435,8 +437,10 @@ void EventTree::changeNode() {
         else
             sibling_path = parentFuncEvent->successPath();
 
-        if (path->path()->faultTree() && sibling_path)
+        if (path->path()->faultTree() && sibling_path) {
             sibling_path->setFaultTree(path->path()->faultTree());
+            sibling_path->path()->setFaultTreeSavePath(path->path()->faultTreeSavePath());
+        }
         else if (path->path()->prob() != -1 && sibling_path)
             sibling_path->setProb(1 - path->path()->prob());
 

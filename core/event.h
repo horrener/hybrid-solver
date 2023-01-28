@@ -127,7 +127,7 @@ public:
     Path(State state, FaultTree *ft) : _state(state), _ft(ft) {}
 
     void setFaultTreeSavePath(std::string path)  {
-        _ft_save_path = path;
+        _ft_save_path = std::move(path);
     }
 
     void setState(State state) {
@@ -174,7 +174,7 @@ private:
     Sequence *_sequence = nullptr;
     double _prob = -1;
     FaultTree *_ft = nullptr;
-    std::string _ft_save_path = "";
+    std::string _ft_save_path;
 };
 
 } // core
