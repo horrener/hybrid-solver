@@ -1,6 +1,5 @@
-cmake-build-debug
-cmake-build-release
-build
+cmake-*/
+build/
 *.egg-info
-dist
-.idea
+dist/
+.idea/
