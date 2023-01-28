@@ -1,0 +1,83 @@
+<?xml version="1.0"?>
+<opsa-mef>
+	<define-fault-tree name="0004">
+		<define-gate name="Top event">
+			<or>
+				<gate name="H" />
+				<gate name="K" />
+				<gate name="J" />
+				<gate name="L" />
+				<gate name="T" />
+			</or>
+		</define-gate>
+		<define-gate name="H">
+			<or>
+				<gate name="M" />
+				<basic-event name="N" />
+			</or>
+		</define-gate>
+		<define-gate name="M">
+			<and>
+				<basic-event name="A" />
+				<basic-event name="B" />
+			</and>
+		</define-gate>
+		<define-gate name="K">
+			<and>
+				<basic-event name="Z" />
+				<basic-event name="Y" />
+			</and>
+		</define-gate>
+		<define-gate name="J">
+			<or>
+				<basic-event name="G" />
+				<basic-event name="E" />
+			</or>
+		</define-gate>
+		<define-gate name="L">
+			<and>
+				<basic-event name="U" />
+				<basic-event name="O" />
+			</and>
+		</define-gate>
+		<define-gate name="T">
+			<and>
+				<basic-event name="R" />
+				<basic-event name="P" />
+			</and>
+		</define-gate>
+		<define-basic-event name="A">
+			<float value="0.023423" />
+		</define-basic-event>
+		<define-basic-event name="B">
+			<float value="0.06754" />
+		</define-basic-event>
+		<define-basic-event name="N">
+			<float value="0.03453" />
+		</define-basic-event>
+		<define-basic-event name="Z">
+			<float value="0.06867" />
+		</define-basic-event>
+		<define-basic-event name="Y">
+			<float value="0.053325" />
+		</define-basic-event>
+		<define-basic-event name="G">
+			<float value="0.056856" />
+		</define-basic-event>
+		<define-basic-event name="E">
+			<float value="0.0565" />
+		</define-basic-event>
+		<define-basic-event name="U">
+			<float value="0.006453" />
+		</define-basic-event>
+		<define-basic-event name="O">
+			<float value="0.03643" />
+		</define-basic-event>
+		<define-basic-event name="R">
+			<float value="0.0234" />
+		</define-basic-event>
+		<define-basic-event name="P">
+			<float value="0.045646" />
+		</define-basic-event>
+	</define-fault-tree>
+</opsa-mef>

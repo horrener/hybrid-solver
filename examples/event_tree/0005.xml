@@ -1,0 +1,207 @@
+<?xml version="1.0"?>
+<opsa-mef>
+	<define-initiating-event name="Initial event" />
+	<define-event-tree name="0005">
+		<define-functional-event name="Functional event" />
+		<define-functional-event name="F1" />
+		<define-functional-event name="F3" />
+		<define-functional-event name="F7" />
+		<define-functional-event name="F13" />
+		<define-functional-event name="F4" />
+		<define-functional-event name="F8" />
+		<define-functional-event name="F14" />
+		<define-functional-event name="F2" />
+		<define-functional-event name="F5" />
+		<define-functional-event name="F9" />
+		<define-functional-event name="F10" />
+		<define-functional-event name="F6" />
+		<define-functional-event name="F11" />
+		<define-functional-event name="F12" />
+		<define-sequence name="O1" />
+		<define-sequence name="O2" />
+		<define-sequence name="O13" />
+		<define-sequence name="O14" />
+		<define-sequence name="O3" />
+		<define-sequence name="O4" />
+		<define-sequence name="O15" />
+		<define-sequence name="O16" />
+		<define-sequence name="O5" />
+		<define-sequence name="O6" />
+		<define-sequence name="O7" />
+		<define-sequence name="O8" />
+		<define-sequence name="O9" />
+		<define-sequence name="O10" />
+		<define-sequence name="O11" />
+		<define-sequence name="O12" />
+		<initial-state>
+			<fork functional-event="Functional event">
+				<path state="success">
+					<include fault-tree="C:/dev/Projects/hybrid-solver/examples/fault_tree/0008.xml" />
+					<fork functional-event="F1">
+						<path state="success">
+							<collect-expression>
+								<float value="0.5" />
+							</collect-expression>
+							<fork functional-event="F3">
+								<path state="success">
+									<include fault-tree="C:/dev/Projects/hybrid-solver/examples/fault_tree/0005.xml" />
+									<fork functional-event="F7">
+										<path state="success">
+											<collect-expression>
+												<float value="0.157" />
+											</collect-expression>
+											<sequence name="O1" />
+										</path>
+										<path state="failure">
+											<collect-expression>
+												<float value="0.843" />
+											</collect-expression>
+											<sequence name="O2" />
+										</path>
+									</fork>
+								</path>
+								<path state="failure">
+									<include fault-tree="C:/dev/Projects/hybrid-solver/examples/fault_tree/0005.xml" />
+									<fork functional-event="F13">
+										<path state="success">
+											<collect-expression>
+												<float value="0.37" />
+											</collect-expression>
+											<sequence name="O13" />
+										</path>
+										<path state="failure">
+											<collect-expression>
+												<float value="0.63" />
+											</collect-expression>
+											<sequence name="O14" />
+										</path>
+									</fork>
+								</path>
+							</fork>
+						</path>
+						<path state="failure">
+							<collect-expression>
+								<float value="0.5" />
+							</collect-expression>
+							<fork functional-event="F4">
+								<path state="success">
+									<collect-expression>
+										<float value="0.859" />
+									</collect-expression>
+									<fork functional-event="F8">
+										<path state="success">
+											<collect-expression>
+												<float value="0.36" />
+											</collect-expression>
+											<sequence name="O3" />
+										</path>
+										<path state="failure">
+											<collect-expression>
+												<float value="0.64" />
+											</collect-expression>
+											<sequence name="O4" />
+										</path>
+									</fork>
+								</path>
+								<path state="failure">
+									<collect-expression>
+										<float value="0.141" />
+									</collect-expression>
+									<fork functional-event="F14">
+										<path state="success">
+											<include fault-tree="C:/dev/Projects/hybrid-solver/examples/fault_tree/0001.xml" />
+											<sequence name="O15" />
+										</path>
+										<path state="failure">
+											<include fault-tree="C:/dev/Projects/hybrid-solver/examples/fault_tree/0001.xml" />
+											<sequence name="O16" />
+										</path>
+									</fork>
+								</path>
+							</fork>
+						</path>
+					</fork>
+				</path>
+				<path state="failure">
+					<include fault-tree="C:/dev/Projects/hybrid-solver/examples/fault_tree/0008.xml" />
+					<fork functional-event="F2">
+						<path state="success">
+							<include fault-tree="C:/dev/Projects/hybrid-solver/examples/fault_tree/0003.xml" />
+							<fork functional-event="F5">
+								<path state="success">
+									<include fault-tree="C:/dev/Projects/hybrid-solver/examples/fault_tree/0008.xml" />
+									<fork functional-event="F9">
+										<path state="success">
+											<collect-expression>
+												<float value="0.38" />
+											</collect-expression>
+											<sequence name="O5" />
+										</path>
+										<path state="failure">
+											<collect-expression>
+												<float value="0.62" />
+											</collect-expression>
+											<sequence name="O6" />
+										</path>
+									</fork>
+								</path>
+								<path state="failure">
+									<include fault-tree="C:/dev/Projects/hybrid-solver/examples/fault_tree/0008.xml" />
+									<fork functional-event="F10">
+										<path state="success">
+											<include fault-tree="C:/dev/Projects/hybrid-solver/examples/fault_tree/0007.xml" />
+											<sequence name="O7" />
+										</path>
+										<path state="failure">
+											<include fault-tree="C:/dev/Projects/hybrid-solver/examples/fault_tree/0007.xml" />
+											<sequence name="O8" />
+										</path>
+									</fork>
+								</path>
+							</fork>
+						</path>
+						<path state="failure">
+							<include fault-tree="C:/dev/Projects/hybrid-solver/examples/fault_tree/0003.xml" />
+							<fork functional-event="F6">
+								<path state="success">
+									<collect-expression>
+										<float value="0.43" />
+									</collect-expression>
+									<fork functional-event="F11">
+										<path state="success">
+											<collect-expression>
+												<float value="0.83468" />
+											</collect-expression>
+											<sequence name="O9" />
+										</path>
+										<path state="failure">
+											<collect-expression>
+												<float value="0.16532" />
+											</collect-expression>
+											<sequence name="O10" />
+										</path>
+									</fork>
+								</path>
+								<path state="failure">
+									<collect-expression>
+										<float value="0.57" />
+									</collect-expression>
+									<fork functional-event="F12">
+										<path state="success">
+											<include fault-tree="C:/dev/Projects/hybrid-solver/examples/fault_tree/0002.xml" />
+											<sequence name="O11" />
+										</path>
+										<path state="failure">
+											<include fault-tree="C:/dev/Projects/hybrid-solver/examples/fault_tree/0002.xml" />
+											<sequence name="O12" />
+										</path>
+									</fork>
+								</path>
+							</fork>
+						</path>
+					</fork>
+				</path>
+			</fork>
+		</initial-state>
+	</define-event-tree>
+</opsa-mef>

@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<opsa-mef>
+	<define-initiating-event name="Initial event" />
+	<define-event-tree name="0004">
+		<define-functional-event name="Functional event" />
+		<define-sequence name="O1" />
+		<define-sequence name="O2" />
+		<initial-state>
+			<fork functional-event="Functional event">
+				<path state="success">
+					<collect-expression>
+						<float value="0.9" />
+					</collect-expression>
+					<sequence name="O1" />
+				</path>
+				<path state="failure">
+					<collect-expression>
+						<float value="0.1" />
+					</collect-expression>
+					<sequence name="O2" />
+				</path>
+			</fork>
+		</initial-state>
+	</define-event-tree>
+</opsa-mef>

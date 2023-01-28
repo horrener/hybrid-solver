@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<opsa-mef>
+	<define-initiating-event name="Initial event" />
+	<define-event-tree name="0008">
+		<define-functional-event name="Functional event" />
+		<define-sequence name="O1" />
+		<define-sequence name="O2" />
+		<initial-state>
+			<fork functional-event="Functional event">
+				<path state="success">
+					<include fault-tree="C:/dev/Projects/hybrid-solver/examples/fault_tree/0003.xml" />
+					<sequence name="O1" />
+				</path>
+				<path state="failure">
+					<include fault-tree="C:/dev/Projects/hybrid-solver/examples/fault_tree/0003.xml" />
+					<sequence name="O2" />
+				</path>
+			</fork>
+		</initial-state>
+	</define-event-tree>
+</opsa-mef>

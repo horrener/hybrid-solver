@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<opsa-mef>
+	<define-initiating-event name="Initial event" />
+	<define-event-tree name="0007">
+		<define-functional-event name="Functional event" />
+		<define-functional-event name="F1" />
+		<define-functional-event name="F2" />
+		<define-sequence name="O1" />
+		<define-sequence name="O2" />
+		<define-sequence name="O3" />
+		<define-sequence name="O4" />
+		<initial-state>
+			<fork functional-event="Functional event">
+				<path state="success">
+					<collect-expression>
+						<float value="0.9" />
+					</collect-expression>
+					<fork functional-event="F1">
+						<path state="success">
+							<include fault-tree="C:/dev/Projects/hybrid-solver/examples/fault_tree/0004.xml" />
+							<sequence name="O1" />
+						</path>
+						<path state="failure">
+							<include fault-tree="C:/dev/Projects/hybrid-solver/examples/fault_tree/0004.xml" />
+							<sequence name="O2" />
+						</path>
+					</fork>
+				</path>
+				<path state="failure">
+					<collect-expression>
+						<float value="0.1" />
+					</collect-expression>
+					<fork functional-event="F2">
+						<path state="success">
+							<collect-expression>
+								<float value="0.7" />
+							</collect-expression>
+							<sequence name="O3" />
+						</path>
+						<path state="failure">
+							<collect-expression>
+								<float value="0.3" />
+							</collect-expression>
+							<sequence name="O4" />
+						</path>
+					</fork>
+				</path>
+			</fork>
+		</initial-state>
+	</define-event-tree>
+</opsa-mef>

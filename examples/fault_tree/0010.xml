@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<opsa-mef>
+	<define-fault-tree name="0010">
+		<define-gate name="Top event">
+			<or>
+				<gate name="A1" />
+				<gate name="A2" />
+			</or>
+		</define-gate>
+		<define-gate name="A1">
+			<or>
+				<gate name="A3" />
+				<basic-event name="B1" />
+			</or>
+		</define-gate>
+		<define-gate name="A3">
+			<or>
+				<basic-event name="B3" />
+				<basic-event name="B4" />
+			</or>
+		</define-gate>
+		<define-gate name="A2">
+			<and>
+				<gate name="A4" />
+				<basic-event name="B2" />
+			</and>
+		</define-gate>
+		<define-gate name="A4">
+			<and>
+				<basic-event name="B5" />
+				<basic-event name="B6" />
+			</and>
+		</define-gate>
+		<define-basic-event name="B3">
+			<float value="0.03453" />
+		</define-basic-event>
+		<define-basic-event name="B4">
+			<float value="0.0952" />
+		</define-basic-event>
+		<define-basic-event name="B1">
+			<float value="0.00563" />
+		</define-basic-event>
+		<define-basic-event name="B5">
+			<float value="0.01231" />
+		</define-basic-event>
+		<define-basic-event name="B6">
+			<float value="0.03453" />
+		</define-basic-event>
+		<define-basic-event name="B2">
+			<float value="0.03453" />
+		</define-basic-event>
+	</define-fault-tree>
+</opsa-mef>
