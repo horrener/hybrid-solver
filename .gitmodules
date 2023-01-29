@@ -2,3 +2,7 @@
 	path = 3rd-party/pybind11
 	url = ../../pybind/pybind11
 	branch = stable
+[submodule "3rd-party/eigen"]
+	path = 3rd-party/eigen
+	url = https://gitlab.com/libeigen/eigen.git
+	branch = 3.4

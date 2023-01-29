@@ -1,4 +1,3 @@
-#include "fault_tree.h"
 #include "event_tree.h"
 #include "parser.h"
 #include "solver.h"

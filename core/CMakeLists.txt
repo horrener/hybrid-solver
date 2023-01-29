@@ -13,6 +13,7 @@ set(core_src parser.cpp
         event_tree.h)
 
 add_library(core SHARED ${core_src})
+include_directories(core PRIVATE "${CMAKE_SOURCE_DIR}/3rd-party/eigen")
 target_link_libraries(core PUBLIC pugixml)
 
 set(Boost_DEBUG ON)
