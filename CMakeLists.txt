@@ -7,7 +7,7 @@ project(hybrid-solver
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-set(CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake/ ${CMAKE_MODULE_PATH})
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 add_subdirectory(3rd-party)
 
@@ -16,19 +16,19 @@ if (C_EXTENSION)
     return()
 endif()
 
-set (CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
-set (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+# set (CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+# set (CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
 if (NOT CORE_ONLY)
     add_subdirectory(gui)
 endif()
 add_subdirectory(core)
 
-install(TARGETS ${PROJECT_NAME}
-        RUNTIME
-        DESTINATION bin
-        COMPONENT core)
+# install(TARGETS ${PROJECT_NAME}
+#         RUNTIME
+#         DESTINATION bin
+#         COMPONENT core)
 
-set(CPACK_COMPONENTS_ALL core gui)
+# set(CPACK_COMPONENTS_ALL core gui)
 
-include(CPack)
+# include(CPack)

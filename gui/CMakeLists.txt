@@ -33,29 +33,41 @@ add_executable(${PROJECT_NAME}-gui WIN32 ${APP_ICON} ${gui} ${QM_FILES})
 
 # https://github.com/rajeevdev/KDStateMachineEditorEx/blob/29decec6b2f1acfe4c335fe2b0ef16185b512d35/cmake/FindGraphviz.cmake
 find_package(Graphviz REQUIRED)
-include_directories(${_GRAPHVIZ_INCLUDE_DIR})
+if (WIN32)
+    include_directories(${GRAPHVIZ_INCLUDE_DIR})
+else()
+    include_directories(${Graphviz_INCLUDE_DIRS})
+endif()
 
 add_library(json SHARED ../3rd-party/nlohmann/json.hpp)
 
-target_link_libraries(${PROJECT_NAME}-gui
-        PRIVATE Qt6::Widgets Qt6::Core
-        PRIVATE ${_GRAPHVIZ_LIBRARY_DIR}/cgraph.lib ${_GRAPHVIZ_LIBRARY_DIR}/gvc.lib
-        PRIVATE core
-        PRIVATE json)
+if (WIN32)
+    target_link_libraries(${PROJECT_NAME}-gui
+            PRIVATE Qt6::Widgets Qt6::Core
+            PRIVATE ${_GRAPHVIZ_LIBRARY_DIR}/cgraph.lib ${_GRAPHVIZ_LIBRARY_DIR}/gvc.lib
+            PRIVATE core
+            PRIVATE json)
+else()
+    target_link_libraries(${PROJECT_NAME}-gui
+            PRIVATE Qt6::Widgets Qt6::Core
+            PRIVATE cgraph gvc
+            PRIVATE core
+            PRIVATE json)
+endif()
 
-install(TARGETS ${PROJECT_NAME}-gui
-        RUNTIME
-        DESTINATION bin
-        COMPONENT gui)
+# install(TARGETS ${PROJECT_NAME}-gui
+#        RUNTIME
+#        DESTINATION bin
+#        COMPONENT gui)
 
-include(GetPrerequisites)
-get_prerequisites(${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${PROJECT_NAME}-gui.exe DEPENDENCIES 0 0 "" "")
+# include(GetPrerequisites)
+# get_prerequisites(${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${PROJECT_NAME}-gui.exe DEPENDENCIES 0 0 "" "")
 
-foreach(DEPENDENCY_FILE ${DEPENDENCIES})
-    gp_resolve_item("${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${PROJECT_NAME}-gui.exe" "${DEPENDENCY_FILE}" "" "" resolved_file)
-    list(APPEND _output ${resolved_file})
-endforeach()
+# foreach(DEPENDENCY_FILE ${DEPENDENCIES})
+#     gp_resolve_item("${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/${PROJECT_NAME}-gui.exe" "${DEPENDENCY_FILE}" "" "" resolved_file)
+#     list(APPEND _output ${resolved_file})
+# endforeach()
 
-install(FILES ${_output}
-        DESTINATION bin
-        COMPONENT gui)
+# install(FILES ${_output}
+#         DESTINATION bin
+#         COMPONENT gui)

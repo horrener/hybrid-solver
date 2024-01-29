@@ -37,6 +37,7 @@ public:
     };
 
     double analyze(FaultTree *, FTSolverType);
+    std::vector<std::vector<BasicEvent*>> findMinimalCutSets(FaultTree* ft);
     std::vector<std::vector<BasicEvent*>> find_cut_sets(FaultTree* ft);
 
 private:

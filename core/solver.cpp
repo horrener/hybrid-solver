@@ -88,6 +88,51 @@ void Solver::calc_prob(BDDNode *node, double &overall_prob, double prev_prob) {
     calc_prob(node->low, overall_prob, prev_prob * (1 - current_prob));
 }
 
+std::vector<std::vector<BasicEvent *>> Solver::findMinimalCutSets(FaultTree *ft) {
+    std::vector<std::vector<BasicEvent *>> minimalCutSets;
+    
+    auto cutSets = find_cut_sets(ft);
+    
+    // sort cutSets by their size ascending to make intersection retrieval much easier
+    for (int i = 0; i < cutSets.size(); i++)
+        for (int j = i + 1; j < cutSets.size(); j++) {
+            if (cutSets[i].size() > cutSets[j].size()) {
+                auto temp = cutSets[i];
+                cutSets[i] = cutSets[j];
+                cutSets[j] = temp;
+            }
+        }
+    
+    // 0 - not mcs, 1 - mcs
+    std::vector<int> mask(cutSets.size(), 0);
+    for (int i = 0; i < cutSets.size(); i++) {
+        // if we know that cut set is not mcs then there's no reason to consider it
+        if (mask[i] == 1)
+            continue;
+
+        for (int j = i + 1; j < cutSets.size(); j++) {
+            // if two different cut sets have same size => one cannot be subset of another
+            if (cutSets[i].size() == cutSets[j].size())
+                continue;
+            auto compare_pointers = [](BasicEvent* p1, BasicEvent* p2) { return (p1 < p2); };
+            std::sort(cutSets[i].begin(), cutSets[i].end(), compare_pointers);
+            std::sort(cutSets[j].begin(), cutSets[j].end(), compare_pointers);
+            std::vector<BasicEvent*> intersection;
+            std::set_intersection(cutSets[i].begin(), cutSets[i].end(),
+                                  cutSets[j].begin(), cutSets[j].end(),
+                                  std::back_inserter(intersection));
+            // if intersection size is equal to size of the smallest of two cut sets then the smallest is mcs and the another definitely is not mcs
+            if (intersection.size() == cutSets[i].size())
+                mask[j] = 1;
+        }
+    }
+    for (int i = 0; i < mask.size(); i++)
+        if (mask[i] == 0)
+            minimalCutSets.push_back(cutSets[i]);
+
+    return minimalCutSets;
+}
+
 std::vector<std::vector<BasicEvent*>> Solver::find_cut_sets(FaultTree* ft) {
     auto bdd_root = analyzeBDD(ft);
     std::vector<std::vector<BasicEvent*>> MCSs;
