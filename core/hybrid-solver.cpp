@@ -21,12 +21,15 @@ po::options_description construct_options(){
                                     ("event_tree",
                                      po::value<std::vector<std::string>>(),
                                      "Event tree")
-                                            ("BDD",
-                                             po::value<bool>(),
-                                             "To use binary decision diagram method")
-                                                    ("output_file",
+                                            ("markov_chain",
+                                             po::value<std::vector<std::string>>(),
+                                             "Markov chain")
+                                                    ("BDD",
                                                      po::value<bool>(),
-                                                             "File to write results in");
+                                                     "To use binary decision diagram method")
+                                                            ("output_file",
+                                                             po::value<bool>(),
+                                                                     "File to write results in");
 
     return desc;
 }
@@ -70,7 +73,7 @@ int parse_arguments(int argc, char* argv[], po::variables_map* vm){
         return -1;
     }
 
-    if (!vm->count("fault_tree") and !vm->count("event_tree")) {
+    if (!vm->count("fault_tree") and !vm->count("event_tree") and !vm->count("markov_chain")) {
         std::cerr << "No input files are given.\n\n";
         std::cerr << usage << "\n\n" << desc << "\n";
         return 1;
@@ -80,7 +83,7 @@ int parse_arguments(int argc, char* argv[], po::variables_map* vm){
 }
 
 void run_ftsolver(const po::variables_map& vm){
-    std::vector<std::string> fts, ets;
+    std::vector<std::string> fts, ets, mcs;
 
     if (vm.count("fault_tree")) {
         fts = vm["fault_tree"].as<std::vector<std::string>>();
@@ -90,12 +93,17 @@ void run_ftsolver(const po::variables_map& vm){
         ets = vm["event_tree"].as<std::vector<std::string>>();
     }
 
+    if (vm.count("markov_chain")) {
+        mcs = vm["markov_chain"].as<std::vector<std::string>>();
+    }
+
     bool bdd = false;
     if (vm.count("BDD"))
         bdd = true;
 
     core::analyze_ft(fts, bdd);
     core::analyze_et(ets);
+    core::analyze_mc(mcs);
 }
 
 int main(int argc, char* argv[]) {

@@ -15,16 +15,19 @@ namespace core {
 
 class FaultTree;
 class EventTree;
+class MarkovChain;
 
 class Parser {
 public:
     static std::pair<FaultTree*, EventTree*> openFile(const char* file_name, std::string& error);
     static FaultTree* openFaultTree(const char* file_name, std::string& error);
     static EventTree* openEventTree(const char* file_name, std::string& error);
+    static MarkovChain* openMarkovChain(const char* file_name, std::string& error);
 
 private:
     static FaultTree *toFaultTree(const pugi::xml_document& doc, std::string& error);
     static EventTree *toEventTree(const pugi::xml_document& doc, std::string& error);
+    static MarkovChain *toMarkovChain(const pugi::xml_document& doc, std::string& error);
 };
 
 

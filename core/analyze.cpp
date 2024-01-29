@@ -1,8 +1,22 @@
 #include "event_tree.h"
+#include "markov_chain.h"
 #include "parser.h"
 #include "solver.h"
 
 namespace core {
+
+void analyze_mc(const std::vector<std::string>& mcs) {
+    for (const auto &mc_: mcs) {
+        std::string error;
+        auto mc = Parser::openMarkovChain(mc_.data(), error);
+        if (!mc) {
+            std::cout << error << std::endl;
+            continue;
+        }
+
+        mc->canonical_form();
+    }
+}
 
 void analyze_ft(const std::vector<std::string> &fts, bool bdd = false) {
     for (const auto &ft_: fts) {

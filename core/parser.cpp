@@ -5,6 +5,7 @@
 #include "parser.h"
 #include "fault_tree.h"
 #include "event_tree.h"
+#include "markov_chain.h"
 #include "event.h"
 #include "../3rd-party/pugixml/pugixml.hpp"
 
@@ -275,6 +276,60 @@ EventTree *Parser::toEventTree(const pugi::xml_document& doc, std::string& error
     return event_tree;
 }
 
+MarkovChain *Parser::toMarkovChain(const pugi::xml_document& doc, std::string& error) {
+    pugi::xml_node format = doc.child("opsa-mef");
+    pugi::xml_node tree = format.first_child();
+
+    MarkovChain* mc = nullptr;
+    std::string _name;
+    std::string _type;
+    std::string _from;
+    std::string _to;
+    std::string _prob_string;
+    std::string _link = "";
+    double _prob = 1.0;
+
+    std::string tree_name = tree.name();
+    if (tree_name == "define-markov-chain") {
+        mc = new MarkovChain(tree.first_attribute().value());
+    }
+    else
+        std::cout << "Error";
+
+    for (pugi::xml_node node = tree.first_child(); node; node = node.next_sibling()) {
+
+        std::string nodeType = node.name();
+        if (nodeType == "define-state") {
+            _name = node.first_attribute().value();
+            _type = node.first_attribute().next_attribute().value();
+            mc->add_state(_name, _type);
+        }
+        else if (nodeType == "define-edge"){
+            _from = node.first_attribute().value();
+            _to = node.first_attribute().next_attribute().value();
+
+            std::string node_first_child_name = node.first_child().name();
+            if (node_first_child_name == "double") {
+                _prob_string = node.first_child().first_attribute().value();
+                _prob = std::stod(_prob_string);
+            }
+            else if (node_first_child_name == "include"){
+                _link = node.first_child().first_attribute().value();
+                std::string node_next_sibl_name = node.first_child().name();
+                if(node_next_sibl_name == "double"){
+                    _prob_string = node.first_child().next_sibling().first_attribute().value();
+                    _prob = std::stod(_prob_string);
+                }
+                else
+                    _prob = 1;
+            }
+
+            mc->add_edge(_from, _to, _prob, _link);
+        }
+    }
+
+    return mc;
+}
 std::pair<FaultTree *, EventTree *> Parser::openFile(const char* file_name, std::string& error) {
     pugi::xml_document doc;
     pugi::xml_parse_result result = doc.load_file(file_name);
@@ -320,6 +375,19 @@ EventTree *Parser::openEventTree(const char *file_name, std::string& error) {
 
     auto et = Parser::toEventTree(doc, error);
     return et;
+}
+
+MarkovChain *Parser::openMarkovChain(const char *file_name, std::string& error) {
+    pugi::xml_document doc;
+    pugi::xml_parse_result result = doc.load_file(file_name);
+
+    if (!result) {
+        error = result.description();
+        return nullptr;
+    }
+
+    auto mc = Parser::toMarkovChain(doc, error);
+    return mc;
 }
 
 void XMLWriter::write(FaultTree *fault_tree, const char* file_path) {

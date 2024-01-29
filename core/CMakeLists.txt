@@ -10,7 +10,8 @@ set(core_src parser.cpp
         analyze.cpp
         event.h
         solver.cpp
-        event_tree.h)
+        event_tree.h
+        markov_chain.h)
 
 add_library(core SHARED ${core_src})
 include_directories(core PRIVATE "${CMAKE_SOURCE_DIR}/3rd-party/eigen")

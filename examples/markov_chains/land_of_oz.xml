@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<opra-mef>
+	<define-markov-chain name="land_of_oz">
+        <define-state name="Rain" type="absorbing" />
+        <define-state name="Nice" type="transient" />
+        <define-state name="Snow" type="transient" />
+        <define-edge from="Rain" to="Rain" >
+            <double value="1.0" />
+        </define-edge>
+        <define-edge from="Nice" to="Rain" >
+            <double value="0.5" />
+        </define-edge>
+        <define-edge from="Nice" to="Snow" >
+            <double value="0.5" />
+        </define-edge>
+        <define-edge from="Snow" to="Rain" >
+            <double value="0.25" />
+        </define-edge>
+        <define-edge from="Snow" to="Nice" >
+            <double value="0.25" />
+        </define-edge>
+        <define-edge from="Snow" to="Snow" >
+            <double value="0.5" />
+        </define-edge>
+	</define-markov-chain>
+</opra-mef>
