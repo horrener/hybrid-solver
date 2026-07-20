@@ -1,0 +1,37 @@
+catch2
+https://mooseframework.inl.gov/framework_development/code_standards.html code standard
+https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#S-introduction guideline
+https://google.github.io/styleguide/cppguide.html google c++ style guide
+https://github.com/microsoft/cpprestsdk rest api lib
+https://www.nrc.gov/docs/ML1119/ML11195A299.pdf fault tree
+
+
+BDDs:
+https://www.nasa.gov/pdf/293239main_62660main_1_pmchallenge_gupta.pdf
+https://inis.iaea.org/collection/NCLCollectionStore/_Public/40/094/40094809.pdf
+http://rcvt.tu-sofia.bg/ICEST2012_1_57.pdf
+https://github.com/utwente-fmt/sylvan multithreaded bdd
+
+https://www.researchgate.net/publication/228611280_BDD_based_fault-tree_processing_A_comparison_of_variable_ordering_heuristics
+file:///D:/Downloads/Chrome%20downloads/Component_Connection_Method%20(1).pdf
+file:///D:/Downloads/Chrome%20downloads/05_ISSC_FTConBDD_JDARRP.pdf
+file:///D:/Downloads/Chrome%20downloads/information-11-00324%20(1).pdf
+https://fmt.ewi.utwente.nl/media/189.pdf
+https://onlinelibrary.wiley.com/doi/pdf/10.1002/9780470612484.app1
+file:///D:/Downloads/Chrome%20downloads/01625342.pdf
+https://www.hindawi.com/journals/mpe/2021/5559475/
+file:///C:/Users/Artour/Downloads/Rauzy1993-NewAlgorithmsForFaultTreeAnalysis.pdf
+file:///C:/Users/Artour/Downloads/05171340.pdf
+file:///C:/Users/Artour/Downloads/06742980.pdf
+file:///C:/Users/Artour/Downloads/FaultTrees.pdf
+
+ultimately useful papers:
+https://course.ece.cmu.edu/~ee760/760docs/lec04.pdf
+https://www.researchgate.net/publication/236149939_Implementing_Binary_Decision_Diagram
+http://cc.ee.ntu.edu.tw/~jhjiang/instruction/courses/fall10-lsv/lec02-2_4p.pdf
+
+
+print tree:
+https://dreampuf.github.io/GraphvizOnline/
+
+
